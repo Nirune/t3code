@@ -1185,6 +1185,58 @@ describe("Working section beta", () => {
     expect(ids(off)).toContain("working");
     expect(off.workingCount).toBe(0);
   });
+
+  it("keeps the Working section above the project folders, below the pinned threads", () => {
+    const projectId = ProjectId.make("project-1");
+    const pinned = makeThread({
+      id: ThreadId.make("pinned"),
+      title: "pinned",
+      projectId,
+      pinnedAt: "2026-06-01T00:00:00.000Z",
+    });
+    const working = makeThread({
+      id: ThreadId.make("working"),
+      title: "working",
+      projectId,
+      runtime: running,
+    });
+    const idle = makeThread({ id: ThreadId.make("idle"), title: "idle", projectId });
+    const projectFolders = {
+      groups: [{ key: "folder", memberProjectRefs: [{ environmentId, projectId }] }],
+      collapsedKeys: new Set<string>(),
+      showAllKeys: new Set<string>(),
+    };
+    const layout = build({
+      threads: [idle, working, pinned],
+      projectFolders,
+      workingShelfExpanded: true,
+    });
+    expect(layout.workingCount).toBe(1);
+    const listed = (workingShelfTopIndex: number | null) =>
+      buildThreadListV2ListItems({
+        items: layout.items,
+        pendingTasks: [],
+        projectFolders: layout.projectFolders,
+        workingCount: layout.workingCount,
+        workingShelfExpanded: true,
+        workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
+        workingShelfTopIndex,
+      }).map((item) => (item.type === "v2-thread" ? item.item.thread.id : item.type));
+    expect(listed(layout.pinnedCount)).toEqual([
+      "pinned",
+      "v2-working-shelf",
+      "working",
+      "v2-project-folder",
+      "idle",
+    ]);
+    expect(listed(null)).toEqual([
+      "pinned",
+      "v2-project-folder",
+      "idle",
+      "v2-working-shelf",
+      "working",
+    ]);
+  });
 });
 
 describe("thread list search filtering and multi-environment metadata", () => {
