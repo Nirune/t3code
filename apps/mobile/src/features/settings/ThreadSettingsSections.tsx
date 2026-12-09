@@ -236,6 +236,8 @@ export function WorkingSectionSettings() {
   const preferences = useAtomValue(mobilePreferencesAtom);
   const workingShelfEnabled =
     AsyncResult.isSuccess(preferences) && preferences.value.workingShelfEnabled !== false;
+  const workingShelfAtTop =
+    AsyncResult.isSuccess(preferences) && preferences.value.workingShelfAtTop === true;
 
   return (
     <View className="gap-3">
@@ -256,6 +258,21 @@ export function WorkingSectionSettings() {
           be moved.
         </T>
       </Text>
+      {workingShelfEnabled ? (
+        <SettingsSection title={gt`Working section position`}>
+          <SettingsChoiceRow
+            label={gt`Above active threads`}
+            selected={workingShelfAtTop}
+            onPress={() => void savePreferences({ workingShelfAtTop: true })}
+          />
+          <SettingsChoiceRow
+            label={gt`Below active threads`}
+            selected={!workingShelfAtTop}
+            separated
+            onPress={() => void savePreferences({ workingShelfAtTop: false })}
+          />
+        </SettingsSection>
+      ) : null}
     </View>
   );
 }

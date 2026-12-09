@@ -37,7 +37,7 @@ import {
   ThreadId,
 } from "@t3tools/contracts";
 import type { MenuAction } from "@react-native-menu/menu";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { makeRawThreadShell, makeThreadShellFixture } from "../../test-fixtures";
 import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
@@ -52,6 +52,7 @@ import {
   threadListV2ListItemsAreEqual,
   threadHasUnseenCompletion,
 } from "./threadListV2";
+import { insertThreadListShelfSpacer } from "./thread-list-shelf-anchor";
 
 const environmentId = EnvironmentId.make("environment-1");
 const decodeThreadShell = Schema.decodeUnknownSync(OrchestrationV2ThreadShell);
@@ -66,6 +67,9 @@ function makeThread(
 }
 
 const NOW = "2026-06-02T00:00:00.000Z";
+
+// The shelf anchor imports View; these tests only use its item helper.
+vi.mock("react-native", () => ({ View: "View" }));
 
 describe("layoutThreadListV2RowMenuActions", () => {
   const actions = (...ids: string[]): MenuAction[] => ids.map((id) => ({ id, title: id }));
@@ -1159,6 +1163,23 @@ describe("Working section beta", () => {
     ]);
     expect(layout.workingCount).toBe(1);
     expect(layout.workingShelfHeaderIndex).toBe(4);
+
+    const atTop = buildThreadListV2ListItems({
+      items: layout.items,
+      pendingTasks: [],
+      workingCount: layout.workingCount,
+      workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
+      workingShelfTopIndex: layout.pinnedCount,
+    });
+    expect(atTop.map((item) => item.type)).toEqual([
+      "v2-thread",
+      "v2-working-shelf",
+      "v2-thread",
+      "v2-thread",
+      "v2-thread",
+    ]);
+    // The bottom anchor spacer must not drag a top Working section down.
+    expect(insertThreadListShelfSpacer(atTop)).toBe(atTop);
 
     const off = build({ workingShelfEnabled: false });
     expect(ids(off)).toContain("working");

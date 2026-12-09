@@ -398,6 +398,8 @@ export interface ThreadListV2Layout {
   readonly hiddenSettledCount: number;
   /** The settled rows the shelf may list, before its visible limit. */
   readonly listedSettledThreads: ReadonlyArray<EnvironmentThreadShell>;
+  /** Rows in the pinned section, which lead `items`. */
+  readonly pinnedCount: number;
   readonly workingCount: number;
   readonly workingShelfHeaderIndex: number | null;
   readonly snoozedCount: number;
@@ -439,6 +441,8 @@ export interface ThreadListV2WorkingShelfListItem {
   readonly count: number;
   readonly expanded: boolean;
   readonly disabled: boolean;
+  /** Listed above the active threads, so the bottom anchor spacer skips it. */
+  readonly atTop: boolean;
 }
 
 export interface ThreadListV2SnoozedShelfListItem {
@@ -571,6 +575,8 @@ export function buildThreadListV2ListItems(input: {
   readonly workingCount?: number;
   readonly workingShelfExpanded?: boolean;
   readonly workingShelfHeaderIndex?: number | null;
+  /** Rows to keep above the Working section; null lists it after the active threads. */
+  readonly workingShelfTopIndex?: number | null;
   readonly snoozedCount?: number;
   readonly snoozedShelfExpanded?: boolean;
   readonly snoozedShelfHeaderIndex?: number | null;
@@ -644,22 +650,32 @@ export function buildThreadListV2ListItems(input: {
   const workingEnd = snoozedShelfHeaderIndex ?? snoozedEnd;
   const activeEnd = workingShelfHeaderIndex ?? workingEnd;
   const shelfDisabled = input.shelfPreferencesLoading === true;
+  const activeItems =
+    input.projectFolders != null
+      ? spliceProjectFolderListItems(threadItems, activeEnd, input.projectFolders, shelfDisabled)
+      : threadItems.slice(0, activeEnd);
+  const topIndex = input.workingShelfTopIndex ?? null;
+  const workingItems: ThreadListV2ListItem[] =
+    workingShelfHeaderIndex !== null && workingCount > 0
+      ? [
+          {
+            type: "v2-working-shelf",
+            key: "v2-working-shelf",
+            count: workingCount,
+            expanded: input.workingShelfExpanded === true,
+            disabled: shelfDisabled,
+            atTop: topIndex !== null,
+          },
+          ...threadItems.slice(workingShelfHeaderIndex, workingEnd),
+        ]
+      : [];
+  const workingAt = topIndex ?? activeItems.length;
   const result: ThreadListV2ListItem[] = [
     ...pendingItems,
-    ...(input.projectFolders != null
-      ? spliceProjectFolderListItems(threadItems, activeEnd, input.projectFolders, shelfDisabled)
-      : threadItems.slice(0, activeEnd)),
+    ...activeItems.slice(0, workingAt),
+    ...workingItems,
+    ...activeItems.slice(workingAt),
   ];
-  if (workingShelfHeaderIndex !== null && workingCount > 0) {
-    result.push({
-      type: "v2-working-shelf",
-      key: "v2-working-shelf",
-      count: workingCount,
-      expanded: input.workingShelfExpanded === true,
-      disabled: shelfDisabled,
-    });
-    result.push(...threadItems.slice(workingShelfHeaderIndex, workingEnd));
-  }
   if (snoozedShelfHeaderIndex !== null && snoozedCount > 0) {
     result.push({
       type: "v2-snoozed-shelf",
@@ -801,6 +817,7 @@ export function buildThreadListV2Items(input: {
       })),
       hiddenSettledCount: 0,
       listedSettledThreads: [],
+      pinnedCount: 0,
       workingCount: 0,
       workingShelfHeaderIndex: null,
       snoozedCount: 0,
@@ -920,6 +937,7 @@ export function buildThreadListV2Items(input: {
     projectFolders: builtFolders?.folders ?? null,
     hiddenSettledCount: shelves.hiddenSettledCount,
     listedSettledThreads: shelves.listedSettledThreads,
+    pinnedCount: orderedPinned.length,
     workingCount: shelves.workingCount,
     workingShelfHeaderIndex,
     snoozedCount: shelves.snoozedCount,
