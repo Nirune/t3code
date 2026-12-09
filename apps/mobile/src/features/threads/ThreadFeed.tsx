@@ -206,6 +206,11 @@ import { NativeScrollViewMarker } from "../../native/NativeScrollViewMarker";
 import Animated, { FadeIn, FadeInDown, type SharedValue } from "react-native-reanimated";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { scopedThreadKey } from "../../lib/scopedEntities";
+import { useSelectedThreadProjection } from "../../state/use-thread-detail";
+import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { ThreadTurnChanges } from "./ThreadTurnChanges";
+import { summarizeTurnChanges, type TurnChangesSummary } from "./turnChangesSummary";
+import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import {
   notifyClipboardWriteStart,
   subscribeClipboardWriteStart,
@@ -2095,6 +2100,11 @@ function RunFoldButton({
   );
 }
 
+interface TurnChangesEntry {
+  readonly checkpoint: ThreadCheckpointSummary;
+  readonly summary: TurnChangesSummary;
+}
+
 function renderFeedEntry(
   info: { item: ThreadFeedRow; index: number },
   props: Pick<
@@ -2120,6 +2130,7 @@ function renderFeedEntry(
     readonly workRowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
     readonly workGroupScrollPositions: Map<string, ThreadWorkGroupScrollPosition>;
     readonly terminalAssistantMessageIds: ReadonlySet<string>;
+    readonly turnChangesByRunId: ReadonlyMap<RunId, TurnChangesEntry>;
     readonly unsettledTurnId: RunId | null;
     readonly compactionLabelsByEntryId: ReadonlyMap<string, { title: string; compacting: string }>;
     readonly failedRunIds: ReadonlySet<RunId>;
@@ -2862,6 +2873,17 @@ function renderFeedEntry(
           onPressPreview={props.onPressPreview}
           onPlaybackStart={props.onPlaybackStart}
         />
+        {showAssistantMeta && message.runId && props.turnChangesByRunId.has(message.runId) ? (
+          <ThreadTurnChanges
+            environmentId={props.environmentId}
+            threadId={props.threadId}
+            checkpoint={props.turnChangesByRunId.get(message.runId)!.checkpoint}
+            summary={props.turnChangesByRunId.get(message.runId)!.summary}
+            expanded={props.expandedWorkRows[`changes:${message.runId}`] ?? false}
+            onToggle={() => props.onToggleWorkRow(`changes:${message.runId}`, entry.id)}
+            iconColor={iconSubtleColor}
+          />
+        ) : null}
         {showAssistantMeta ? (
           <View className="mt-1 flex-row items-center gap-1">
             <CopyTextButton
@@ -4456,6 +4478,22 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     historyLoading,
   ]);
   const failedRunIds = failedFeedRunIds(props.feed, props.latestRun);
+  const selectedThreadProjection = useSelectedThreadProjection();
+  const turnChangesByRunId = (() => {
+    const byRun = new Map<RunId, TurnChangesEntry>();
+    if (!selectedThreadProjection) return byRun;
+    // Messages only name each run's final reply, which the feed already knows, so skip that scan.
+    const { checkpoints, checkpointScopes } = selectedThreadProjection.projection;
+    for (const checkpoint of deriveThreadCheckpointSummaries({
+      checkpoints,
+      checkpointScopes,
+      messages: [],
+    })) {
+      const summary = summarizeTurnChanges(checkpoint);
+      if (summary) byRun.set(checkpoint.runId, { checkpoint, summary });
+    }
+    return byRun;
+  })();
   const terminalAssistantMessageIds = (() => {
     const terminalIdsByTurn = new Map<RunId, string>();
     for (const entry of props.feed) {
@@ -4895,6 +4933,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             workRowSizing,
             workGroupScrollPositions,
             terminalAssistantMessageIds,
+            turnChangesByRunId,
             unsettledTurnId,
             compactionLabelsByEntryId,
             failedRunIds,

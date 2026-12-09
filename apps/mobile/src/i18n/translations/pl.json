@@ -15018,5 +15018,7 @@
   "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta.",
   "d7b3eb809150194e": "Working section position",
   "459d13f2309cc166": "Above active threads",
-  "9b45d687754a87d6": "Below active threads"
+  "9b45d687754a87d6": "Below active threads",
+  "7ed1abf32a21aae6": [["files"], ", ", ["additions"], " additions, ", ["deletions"], " deletions"],
+  "d208b68b4b243516": ["and ", ["count"], " more, open diff"]
 }
