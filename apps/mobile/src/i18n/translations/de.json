@@ -13993,5 +13993,6 @@
   "73cb91f85879d019": ["This removes the custom profile settings saved for ", ["model"], "."],
   "02e2a7c04488e413": "No profiles yet",
   "1fdd68c22b245da6": "Save your current setup as a profile, or choose Edit in the menu to star models.",
-  "46a5fdaab3081522": "Edit profiles and hidden models"
+  "46a5fdaab3081522": "Edit profiles and hidden models",
+  "83696a869330e5e8": "Remove \"ultrathink\" from your prompt to change this."
 }

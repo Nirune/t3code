@@ -1,6 +1,7 @@
 import {
   getPromptControlledTraits,
   getTraitSelectChange,
+  isReasoningSelect,
 } from "@t3tools/client-runtime/model-traits";
 import { T, useGT, useLocale, useMessages } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
@@ -140,6 +141,7 @@ import {
   ThreadSettingsSaveProfileRow,
 } from "./ThreadSettingsCatalog";
 import { ThreadSettingsProfileEditor } from "./ThreadSettingsProfileEditor";
+import { ThreadSettingsReasoningSliderRow } from "./ThreadSettingsReasoningSlider";
 import { formatProviderUpdateRequiredNotice } from "@t3tools/client-runtime/providerUpdateRequiredModels";
 
 /** Keep measured size changes stable; let catalog mutations return underflowing filtered lists to the top. */
@@ -816,6 +818,37 @@ function ThreadSettingsOptionsItem(props: {
       >
         {session.displayedDescriptors.map((descriptor) => {
           if (descriptor.type === "select") {
+            const isPrimary = descriptor.id === session.promptTraits.primarySelectDescriptor?.id;
+            const ultrathinkActive = isPrimary && session.promptTraits.ultrathinkPromptControlled;
+            const choices = selectableChoices(descriptor);
+            if (isReasoningSelect(descriptor) && choices.length >= 2) {
+              const currentValue = getProviderOptionCurrentValue(
+                descriptor,
+                session.displayedModelSelection,
+                session.reportedModelSelection,
+              );
+              return (
+                <Animated.View
+                  key={descriptor.id}
+                  entering={
+                    props.animationsReady ? THREAD_SETTINGS_OPTION_ENTER_TRANSITION : undefined
+                  }
+                  exiting={
+                    props.animationsReady ? THREAD_SETTINGS_OPTION_EXIT_TRANSITION : undefined
+                  }
+                  layout={THREAD_SETTINGS_OPTIONS_LAYOUT_TRANSITION}
+                >
+                  <ThreadSettingsReasoningSliderRow
+                    label={descriptor.label}
+                    choices={choices}
+                    currentId={typeof currentValue === "string" ? currentValue : undefined}
+                    valueLabelOverride={ultrathinkActive ? "Ultrathink" : undefined}
+                    lockedByPrompt={isPrimary && session.promptTraits.ultrathinkInBodyText}
+                    onSelect={(value) => session.applyOptionChange(descriptor.id, value)}
+                  />
+                </Animated.View>
+              );
+            }
             return (
               <Animated.View
                 key={descriptor.id}
@@ -828,8 +861,7 @@ function ThreadSettingsOptionsItem(props: {
                 <DisclosureRow
                   label={descriptor.label}
                   value={
-                    session.promptTraits.ultrathinkPromptControlled &&
-                    descriptor.id === session.promptTraits.primarySelectDescriptor?.id
+                    ultrathinkActive
                       ? "Ultrathink"
                       : getProviderOptionCurrentLabel(
                           descriptor,
