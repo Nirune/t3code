@@ -50,7 +50,6 @@ import {
 } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { READABLE_WIDTH_STYLE, ROW_MIN_HEIGHT } from "../../components/ui/listMetrics";
-import { RefreshControl } from "../../components/ui/RefreshControl";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -133,6 +132,7 @@ import {
 } from "./thread-settings-catalog";
 import {
   ThreadSettingsCatalogGroupRow,
+  ThreadSettingsCatalogRefreshButton,
   ThreadSettingsCatalogSection,
   ThreadSettingsCatalogTabs,
 } from "./ThreadSettingsCatalog";
@@ -814,6 +814,7 @@ function ThreadSettingsMainContent(props: {
   const [isRefreshingProviders, setIsRefreshingProviders] = useState(false);
   const refreshProviders = () => {
     if (!session.environmentId || isRefreshingProviders) return;
+    void Haptics.selectionAsync();
     setIsRefreshingProviders(true);
     const environmentId = session.environmentId;
     const workspaceScan = session.workspaceScan;
@@ -874,6 +875,7 @@ function ThreadSettingsMainContent(props: {
     }),
     { kind: "options", key: "options" },
   ];
+  const firstSectionKey = listItems.find((item) => item.kind === "section")?.key ?? null;
   // Rows recycle without an entering fade: keyed fades remounted every row scrolled into view and
   // showed it half transparent. The list's item layout animation still moves rows on filter changes.
   const renderCatalogItem = (itemProps: LegendListRenderItemProps<ThreadSettingsListItem>) => {
@@ -890,7 +892,17 @@ function ThreadSettingsMainContent(props: {
       );
     }
     if (item.kind === "section") {
-      return <ThreadSettingsCatalogSection provider={item.provider} count={item.count} />;
+      return (
+        <ThreadSettingsCatalogSection
+          provider={item.provider}
+          count={item.count}
+          refresh={
+            session.environmentId && item.key === firstSectionKey
+              ? { refreshing: isRefreshingProviders, onPress: refreshProviders }
+              : undefined
+          }
+        />
+      );
     }
     if (item.kind === "group") {
       return (
@@ -921,6 +933,14 @@ function ThreadSettingsMainContent(props: {
               {gt`Choose Edit in the menu, then star the models you use most.`}
             </Text>
           ) : null}
+          {session.environmentId ? (
+            <View className="mt-3">
+              <ThreadSettingsCatalogRefreshButton
+                refreshing={isRefreshingProviders}
+                onPress={refreshProviders}
+              />
+            </View>
+          ) : null}
         </View>
       );
     }
@@ -944,7 +964,7 @@ function ThreadSettingsMainContent(props: {
       contentInsetAdjustmentBehavior="automatic"
       data={listItems}
       estimatedItemSize={ROW_MIN_HEIGHT.item}
-      extraData={animationsReady}
+      extraData={(animationsReady ? 1 : 0) | (isRefreshingProviders ? 2 : 0)}
       getItemType={(item) => item.kind}
       itemLayoutAnimation={THREAD_SETTINGS_CATALOG_LAYOUT_TRANSITION}
       keyExtractor={(item) => item.key}
@@ -952,11 +972,6 @@ function ThreadSettingsMainContent(props: {
       keyboardShouldPersistTaps="handled"
       maintainVisibleContentPosition={THREAD_SETTINGS_MAINTAIN_VISIBLE_CONTENT_POSITION}
       recycleItems
-      refreshControl={
-        session.environmentId ? (
-          <RefreshControl refreshing={isRefreshingProviders} onRefresh={refreshProviders} />
-        ) : undefined
-      }
       onLoad={() => setListLoaded(true)}
       renderItem={renderCatalogItem}
       showsVerticalScrollIndicator={false}

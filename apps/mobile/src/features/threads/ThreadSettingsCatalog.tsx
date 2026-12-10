@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 
 import { ProviderIcon } from "../../components/ProviderIcon";
+import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Chip } from "../../components/ui/Chip";
@@ -83,17 +84,53 @@ export function ThreadSettingsCatalogTabs(props: {
   );
 }
 
+export function ThreadSettingsCatalogRefreshButton(props: {
+  readonly refreshing: boolean;
+  readonly onPress: () => void;
+}) {
+  const gt = useGT();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={gt`Refresh models`}
+      accessibilityState={{ busy: props.refreshing, disabled: props.refreshing }}
+      disabled={props.refreshing}
+      hitSlop={6}
+      onPress={props.onPress}
+      className={cn(
+        "min-h-7 flex-row items-center gap-1.5 rounded-full border border-border-subtle bg-grouped-card px-2.5 py-1",
+        props.refreshing ? "opacity-70" : "active:bg-subtle",
+      )}
+    >
+      {props.refreshing ? (
+        <AppActivityIndicator size="small" colorClassName="accent-icon-muted" />
+      ) : (
+        <SymbolView
+          name="arrow.clockwise"
+          size={12}
+          tintColorClassName="accent-icon-muted"
+          type="monochrome"
+        />
+      )}
+      <Text className="text-xs font-t3-medium text-foreground-muted">
+        {props.refreshing ? gt`Refreshing…` : gt`Refresh`}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function ThreadSettingsCatalogSection(props: {
   readonly provider: ProviderGroup | null;
   readonly count: number;
+  readonly refresh?: {
+    readonly refreshing: boolean;
+    readonly onPress: () => void;
+  };
 }) {
   const gt = useGT();
   const first = props.provider?.models[0];
   return (
-    <View
-      accessibilityRole="header"
-      className="mx-4 mt-2 min-h-9 flex-row items-center gap-2 px-1 pt-2"
-    >
+    <View className="mx-4 mt-2 min-h-9 flex-row items-center gap-2 px-1 pb-1.5 pt-2">
       {props.provider ? (
         <ProviderIcon
           iconUrl={first?.providerIconUrl}
@@ -102,6 +139,7 @@ export function ThreadSettingsCatalogSection(props: {
         />
       ) : null}
       <Text
+        accessibilityRole="header"
         className="min-w-0 shrink text-sm font-t3-medium text-foreground-muted"
         numberOfLines={1}
       >
@@ -110,6 +148,12 @@ export function ThreadSettingsCatalogSection(props: {
       </Text>
       <View className="flex-1" />
       <Text className="text-2xs font-t3-medium text-foreground-muted">{props.count}</Text>
+      {props.refresh ? (
+        <ThreadSettingsCatalogRefreshButton
+          refreshing={props.refresh.refreshing}
+          onPress={props.refresh.onPress}
+        />
+      ) : null}
     </View>
   );
 }
