@@ -1,7 +1,6 @@
 import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { cn } from "../../lib/cn";
@@ -9,14 +8,20 @@ import type { ModelOption } from "../../lib/modelOptions";
 
 export type ModelRowProps = {
   readonly option: ModelOption;
+  /** Already empty when the section, group or label names it. */
+  readonly subtitle: string;
   readonly selected: boolean;
   readonly onPress: () => void;
   readonly isFavorite: boolean;
   readonly favoritesLoaded: boolean;
+  /** Edit mode trades the checkmark for the favorite and hide toggles. */
+  readonly editing: boolean;
+  readonly showFavoriteMark: boolean;
+  /** A model inside a router or backend group. */
+  readonly nested: boolean;
   readonly onToggleFavorite: () => void;
   readonly onToggleHidden?: () => void;
   readonly hiddenUpdatePending?: boolean;
-  readonly showProvider?: boolean;
   readonly isFirst: boolean;
   readonly isLast: boolean;
 };
@@ -36,33 +41,21 @@ type RowSelectionProps = {
   readonly minimumHeight?: number;
 };
 
-export function ModelRowContent(
-  props: ModelRowProps &
-    RowSelectionProps & {
-      readonly labelNumberOfLines: number;
-    },
-) {
+export function ModelRowContent(props: ModelRowProps & { readonly minimumHeight?: number }) {
   const gt = useGT();
-  const badge = props.option.providerBadge;
-  const providerNameLabel = props.showProvider && badge?.showBadge ? badge.displayName : null;
-  const subtitle = [providerNameLabel, props.option.subtitle].filter(Boolean).join(" · ");
   return (
     <View
       style={props.minimumHeight === undefined ? undefined : { minHeight: props.minimumHeight }}
       className={cn(
-        "mx-4 min-h-[44px] flex-row items-center bg-grouped-card pl-4 pr-1 android:min-h-[48px] android:pr-0.5",
+        "mx-4 min-h-[44px] flex-row items-center pl-4 pr-1 android:min-h-[48px] android:pr-0.5",
+        props.selected ? "bg-thread-selected" : "bg-grouped-card",
+        props.nested && "pl-8",
         props.isFirst && "rounded-t-2xl pt-1",
         props.isLast ? "rounded-b-2xl pb-1" : "border-b border-border-subtle",
       )}
     >
       <Pressable
-        accessibilityLabel={[
-          props.option.label,
-          props.showProvider ? props.option.providerLabel : null,
-          props.option.subtitle,
-        ]
-          .filter(Boolean)
-          .join(", ")}
+        accessibilityLabel={[props.option.label, props.subtitle].filter(Boolean).join(", ")}
         accessibilityRole="radio"
         accessibilityState={{
           checked: props.selected,
@@ -72,33 +65,13 @@ export function ModelRowContent(
         disabled={props.option.isUnavailable || props.option.isHidden}
         onPress={props.onPress}
       >
-        {props.leadingSelection}
-        {props.showProvider ? (
-          <View className="w-5 shrink-0 items-center justify-center">
-            {badge?.showBadge ? (
-              <ProviderInstanceIcon
-                iconUrl={props.option.providerIconUrl}
-                provider={props.option.providerDriver}
-                displayName={badge.displayName}
-                accentColor={badge.accentColor}
-                showBadge
-                surfaceClassName="border-grouped-card"
-                size={16}
-              />
-            ) : (
-              <ProviderIcon
-                iconUrl={props.option.providerIconUrl}
-                provider={props.option.providerDriver}
-                size={16}
-              />
-            )}
-          </View>
-        ) : null}
         <View className="min-w-0 flex-1 py-1.5">
           <View className="flex-row items-center gap-2">
             <Text
               className="min-w-0 shrink text-base font-t3-medium text-foreground"
-              numberOfLines={props.labelNumberOfLines}
+              numberOfLines={1}
+              // Model ids keep their telling part at the end, such as "(Premium)" or a date.
+              ellipsizeMode="middle"
             >
               {props.option.label}
             </Text>
@@ -127,18 +100,35 @@ export function ModelRowContent(
               </Text>
             ) : null}
           </View>
-          {subtitle ? (
-            <Text
-              className="text-xs text-foreground-muted"
-              numberOfLines={props.labelNumberOfLines}
-            >
-              {subtitle}
+          {props.subtitle ? (
+            <Text className="text-xs text-foreground-muted" numberOfLines={1}>
+              {props.subtitle}
             </Text>
           ) : null}
         </View>
-        {props.trailingSelection}
+        {!props.editing && props.showFavoriteMark && props.isFavorite ? (
+          <SymbolView
+            name="star.fill"
+            size={12}
+            tintColorClassName="accent-icon-subtle"
+            type="monochrome"
+          />
+        ) : null}
+        {props.editing ? null : (
+          <View className="w-8 items-center">
+            {props.selected ? (
+              <SymbolView
+                name="checkmark"
+                size={16}
+                tintColorClassName="accent-icon"
+                type="monochrome"
+                weight="semibold"
+              />
+            ) : null}
+          </View>
+        )}
       </Pressable>
-      {props.onToggleHidden ? (
+      {props.editing && props.onToggleHidden ? (
         <Pressable
           accessibilityLabel={
             props.option.isHidden
@@ -159,25 +149,27 @@ export function ModelRowContent(
           />
         </Pressable>
       ) : null}
-      <Pressable
-        accessibilityLabel={
-          props.isFavorite
-            ? gt`Remove from favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
-            : gt`Add to favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
-        }
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !props.favoritesLoaded, selected: props.isFavorite }}
-        className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
-        disabled={!props.favoritesLoaded}
-        onPress={props.onToggleFavorite}
-      >
-        <SymbolView
-          name={props.isFavorite ? "star.fill" : "star"}
-          size={18}
-          tintColorClassName={props.isFavorite ? "accent-icon" : "accent-icon-subtle"}
-          type="monochrome"
-        />
-      </Pressable>
+      {props.editing ? (
+        <Pressable
+          accessibilityLabel={
+            props.isFavorite
+              ? gt`Remove from favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+              : gt`Add to favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+          }
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !props.favoritesLoaded, selected: props.isFavorite }}
+          className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
+          disabled={!props.favoritesLoaded}
+          onPress={props.onToggleFavorite}
+        >
+          <SymbolView
+            name={props.isFavorite ? "star.fill" : "star"}
+            size={18}
+            tintColorClassName={props.isFavorite ? "accent-icon" : "accent-icon-subtle"}
+            type="monochrome"
+          />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

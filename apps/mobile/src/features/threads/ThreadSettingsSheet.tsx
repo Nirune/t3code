@@ -2,7 +2,7 @@ import {
   getPromptControlledTraits,
   getTraitSelectChange,
 } from "@t3tools/client-runtime/model-traits";
-import { T, useGT, useLocale, useMessages, plural, part } from "gt-react-native";
+import { T, useGT, useLocale, useMessages } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
 import { createV5StackNavigator as createNativeStackNavigator } from "../../native/createV5StackNavigator";
 import { useSheetStackOptions } from "../layout/nested-stacks";
@@ -62,7 +62,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { AppBar } from "../../components/ui/AppBar";
-import { ProviderIcon } from "../../components/ProviderIcon";
 import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { cn } from "../../lib/cn";
 import { useReduceMotionEnabled } from "../../lib/appState";
@@ -74,7 +73,6 @@ import {
   type ProviderGroup,
   withStoredThreadModelOptions,
 } from "../../lib/modelOptions";
-import { groupModelsBySubProvider } from "@t3tools/client-runtime/providerSubProviders";
 import { applyProviderOptionSelection } from "../../lib/providerOptions";
 import { resolveProviderOptionDescriptors } from "../../lib/providerOptions";
 import {
@@ -125,17 +123,21 @@ import {
   favoriteCatalogModels,
   modelFavoriteKey,
   pendingModelAfterPress,
-  providerSectionIsCollapsed,
-  visibleCatalogModels,
 } from "./thread-settings-sheet-state";
+import {
+  buildThreadSettingsCatalogItems,
+  FAVORITES_TAB,
+  resolveCatalogTab,
+  type CatalogModelItem,
+  type ThreadSettingsCatalogItem,
+} from "./thread-settings-catalog";
+import {
+  ThreadSettingsCatalogGroupRow,
+  ThreadSettingsCatalogSection,
+  ThreadSettingsCatalogTabs,
+} from "./ThreadSettingsCatalog";
 import { formatProviderUpdateRequiredNotice } from "@t3tools/client-runtime/providerUpdateRequiredModels";
-import type { MessageResolver } from "../../i18n/messages";
 
-const PRIMARY_PROVIDER_DRIVERS: ReadonlySet<string> = new Set([
-  "claudeAgent",
-  "codex",
-  "antigravity",
-]);
 /** Keep measured size changes stable; let catalog mutations return underflowing filtered lists to the top. */
 const THREAD_SETTINGS_MAINTAIN_VISIBLE_CONTENT_POSITION = {
   data: false,
@@ -149,89 +151,8 @@ const EMPTY_MODEL_FAVORITES: ReadonlyArray<{
   readonly provider: ProviderInstanceId;
   readonly model: string;
 }> = [];
-const FAVORITES_SECTION_KEY = "section:favorites";
 // Servers that predate `migrateModelPreferences` drop it and keep reporting null favorites.
 const attemptedMigrationGenerations = new Map<EnvironmentId, number>();
-function ProviderHeader(props: {
-  readonly icon?: ReactNode;
-  readonly driver?: string | undefined;
-  readonly iconUrl?: string | undefined;
-  readonly label: string;
-  /** A backend inside a provider's section, such as one of fx's: no icon. */
-  readonly nested?: boolean;
-  /** Why the section has no usable models, such as a signed-out backend. */
-  readonly detail?: string | undefined;
-  readonly collapsible: boolean;
-  readonly collapsed: boolean;
-  readonly modelCount: number;
-  readonly onToggle: () => void;
-}) {
-  const gt = useGT();
-  const content = (
-    <>
-      {props.nested ? null : props.icon !== undefined ? (
-        props.icon
-      ) : (
-        <ProviderIcon iconUrl={props.iconUrl} provider={props.driver} size={15} />
-      )}
-      {props.detail ? (
-        <View className="min-w-0 flex-1 py-1">
-          <Text className="text-sm font-t3-medium text-foreground-muted">{props.label}</Text>
-          <Text className="text-xs text-foreground-muted">{props.detail}</Text>
-        </View>
-      ) : (
-        <Text className="text-sm font-t3-medium text-foreground-muted">{props.label}</Text>
-      )}
-      {props.collapsible ? (
-        <>
-          <View className="flex-1" />
-          {props.collapsed ? (
-            <Text className="text-2xs font-t3-medium text-foreground-muted">
-              {props.modelCount}
-            </Text>
-          ) : null}
-          <SymbolView
-            name={props.collapsed ? "chevron.down" : "chevron.up"}
-            size={12}
-            tintColorClassName="accent-icon-subtle"
-            type="monochrome"
-          />
-        </>
-      ) : null}
-    </>
-  );
-
-  if (props.collapsible) {
-    return (
-      <Pressable
-        accessibilityLabel={gt`${{ provider: props.label }}, ${plural(
-          { count: props.modelCount },
-          {
-            one: part`${{ count: props.modelCount }} model`,
-            other: part`${{ count: props.modelCount }} models`,
-          },
-        )}`}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: !props.collapsed }}
-        className="mx-4 mt-1 flex-row items-center gap-2 rounded-xl px-1 pt-2 active:opacity-60"
-        style={{ minHeight: ROW_MIN_HEIGHT.control }}
-        onPress={props.onToggle}
-      >
-        {content}
-      </Pressable>
-    );
-  }
-
-  return (
-    <View
-      accessibilityRole="header"
-      className={cn("mx-4 min-h-9 flex-row items-center gap-2 px-1 pt-1", props.nested && "mt-1")}
-    >
-      {content}
-    </View>
-  );
-}
-
 function DisclosureRow(props: {
   readonly label: string;
   readonly value: string | undefined;
@@ -747,323 +668,34 @@ function useThreadSettingsSession() {
   return value;
 }
 
-type ThreadSettingsProviderCatalog = {
-  readonly key: string;
-  readonly driver: string | undefined;
-  readonly iconUrl: string | undefined;
-  readonly label: string;
-  readonly collapsible: boolean;
-  readonly collapsed: boolean;
-  readonly modelCount: number;
-  readonly models: ReadonlyArray<ModelOption>;
-};
+type ThreadSettingsListItem =
+  | ThreadSettingsCatalogItem
+  | { readonly kind: "options"; readonly key: "options" };
 
-type ThreadSettingsCatalogItem =
-  | {
-      readonly kind: "favorites";
-      readonly key: typeof FAVORITES_SECTION_KEY;
-      readonly collapsible: boolean;
-      readonly collapsed: boolean;
-      readonly modelCount: number;
-    }
-  | {
-      readonly kind: "provider";
-      readonly key: string;
-      readonly provider: ThreadSettingsProviderCatalog;
-    }
-  | {
-      readonly kind: "subProvider";
-      readonly key: string;
-      readonly expansionKey: string;
-      readonly label: string;
-      readonly detail: string | undefined;
-      readonly collapsed: boolean;
-      readonly modelCount: number;
-    }
-  | {
-      readonly kind: "model";
-      readonly key: string;
-      readonly option: ModelOption;
-      readonly showProvider?: boolean;
-      readonly isFirst: boolean;
-      readonly isLast: boolean;
-    }
-  | {
-      readonly kind: "notice";
-      readonly key: string;
-      readonly text: string;
-    }
-  | {
-      readonly kind: "empty";
-      readonly key: "empty";
-    }
-  | {
-      readonly kind: "options";
-      readonly key: "options";
-    };
-
-function ThreadSettingsModelListRow(props: {
-  readonly option: ModelOption;
-  readonly showProvider?: boolean | undefined;
-  readonly isFirst: boolean;
-  readonly isLast: boolean;
-}) {
+function ThreadSettingsModelListRow(props: { readonly item: CatalogModelItem }) {
   const session = useThreadSettingsSession();
-  const onPress = () => session.pressModel(props.option);
+  const { option } = props.item;
 
   return (
     <ModelRow
-      isFirst={props.isFirst}
-      isLast={props.isLast}
-      onPress={onPress}
-      isFavorite={session.favoriteKeys.has(props.option.key)}
+      isFirst={props.item.isFirst}
+      isLast={props.item.isLast}
+      nested={props.item.nested}
+      subtitle={props.item.subtitle}
+      showFavoriteMark={props.item.showFavoriteMark}
+      editing={session.manageHidden}
+      onPress={() => session.pressModel(option)}
+      isFavorite={session.favoriteKeys.has(option.key)}
       favoritesLoaded={session.favoritesLoaded}
-      onToggleFavorite={() => session.toggleFavorite(props.option)}
+      onToggleFavorite={() => session.toggleFavorite(option)}
       onToggleHidden={
-        session.manageHidden && props.option.canHide
-          ? () => session.toggleHidden(props.option)
-          : undefined
+        session.manageHidden && option.canHide ? () => session.toggleHidden(option) : undefined
       }
-      hiddenUpdatePending={session.pendingHiddenKeys.has(props.option.key)}
-      option={props.option}
-      showProvider={props.showProvider === true}
-      selected={session.isDisplayed(props.option)}
+      hiddenUpdatePending={session.pendingHiddenKeys.has(option.key)}
+      option={option}
+      selected={session.isDisplayed(option)}
     />
   );
-}
-
-function ThreadSettingsFavoritesListHeader(props: {
-  readonly item: Extract<ThreadSettingsCatalogItem, { kind: "favorites" }>;
-}) {
-  const gt = useGT();
-  const session = useThreadSettingsSession();
-  const onToggle = () => session.toggleProvider(FAVORITES_SECTION_KEY);
-
-  return (
-    <ProviderHeader
-      collapsible={props.item.collapsible}
-      collapsed={props.item.collapsed}
-      icon={
-        <SymbolView name="star.fill" size={15} tintColorClassName="accent-icon" type="monochrome" />
-      }
-      label={gt({ context: "section heading for favorite models" })`Favorites`}
-      modelCount={props.item.modelCount}
-      onToggle={onToggle}
-    />
-  );
-}
-
-function ThreadSettingsProviderListHeader(props: {
-  readonly provider: ThreadSettingsProviderCatalog;
-}) {
-  const session = useThreadSettingsSession();
-  const onToggle = () => session.toggleProvider(props.provider.key);
-
-  return (
-    <ProviderHeader
-      collapsible={props.provider.collapsible}
-      collapsed={props.provider.collapsed}
-      driver={props.provider.driver}
-      iconUrl={props.provider.iconUrl}
-      label={props.provider.label}
-      modelCount={props.provider.modelCount}
-      onToggle={onToggle}
-    />
-  );
-}
-
-function ThreadSettingsSubProviderListHeader(props: {
-  readonly item: Extract<ThreadSettingsCatalogItem, { kind: "subProvider" }>;
-}) {
-  const session = useThreadSettingsSession();
-  const onToggle = () => session.toggleProvider(props.item.expansionKey);
-
-  return (
-    <ProviderHeader
-      nested
-      collapsible={props.item.detail === undefined}
-      collapsed={props.item.collapsed}
-      detail={props.item.detail}
-      driver={undefined}
-      iconUrl={undefined}
-      label={props.item.label}
-      modelCount={props.item.modelCount}
-      onToggle={onToggle}
-    />
-  );
-}
-
-const modelItems = (
-  models: ReadonlyArray<ModelOption>,
-  options?: { readonly keyPrefix?: string; readonly showProvider?: boolean },
-) => {
-  const keyPrefix = options?.keyPrefix ?? "model";
-  const showProvider = options?.showProvider === true;
-  return models.map((option, index) => ({
-    kind: "model" as const,
-    key: `${keyPrefix}:${option.key}`,
-    option,
-    ...(showProvider ? { showProvider: true } : {}),
-    isFirst: index === 0,
-    isLast: index === models.length - 1,
-  }));
-};
-
-/**
- * A provider whose models run on several backends, such as fx, lists each
- * backend under its own collapsible heading; the thread's backend opens.
- * Search and Favorites stay flat.
- */
-function subProviderCatalogItems(
-  session: ThreadSettingsSessionValue,
-  group: ProviderGroup,
-  models: ReadonlyArray<ModelOption>,
-): ReadonlyArray<ThreadSettingsCatalogItem> | null {
-  if (
-    !group.subProviders?.length ||
-    session.searchQuery.trim().length > 0 ||
-    session.favoritesOnly
-  ) {
-    return null;
-  }
-  const { ungrouped, groups } = groupModelsBySubProvider(
-    models,
-    group.subProviders,
-    (option) => option.subtitle,
-  );
-  return [
-    ...modelItems(ungrouped),
-    ...groups.flatMap(({ subProvider, models: backendModels }) => {
-      const expansionKey = `${group.providerKey}:sub-provider:${subProvider.name}`;
-      const collapsed =
-        subProvider.unavailableReason !== undefined ||
-        providerSectionIsCollapsed({
-          defaultExpanded: backendModels.some(session.isApplied),
-          hasExpansionOverride: session.providerExpansionOverrides.has(expansionKey),
-          isNarrowed: false,
-        });
-      return [
-        {
-          kind: "subProvider" as const,
-          key: `sub-provider:${expansionKey}`,
-          expansionKey,
-          label: subProvider.name,
-          detail: subProvider.unavailableReason,
-          collapsed,
-          modelCount: backendModels.length,
-        },
-        // The heading names the backend, so rows drop it.
-        ...(collapsed
-          ? []
-          : modelItems(backendModels.map((option) => ({ ...option, subtitle: "" })))),
-      ];
-    }),
-  ];
-}
-
-function buildThreadSettingsCatalogItems(
-  session: ThreadSettingsSessionValue,
-  resolve: MessageResolver,
-  locale: string,
-): ReadonlyArray<ThreadSettingsCatalogItem> {
-  const isUnfiltered =
-    !session.favoritesOnly &&
-    session.providerFilter === null &&
-    session.searchQuery.trim().length === 0;
-  const favoriteModels = isUnfiltered
-    ? favoriteCatalogModels(session.providerGroups, session.favoriteKeys)
-    : [];
-  const favoritesCollapsed = providerSectionIsCollapsed({
-    defaultExpanded: true,
-    hasExpansionOverride: session.providerExpansionOverrides.has(FAVORITES_SECTION_KEY),
-    isNarrowed: false,
-  });
-  const favoritesItems: ReadonlyArray<ThreadSettingsCatalogItem> =
-    favoriteModels.length === 0
-      ? []
-      : [
-          {
-            kind: "favorites" as const,
-            key: FAVORITES_SECTION_KEY,
-            collapsible: true,
-            collapsed: favoritesCollapsed,
-            modelCount: favoriteModels.length,
-          },
-          ...(favoritesCollapsed
-            ? []
-            : modelItems(favoriteModels, { keyPrefix: "favorite-model", showProvider: true })),
-        ];
-
-  return [
-    ...favoritesItems,
-    ...session.providerGroups.flatMap((group) => {
-      if (session.providerFilter !== null && group.providerKey !== session.providerFilter) {
-        return [];
-      }
-      const driver = group.models[0]?.providerDriver ?? group.providerKey;
-      const visibleModels = visibleCatalogModels({
-        models: group.models,
-        providerLabel: group.providerLabel,
-        query: session.searchQuery,
-        favoriteKeys: session.favoriteKeys,
-        favoritesOnly: session.favoritesOnly,
-        showLegacy: session.manageHidden || session.showLegacy,
-        isDisplayed: session.isDisplayed,
-      });
-      const updateRequiredNotice =
-        group.updateRequired && !session.favoritesOnly
-          ? formatProviderUpdateRequiredNotice(
-              group.updateRequired,
-              session.searchQuery,
-              resolve,
-              locale,
-            )
-          : null;
-      if (visibleModels.length === 0 && !updateRequiredNotice) {
-        return [];
-      }
-      const isPrimary = driver !== undefined && PRIMARY_PROVIDER_DRIVERS.has(driver);
-      const containsAppliedSelection = group.models.some(session.isApplied);
-      const isNarrowed =
-        session.favoritesOnly ||
-        session.providerFilter !== null ||
-        session.searchQuery.trim().length > 0;
-      const collapsible = !isNarrowed;
-      const collapsed = providerSectionIsCollapsed({
-        defaultExpanded: isPrimary || containsAppliedSelection,
-        hasExpansionOverride: session.providerExpansionOverrides.has(group.providerKey),
-        isNarrowed,
-      });
-      const provider: ThreadSettingsProviderCatalog = {
-        key: group.providerKey,
-        driver,
-        iconUrl: group.models[0]?.providerIconUrl,
-        label: group.providerLabel,
-        collapsible,
-        collapsed,
-        modelCount: visibleModels.length,
-        models: collapsed ? [] : visibleModels,
-      };
-      return [
-        {
-          kind: "provider" as const,
-          key: `provider:${group.providerKey}`,
-          provider,
-        },
-        ...((collapsed ? null : subProviderCatalogItems(session, group, provider.models)) ??
-          modelItems(provider.models)),
-        ...(!collapsed && updateRequiredNotice
-          ? [
-              {
-                kind: "notice" as const,
-                key: `notice:${group.providerKey}`,
-                text: updateRequiredNotice,
-              },
-            ]
-          : []),
-      ];
-    }),
-  ];
 }
 
 function ThreadSettingsOptionsItem(props: {
@@ -1149,18 +781,6 @@ function ThreadSettingsOptionsItem(props: {
           />
         </Animated.View>
       </Animated.View>
-
-      <Text className="px-5 pb-2 pt-7 text-sm font-t3-medium text-foreground-muted">
-        {gt({ context: "section heading for the model catalog" })`Catalog`}
-      </Text>
-      <View className="mx-4 overflow-hidden rounded-2xl bg-grouped-card">
-        <SwitchRow
-          label={gt`Manage hidden models`}
-          value={session.manageHidden}
-          onValueChange={session.setManageHidden}
-          isLast
-        />
-      </View>
     </View>
   );
 }
@@ -1168,6 +788,7 @@ function ThreadSettingsOptionsItem(props: {
 function ThreadSettingsMainContent(props: {
   readonly bottomInset: number;
   readonly onOpenSubmenu: (submenu: ThreadSettingsSubmenuPage) => void;
+  readonly favoriteKeysWhileEditing: ReadonlySet<string> | null;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -1219,53 +840,87 @@ function ThreadSettingsMainContent(props: {
   const reducedMotion = useReducedMotion();
   const reduceMotionEnabled = useReduceMotionEnabled();
   const animationsReady = listLoaded && !reducedMotion && !reduceMotionEnabled;
-  const catalogItems = buildThreadSettingsCatalogItems(session, m, locale);
-  const hasActiveCatalogFilter =
-    session.favoritesOnly ||
-    session.providerFilter !== null ||
-    session.searchQuery.trim().length > 0;
-  const listItems = [
-    ...(catalogItems.length === 0 ? ([{ kind: "empty", key: "empty" }] as const) : catalogItems),
+  const displayedProviderKey =
+    session.providerGroups.find((group) => group.models.some(session.isDisplayed))?.providerKey ??
+    session.providerInstanceId ??
+    null;
+  const searching = session.searchQuery.trim().length > 0;
+  const tab = resolveCatalogTab({
+    providerGroups: session.providerGroups,
+    favoritesOnly: session.favoritesOnly,
+    providerFilter: session.providerFilter,
+    hasFavorites: favoriteCatalogModels(session.providerGroups, session.favoriteKeys).length > 0,
+    selectedProviderKey: displayedProviderKey,
+  });
+  const selectTab = (next: string) => {
+    session.setSearchQuery("");
+    session.setFavoritesOnly(next === FAVORITES_TAB);
+    session.setProviderFilter(next === FAVORITES_TAB ? null : next);
+  };
+  const listItems: ReadonlyArray<ThreadSettingsListItem> = [
+    ...buildThreadSettingsCatalogItems({
+      providerGroups: session.providerGroups,
+      tab,
+      query: session.searchQuery,
+      favoriteKeys: props.favoriteKeysWhileEditing ?? session.favoriteKeys,
+      editing: session.manageHidden,
+      showLegacy: session.showLegacy,
+      expansionOverrides: session.providerExpansionOverrides,
+      isDisplayed: session.isDisplayed,
+      updateRequiredNotice: (group) =>
+        group.updateRequired
+          ? formatProviderUpdateRequiredNotice(group.updateRequired, session.searchQuery, m, locale)
+          : null,
+    }),
     { kind: "options", key: "options" },
-  ] satisfies ReadonlyArray<ThreadSettingsCatalogItem>;
+  ];
   // Rows recycle without an entering fade: keyed fades remounted every row scrolled into view and
   // showed it half transparent. The list's item layout animation still moves rows on filter changes.
-  const renderCatalogItem = (itemProps: LegendListRenderItemProps<ThreadSettingsCatalogItem>) => {
+  const renderCatalogItem = (itemProps: LegendListRenderItemProps<ThreadSettingsListItem>) => {
     const item = itemProps.item;
-    if (item.kind === "favorites") {
-      return <ThreadSettingsFavoritesListHeader item={item} />;
-    }
-    if (item.kind === "provider") {
-      return <ThreadSettingsProviderListHeader provider={item.provider} />;
-    }
-    if (item.kind === "subProvider") {
-      return <ThreadSettingsSubProviderListHeader item={item} />;
-    }
-    if (item.kind === "model") {
+    if (item.kind === "tabs") {
       return (
-        <ThreadSettingsModelListRow
-          isFirst={item.isFirst}
-          isLast={item.isLast}
-          option={item.option}
-          showProvider={item.showProvider}
+        <ThreadSettingsCatalogTabs
+          providerGroups={session.providerGroups}
+          selectedTab={searching ? null : tab}
+          currentProviderKey={displayedProviderKey}
+          editing={session.manageHidden}
+          onSelectTab={selectTab}
         />
       );
+    }
+    if (item.kind === "section") {
+      return <ThreadSettingsCatalogSection provider={item.provider} count={item.count} />;
+    }
+    if (item.kind === "group") {
+      return (
+        <ThreadSettingsCatalogGroupRow
+          item={item}
+          onToggle={() => session.toggleProvider(item.expansionKey)}
+        />
+      );
+    }
+    if (item.kind === "model") {
+      return <ThreadSettingsModelListRow item={item} />;
     }
     if (item.kind === "notice") {
       return <Text className="mx-8 mt-2 text-xs text-foreground-muted">{item.text}</Text>;
     }
     if (item.kind === "empty") {
       return (
-        <View className="items-center px-8 py-14">
+        <View className="items-center gap-1 px-8 py-14">
           <Text className="text-center text-sm text-foreground-muted">
-            {session.favoritesOnly &&
-            session.providerFilter === null &&
-            session.searchQuery.trim().length === 0
+            {item.reason === "favorites"
               ? gt`No favorite models`
-              : hasActiveCatalogFilter
+              : item.reason === "search"
                 ? gt`No matching models`
                 : gt`No available models`}
           </Text>
+          {item.reason === "favorites" ? (
+            <Text className="text-center text-xs text-foreground-muted">
+              {gt`Choose Edit in the menu, then star the models you use most.`}
+            </Text>
+          ) : null}
         </View>
       );
     }
@@ -1290,9 +945,7 @@ function ThreadSettingsMainContent(props: {
       data={listItems}
       estimatedItemSize={ROW_MIN_HEIGHT.item}
       extraData={animationsReady}
-      getItemType={(item) =>
-        item.kind === "model" && item.showProvider ? "favoriteModel" : item.kind
-      }
+      getItemType={(item) => item.kind}
       itemLayoutAnimation={THREAD_SETTINGS_CATALOG_LAYOUT_TRANSITION}
       keyExtractor={(item) => item.key}
       keyboardDismissMode="on-drag"
@@ -1441,8 +1094,14 @@ function ThreadSettingsModelsScreen() {
   const session = useThreadSettingsSession();
   const presentation = useThreadSettingsPickerPresentation();
   const navigation = useNavigation<NativeStackNavigationProp<ThreadSettingsPickerStackParams>>();
-  const hasCustomCatalogFilter =
-    session.favoritesOnly || session.providerFilter !== null || session.showLegacy;
+  // Favorites keep their rows until editing ends, so unstarring never moves the list.
+  const [favoriteKeysWhileEditing, setFavoriteKeysWhileEditing] =
+    useState<ReadonlySet<string> | null>(null);
+  const toggleEditing = () => {
+    const editing = !session.manageHidden;
+    setFavoriteKeysWhileEditing(editing ? session.favoriteKeys : null);
+    session.setManageHidden(editing);
+  };
   const commitAndClose = useEffectEvent(() => {
     if (!session.commitPendingModel()) return;
     presentation.onClose();
@@ -1456,14 +1115,6 @@ function ThreadSettingsModelsScreen() {
     compactToolbar: true,
   };
   const searchToolbarInset = useSearchToolbarInset(search);
-  const providerFilters = [
-    { id: "all-providers", title: gt`All providers`, value: null },
-    ...session.providerGroups.map((group) => ({
-      id: `provider:${group.providerKey}`,
-      title: group.providerLabel,
-      value: group.providerKey,
-    })),
-  ];
 
   return (
     <>
@@ -1474,26 +1125,14 @@ function ThreadSettingsModelsScreen() {
         search={search}
         menus={[
           {
-            title: gt`Model filters`,
-            icon: hasCustomCatalogFilter
-              ? "line.3.horizontal.decrease.circle.fill"
-              : "line.3.horizontal.decrease",
+            title: gt`Model list options`,
+            icon: "ellipsis.circle",
             items: [
               {
-                id: "favorites-only",
-                title: gt`Favorites only`,
-                selected: session.favoritesOnly,
-                onPress: () => session.setFavoritesOnly(!session.favoritesOnly),
-              },
-              {
-                id: "provider",
-                title: gt`Provider`,
-                items: providerFilters.map((filter) => ({
-                  id: filter.id,
-                  title: filter.title,
-                  selected: session.providerFilter === filter.value,
-                  onPress: () => session.setProviderFilter(filter.value),
-                })),
+                id: "edit-models",
+                title: gt`Edit favorites and hidden models`,
+                selected: session.manageHidden,
+                onPress: toggleEditing,
               },
               ...(session.hasLegacyModels
                 ? [
@@ -1508,24 +1147,26 @@ function ThreadSettingsModelsScreen() {
             ],
           },
         ]}
-        optionsVersion={[
-          session.favoritesOnly,
-          session.providerFilter,
-          session.providerGroups.map((group) => group.providerKey),
-          session.showLegacy,
-          session.hasLegacyModels,
-        ]}
-        confirm={{
-          label: session.pendingModel
-            ? gt({ context: "verb, button" })`Save`
-            : gt({ context: "button that closes the sheet" })`Done`,
-          onPress: commitAndClose,
-        }}
+        optionsVersion={[session.manageHidden, session.showLegacy, session.hasLegacyModels]}
+        confirm={
+          session.manageHidden
+            ? {
+                label: gt({ context: "button that ends editing the model list" })`Done`,
+                onPress: toggleEditing,
+              }
+            : {
+                label: session.pendingModel
+                  ? gt({ context: "verb, button" })`Save`
+                  : gt({ context: "button that closes the sheet" })`Done`,
+                onPress: commitAndClose,
+              }
+        }
         hideBottomBorder
       />
       <ScreenContent>
         <ThreadSettingsMainContent
           bottomInset={searchToolbarInset}
+          favoriteKeysWhileEditing={favoriteKeysWhileEditing}
           onOpenSubmenu={(submenu) => {
             const title =
               submenu.kind === "runtime"

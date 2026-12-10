@@ -19,13 +19,7 @@ function SelectedCheckmark(props: { readonly selected: boolean }) {
 }
 
 export function ModelRow(props: ModelRowProps) {
-  return (
-    <ModelRowContent
-      {...props}
-      labelNumberOfLines={1}
-      trailingSelection={<SelectedCheckmark selected={props.selected} />}
-    />
-  );
+  return <ModelRowContent {...props} />;
 }
 
 export function ChoiceRow(props: ChoiceRowProps) {

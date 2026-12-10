@@ -7,14 +7,7 @@ import {
 } from "./ThreadSettingsRows.shared";
 
 export function ModelRow(props: ModelRowProps) {
-  return (
-    <ModelRowContent
-      {...props}
-      labelNumberOfLines={2}
-      minimumHeight={56}
-      leadingSelection={<RadioIndicator selected={props.selected} />}
-    />
-  );
+  return <ModelRowContent {...props} minimumHeight={56} />;
 }
 
 export function ChoiceRow(props: ChoiceRowProps) {
