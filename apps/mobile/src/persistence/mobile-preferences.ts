@@ -21,8 +21,9 @@ import {
   IssueInvolvement,
   IssueListSort,
   IssueListState,
-  type ProviderInstanceId,
+  ProviderInstanceId,
   PullRequestMergeMethod,
+  RuntimeMode,
   type SidebarProjectGroupingMode,
 } from "@t3tools/contracts";
 import { ToolCallVisibility } from "@t3tools/contracts/settings";
@@ -116,6 +117,23 @@ const PullRequestActivityVisibility = Schema.Struct({
 });
 export type PullRequestActivityVisibility = typeof PullRequestActivityVisibility.Type;
 
+export const ModelProfileOption = Schema.Struct({
+  id: Schema.NonEmptyString,
+  value: Schema.Union([Schema.String, Schema.Boolean]),
+});
+export type ModelProfileOption = typeof ModelProfileOption.Type;
+
+export const ModelProfile = Schema.Struct({
+  id: Schema.NonEmptyString,
+  name: Schema.NonEmptyString,
+  provider: ProviderInstanceId,
+  model: Schema.NonEmptyString,
+  options: Schema.optional(Schema.Array(ModelProfileOption)),
+  runtimeMode: Schema.optional(RuntimeMode),
+});
+export type ModelProfile = typeof ModelProfile.Type;
+const isModelProfile = Schema.is(ModelProfile);
+
 const isThreadListFilters = Schema.is(ThreadListFilters);
 const isPullRequestActivityVisibility = Schema.is(PullRequestActivityVisibility);
 const isWorkspaceSelections = Schema.is(WorkspaceSelections);
@@ -185,6 +203,8 @@ export interface Preferences {
     readonly provider: ProviderInstanceId;
     readonly model: string;
   }>;
+  readonly modelProfiles?: ReadonlyArray<ModelProfile>;
+  readonly modelProfilesImported?: boolean;
   readonly threadListSettledShelfExpanded?: boolean;
   readonly threadListSnoozedShelfExpanded?: boolean;
   readonly threadListWorkingShelfExpanded?: boolean;
@@ -287,6 +307,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     useLastProjectForNewThreads?: boolean;
     lastThreadProject?: typeof ThreadProject.Type;
     modelFavorites?: Preferences["modelFavorites"];
+    modelProfiles?: ReadonlyArray<ModelProfile>;
+    modelProfilesImported?: boolean;
     threadListSettledShelfExpanded?: boolean;
     threadListSnoozedShelfExpanded?: boolean;
     threadListWorkingShelfExpanded?: boolean;
@@ -483,6 +505,12 @@ function sanitizePreferences(parsed: Preferences): Preferences {
         typeof favorite.model === "string" &&
         favorite.model.trim().length > 0,
     );
+  }
+  if (Array.isArray(parsed.modelProfiles)) {
+    preferences.modelProfiles = parsed.modelProfiles.filter(isModelProfile);
+  }
+  if (typeof parsed.modelProfilesImported === "boolean") {
+    preferences.modelProfilesImported = parsed.modelProfilesImported;
   }
   if (typeof parsed.threadListSettledShelfExpanded === "boolean") {
     preferences.threadListSettledShelfExpanded = parsed.threadListSettledShelfExpanded;

@@ -7,12 +7,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import { createV5StackNavigator as createNativeStackNavigator } from "../../native/createV5StackNavigator";
 import { useSheetStackOptions } from "../layout/nested-stacks";
 import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@t3tools/contracts";
-import {
-  modelFavoriteChanges,
-  modelPreferencesMigrationPatch,
-  resolveModelFavoriteSlug,
-  resolveModelPreferences,
-} from "@t3tools/shared/serverSettings";
+import { resolveModelFavoriteSlug, resolveModelPreferences } from "@t3tools/shared/serverSettings";
 import type {
   EnvironmentId,
   ModelSelection,
@@ -20,7 +15,6 @@ import type {
   ProviderOptionDescriptor,
   ProviderOptionSelection,
   RuntimeMode,
-  ServerSettings,
   ThreadId,
 } from "@t3tools/contracts";
 import type { LegendListRenderItemProps } from "@legendapp/list/react-native";
@@ -79,7 +73,6 @@ import {
   withRememberedModelOptions,
 } from "../../state/use-model-option-memory";
 import { ChatGptSharingStatus } from "./ChatGptSharingStatus";
-import { environmentCatalog } from "../../connection/catalog";
 import { useEnvironmentQuery } from "../../state/query";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { useThreadReportedModelSelection } from "../../state/entities";
@@ -97,7 +90,8 @@ import { useSelectedThreadWorktree } from "../../state/use-selected-thread-workt
 import { providerWorkspaceSnapshotRefresh } from "../../state/provider-workspace-snapshot-refresh";
 import { threadAllowsProviderSwitch } from "../../state/thread-provider-switching";
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
-import { mobilePreferencesAtom } from "../../state/preferences";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import type { ModelProfile } from "../../persistence/mobile-preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useNewTaskFlow } from "./new-task-flow-provider";
 import { ScreenContent } from "../../components/ui/ScreenContent";
@@ -117,25 +111,35 @@ import {
   type RuntimeModeChoice,
   selectableChoices,
 } from "./thread-settings-options";
-import {
-  canCommitPendingModel,
-  favoriteCatalogModels,
-  modelFavoriteKey,
-  pendingModelAfterPress,
-} from "./thread-settings-sheet-state";
+import { canCommitPendingModel, pendingModelAfterPress } from "./thread-settings-sheet-state";
 import {
   buildThreadSettingsCatalogItems,
-  FAVORITES_TAB,
+  PROFILES_TAB,
   resolveCatalogTab,
   type CatalogModelItem,
   type ThreadSettingsCatalogItem,
 } from "./thread-settings-catalog";
 import {
+  importFavoritesAsProfiles,
+  isCustomizedProfile,
+  profileMatchesDisplayedState,
+  profileModelKeys,
+  profileSubtitleParts,
+  quickProfileForModel,
+  removeProfile,
+  resolveProfileModel,
+  resolveProfileSelection,
+  upsertProfile,
+} from "./thread-settings-profiles";
+import {
   ThreadSettingsCatalogGroupRow,
   ThreadSettingsCatalogRefreshButton,
   ThreadSettingsCatalogSection,
   ThreadSettingsCatalogTabs,
+  ThreadSettingsProfileRow,
+  ThreadSettingsSaveProfileRow,
 } from "./ThreadSettingsCatalog";
+import { ThreadSettingsProfileEditor } from "./ThreadSettingsProfileEditor";
 import { formatProviderUpdateRequiredNotice } from "@t3tools/client-runtime/providerUpdateRequiredModels";
 
 /** Keep measured size changes stable; let catalog mutations return underflowing filtered lists to the top. */
@@ -151,8 +155,7 @@ const EMPTY_MODEL_FAVORITES: ReadonlyArray<{
   readonly provider: ProviderInstanceId;
   readonly model: string;
 }> = [];
-// Servers that predate `migrateModelPreferences` drop it and keep reporting null favorites.
-const attemptedMigrationGenerations = new Map<EnvironmentId, number>();
+const EMPTY_MODEL_PROFILES: ReadonlyArray<ModelProfile> = [];
 function DisclosureRow(props: {
   readonly label: string;
   readonly value: string | undefined;
@@ -242,25 +245,37 @@ export type ExistingThreadSettingsRouteParams = {
 type ThreadSettingsSessionValue = {
   readonly environmentId: EnvironmentId | null;
   readonly providerInstanceId?: ProviderInstanceId;
+  readonly lockedProviderInstanceId?: ProviderInstanceId;
   readonly providerGroups: ReadonlyArray<ProviderGroup>;
+  readonly profiles: ReadonlyArray<ModelProfile>;
+  readonly activeProfileId: string | null;
   readonly favoriteKeys: ReadonlySet<string>;
   readonly favoritesLoaded: boolean;
   readonly toggleFavorite: (option: ModelOption) => void;
+  readonly pressProfile: (profile: ModelProfile) => void;
+  readonly saveProfile: (profile: ModelProfile) => void;
+  readonly deleteProfile: (profileId: string) => void;
+  readonly isProfileSelected: (profile: ModelProfile) => boolean;
   readonly toggleHidden: (option: ModelOption) => void;
   readonly pendingHiddenKeys: ReadonlySet<string>;
   readonly manageHidden: boolean;
   readonly setManageHidden: (value: boolean) => void;
   readonly runtimeMode: RuntimeMode;
   readonly runtimeModeChoices: ReadonlyArray<RuntimeModeChoice>;
+  readonly runtimeModeChoicesForModel: (
+    model: ModelOption | null,
+  ) => ReadonlyArray<RuntimeModeChoice>;
   readonly onUpdateRuntimeMode: (mode: RuntimeMode) => void;
   readonly displayedDescriptors: ReadonlyArray<ProviderOptionDescriptor>;
   readonly promptTraits: ReturnType<typeof getPromptControlledTraits>;
+  readonly displayedModelOption: ModelOption | null;
   readonly displayedModelSelection: ModelSelection | null;
   readonly reportedModelSelection: ModelSelection | null;
   readonly providerExpansionOverrides: ReadonlySet<string>;
   readonly hasLegacyModels: boolean;
   readonly pendingModel: ModelOption | null;
-  readonly favoritesOnly: boolean;
+  readonly hasPendingChanges: boolean;
+  readonly profilesOnly: boolean;
   readonly providerFilter: string | null;
   readonly searchQuery: string;
   readonly showLegacy: boolean;
@@ -269,7 +284,7 @@ type ThreadSettingsSessionValue = {
   readonly isApplied: (option: ModelOption) => boolean;
   readonly isDisplayed: (option: ModelOption) => boolean;
   readonly pressModel: (option: ModelOption) => void;
-  readonly setFavoritesOnly: (favoritesOnly: boolean) => void;
+  readonly setProfilesOnly: (profilesOnly: boolean) => void;
   readonly setProviderFilter: (providerKey: string | null) => void;
   readonly setSearchQuery: (query: string) => void;
   readonly setShowLegacy: (showLegacy: boolean) => void;
@@ -285,20 +300,13 @@ function ThreadSettingsSessionProvider(
 ) {
   const gt = useGT();
   const messages = useMessages();
-  const registry = use(RegistryContext);
   const preferences = useAtomValue(mobilePreferencesAtom);
   const configs = useAtomValue(environmentServerConfigsAtom);
   const config = props.environmentId ? configs.get(props.environmentId) : undefined;
   const settings = config?.settings;
-  const connection = useEnvironmentQuery(
-    props.environmentId ? environmentCatalog.stateAtom(props.environmentId) : null,
-  ).data;
-  const connectionGeneration = connection?.phase === "connected" ? connection.generation : null;
   const [manageHidden, setManageHidden] = useState(false);
   const pendingHidden = useRef(new Set<string>());
-  const pendingFavorites = useRef(
-    new Map<string, { favorite: boolean; settings: ServerSettings; pending: boolean }>(),
-  );
+  const attemptedProfileImport = useRef(false);
   const [pendingHiddenKeys, setPendingHiddenKeys] = useState<ReadonlySet<string>>(() => new Set());
   const providerGroups =
     manageHidden && config
@@ -312,96 +320,106 @@ function ThreadSettingsSessionProvider(
           ),
         )
       : props.providerGroups;
-  const legacyFavorites = AsyncResult.isSuccess(preferences)
+  const preferencesLoaded = AsyncResult.isSuccess(preferences);
+  const legacyFavorites = preferencesLoaded
     ? (preferences.value.modelFavorites ?? EMPTY_MODEL_FAVORITES)
     : EMPTY_MODEL_FAVORITES;
-  const favoritesLoaded =
-    settings !== undefined && (settings.favorites !== null || AsyncResult.isSuccess(preferences));
+  const serverFavoritesLoaded =
+    settings !== undefined && (settings.favorites !== null || preferencesLoaded);
   const modelFavorites = resolveModelPreferences(settings ?? DEFAULT_SERVER_SETTINGS, {
     favorites: legacyFavorites,
   }).favorites;
-  const saveSettings = useAtomCommand(serverEnvironment.updateSettings, "model favorites update");
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- writes the one-time legacy model favorites migration to server settings once per connection
+  const saveSettings = useAtomCommand(serverEnvironment.updateSettings, "model hidden update");
+  const savePreferences = useAtomCommand(saveMobilePreferences, "model profiles update");
+  const catalogProviders = serverConfigForCwd(config, props.cwd)?.providers ?? [];
+  const storedProfiles = preferencesLoaded ? preferences.value.modelProfiles : undefined;
+  const profilesImported = preferencesLoaded && preferences.value.modelProfilesImported === true;
+  const importedFromServer =
+    storedProfiles === undefined && !profilesImported && serverFavoritesLoaded
+      ? importFavoritesAsProfiles({
+          favorites: modelFavorites.map((favorite) => ({
+            provider: favorite.provider,
+            model: resolveModelFavoriteSlug(catalogProviders, favorite),
+          })),
+          providerGroups: props.providerGroups,
+        })
+      : null;
+  const profiles = storedProfiles ?? importedFromServer ?? EMPTY_MODEL_PROFILES;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- imports server favorites into phone-local profiles once on first open
   useEffect(() => {
     if (
-      !props.environmentId ||
-      !settings ||
-      !AsyncResult.isSuccess(preferences) ||
-      connectionGeneration === null ||
-      attemptedMigrationGenerations.get(props.environmentId) === connectionGeneration
-    )
-      return;
-    const patch = modelPreferencesMigrationPatch(settings, { favorites: legacyFavorites });
-    if (!patch) return;
-    attemptedMigrationGenerations.set(props.environmentId, connectionGeneration);
-    void saveSettings({ environmentId: props.environmentId, input: { patch } });
-  }, [
-    connectionGeneration,
-    legacyFavorites,
-    preferences,
-    props.environmentId,
-    saveSettings,
-    settings,
-  ]);
-  // A favorite saved under an alias sits on its catalog row, in the catalog the rows come from.
-  const catalogProviders = serverConfigForCwd(config, props.cwd)?.providers ?? [];
-  const favoriteKeys = new Set(
-    modelFavorites.map((favorite) =>
-      modelFavoriteKey(favorite.provider, resolveModelFavoriteSlug(catalogProviders, favorite)),
-    ),
-  );
-  const toggleFavorite = async (option: ModelOption) => {
-    const environmentId = props.environmentId;
-    if (!favoritesLoaded || !environmentId) return;
-    const currentConfig = registry.get(environmentServerConfigsAtom).get(environmentId);
-    const currentSettings = currentConfig?.settings;
-    if (!currentSettings) return;
-    const providers = serverConfigForCwd(currentConfig, props.cwd)?.providers ?? [];
-    const row = { provider: option.selection.instanceId, model: option.slug };
-    const favorites = resolveModelPreferences(currentSettings, {
-      favorites: legacyFavorites,
-    }).favorites;
-    const key = JSON.stringify([environmentId, option.selection.instanceId, option.slug]);
-    const previous = pendingFavorites.current.get(key);
-    const previousFavorite =
-      previous && (previous.pending || previous.settings.favorites === currentSettings.favorites)
-        ? previous.favorite
-        : favorites.some(
-            (favorite) =>
-              favorite.provider === row.provider &&
-              resolveModelFavoriteSlug(providers, favorite) === row.model,
-          );
-    const pending = { favorite: !previousFavorite, settings: currentSettings, pending: true };
-    pendingFavorites.current.set(key, pending);
-    void Haptics.selectionAsync();
-    const result = await saveSettings({
-      environmentId: environmentId,
-      input: {
-        patch: {
-          setModelFavorites: modelFavoriteChanges(providers, favorites, row, pending.favorite),
-          ...(currentSettings.favorites === null ? { migrateModelPreferences: { favorites } } : {}),
-        },
-      },
-    });
-    if (
-      AsyncResult.isSuccess(result) &&
-      registry.get(environmentServerConfigsAtom).get(environmentId)?.settings.favorites ===
-        currentSettings.favorites
+      attemptedProfileImport.current ||
+      !preferencesLoaded ||
+      profilesImported ||
+      storedProfiles !== undefined ||
+      importedFromServer === null
     ) {
-      pending.pending = false;
+      return;
     }
-    if (pending.pending && pendingFavorites.current.get(key) === pending) {
-      if (
-        previous &&
-        !previous.pending &&
-        registry.get(environmentServerConfigsAtom).get(environmentId)?.settings.favorites ===
-          previous.settings.favorites
-      ) {
-        pendingFavorites.current.set(key, previous);
-      } else {
-        pendingFavorites.current.delete(key);
+    attemptedProfileImport.current = true;
+    void savePreferences({
+      modelProfiles: importedFromServer,
+      modelProfilesImported: true,
+    });
+  }, [importedFromServer, preferencesLoaded, profilesImported, savePreferences, storedProfiles]);
+  const favoritesLoaded = preferencesLoaded;
+  const favoriteKeys = profileModelKeys(profiles);
+
+  const saveProfile = (profile: ModelProfile) => {
+    void savePreferences({
+      transform: (current) => ({
+        modelProfiles: upsertProfile(current.modelProfiles ?? profiles, profile),
+        modelProfilesImported: true,
+      }),
+    });
+  };
+  const deleteProfile = (profileId: string) => {
+    void Haptics.selectionAsync();
+    if (activeProfileId === profileId) {
+      setActiveProfileId(null);
+    }
+    void savePreferences({
+      transform: (current) => ({
+        modelProfiles: removeProfile(current.modelProfiles ?? profiles, profileId),
+        modelProfilesImported: true,
+      }),
+    });
+  };
+  const toggleFavorite = (option: ModelOption) => {
+    if (!preferencesLoaded) return;
+    const matching = profiles.filter(
+      (profile) =>
+        profile.provider === option.selection.instanceId && profile.model === option.slug,
+    );
+    if (matching.length === 0) {
+      void Haptics.selectionAsync();
+      saveProfile(quickProfileForModel(option));
+      return;
+    }
+    const removeAll = () => {
+      void Haptics.selectionAsync();
+      const ids = new Set(matching.map((entry) => entry.id));
+      if (activeProfileId !== null && ids.has(activeProfileId)) {
+        setActiveProfileId(null);
       }
+      void savePreferences({
+        transform: (current) => ({
+          modelProfiles: (current.modelProfiles ?? profiles).filter((entry) => !ids.has(entry.id)),
+          modelProfilesImported: true,
+        }),
+      });
+    };
+    if (matching.some((entry) => isCustomizedProfile(entry, option))) {
+      Dialog.confirm({
+        title: gt`Remove saved profiles?`,
+        message: gt`This removes the custom profile settings saved for ${{ model: option.label }}.`,
+        confirmText: gt`Remove`,
+        destructive: true,
+        onConfirm: removeAll,
+      });
+      return;
     }
+    removeAll();
   };
   const toggleHidden = (option: ModelOption) => {
     if (
@@ -433,13 +451,15 @@ function ThreadSettingsSessionProvider(
     });
   };
   const [showLegacyToggle, setShowLegacyToggle] = useState(false);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [profilesOnly, setProfilesOnly] = useState(false);
   const [providerFilter, setProviderFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [providerExpansionOverrides, setProviderExpansionOverrides] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
   const [pendingModel, setPendingModel] = useState<ModelOption | null>(null);
+  const [pendingRuntimeMode, setPendingRuntimeMode] = useState<RuntimeMode | null>(null);
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   // A staged prompt rewrites the draft text it was made from; if that text changes while the
   // sheet is open (outbox recovery appends a message), the rewrite is dropped, not saved over it.
   const [stagedPrompt, setStagedPrompt] = useState<{
@@ -499,13 +519,23 @@ function ThreadSettingsSessionProvider(
       )
     : appliedRuntimeModeChoices;
   const compatibleRuntimeMode = compatibleRuntimeModeForChoices(
-    props.runtimeMode,
+    pendingRuntimeMode ?? props.runtimeMode,
     runtimeModeChoices,
   );
+  const runtimeModeChoicesForModel = (model: ModelOption | null) =>
+    runtimeModeChoicesFor(
+      model,
+      model?.key === pendingModel?.key
+        ? pendingRuntimeModeLimits
+        : model?.key === appliedModel?.key
+          ? appliedRuntimeModeLimits
+          : undefined,
+    );
 
   const hasLegacyModels = props.providerGroups.some((group) =>
     group.models.some((model) => model.isLegacy),
   );
+  const hasPendingChanges = pendingModel !== null || pendingRuntimeMode !== null;
   const commitPendingModel = () => {
     if (pendingModel) {
       if (!canCommitPendingModel(pendingModel, props.providerGroups)) {
@@ -516,19 +546,36 @@ function ThreadSettingsSessionProvider(
         return false;
       }
       void Haptics.selectionAsync();
-      props.onSelectModel(pendingModel);
+      if (isApplied(pendingModel)) {
+        props.onUpdateOptionSelections(pendingModel.selection.options ?? []);
+      } else {
+        props.onSelectModel(pendingModel);
+      }
       if (pendingPrompt !== null && pendingPrompt !== props.prompt) {
         props.onPromptChange(pendingPrompt);
       }
-      // The sheet previews the staged model's runtime; Save keeps what it showed.
-      if (compatibleRuntimeMode !== props.runtimeMode) {
-        props.onUpdateRuntimeMode(compatibleRuntimeMode);
+    }
+    // The sheet previews the staged model or profile's runtime; Save keeps what it showed.
+    if (compatibleRuntimeMode !== props.runtimeMode) {
+      if (!pendingModel) {
+        void Haptics.selectionAsync();
       }
+      props.onUpdateRuntimeMode(compatibleRuntimeMode);
     }
     return true;
   };
 
+  const updateRuntimeMode = (mode: RuntimeMode) => {
+    setActiveProfileId(null);
+    if (pendingModel || pendingRuntimeMode !== null) {
+      setPendingRuntimeMode(mode);
+    } else {
+      props.onUpdateRuntimeMode(mode);
+    }
+  };
+
   const applyOptionChange = (id: string, value: string | boolean) => {
+    setActiveProfileId(null);
     const descriptor = displayedDescriptors.find((entry) => entry.id === id);
     const change =
       descriptor?.type === "select" && typeof value === "string"
@@ -577,6 +624,8 @@ function ThreadSettingsSessionProvider(
 
   const pressModel = (option: ModelOption) => {
     void Haptics.selectionAsync();
+    setActiveProfileId(null);
+    setPendingRuntimeMode(null);
     if (isApplied(option) || option.key !== pendingModel?.key) {
       setStagedPrompt(null);
     }
@@ -590,6 +639,37 @@ function ThreadSettingsSessionProvider(
     );
   };
 
+  const pressProfile = (profile: ModelProfile) => {
+    const option = resolveProfileModel(profile, providerGroups);
+    if (!option || option.isUnavailable || option.isHidden) return;
+    const resolved = resolveProfileSelection({
+      profile,
+      option,
+      appliedSelection: props.selectedModel,
+      restoreSelection: props.restoreSelection,
+      runtimeModeChoices: runtimeModeChoicesForModel(option),
+    });
+    void Haptics.selectionAsync();
+    setStagedPrompt(null);
+    setPendingModel(resolved.stagedModel);
+    setPendingRuntimeMode(resolved.pinnedRuntimeMode);
+    setActiveProfileId(profile.id);
+  };
+
+  const displayedModelSelection = pendingModel?.selection ?? props.selectedModel;
+  const displayedModelOption = pendingModel ?? appliedModel;
+  const isProfileSelected = (profile: ModelProfile) => {
+    if (activeProfileId !== null) {
+      return profile.id === activeProfileId;
+    }
+    return profileMatchesDisplayedState({
+      profile,
+      displayedSelection: displayedModelSelection,
+      displayedDescriptors,
+      displayedRuntimeMode: compatibleRuntimeMode,
+    });
+  };
+
   const environmentId = props.environmentId;
   // Like the web picker's open tab: scanning every provider would spawn a probe per provider.
   const scannedInstanceId =
@@ -600,24 +680,30 @@ function ThreadSettingsSessionProvider(
   const value = {
     environmentId,
     providerInstanceId: props.providerInstanceId,
+    lockedProviderInstanceId: props.lockedProviderInstanceId,
     providerGroups,
+    profiles,
+    activeProfileId,
     manageHidden,
     setManageHidden,
     toggleHidden,
     pendingHiddenKeys,
     runtimeMode: compatibleRuntimeMode,
     runtimeModeChoices,
-    onUpdateRuntimeMode: props.onUpdateRuntimeMode,
+    runtimeModeChoicesForModel,
+    onUpdateRuntimeMode: updateRuntimeMode,
     displayedDescriptors,
     promptTraits,
-    displayedModelSelection: pendingModel?.selection ?? props.selectedModel,
+    displayedModelOption,
+    displayedModelSelection,
     reportedModelSelection: pendingModel ? null : (props.reportedModelSelection ?? null),
     favoriteKeys,
     favoritesLoaded,
     providerExpansionOverrides,
     hasLegacyModels,
     pendingModel,
-    favoritesOnly,
+    hasPendingChanges,
+    profilesOnly,
     providerFilter,
     searchQuery,
     showLegacy: showLegacyToggle,
@@ -625,8 +711,12 @@ function ThreadSettingsSessionProvider(
     commitPendingModel,
     isApplied,
     isDisplayed,
+    isProfileSelected,
     pressModel,
-    setFavoritesOnly,
+    pressProfile,
+    saveProfile,
+    deleteProfile,
+    setProfilesOnly,
     setProviderFilter,
     setSearchQuery,
     setShowLegacy: setShowLegacyToggle,
@@ -788,7 +878,7 @@ function ThreadSettingsOptionsItem(props: {
 function ThreadSettingsMainContent(props: {
   readonly bottomInset: number;
   readonly onOpenSubmenu: (submenu: ThreadSettingsSubmenuPage) => void;
-  readonly favoriteKeysWhileEditing: ReadonlySet<string> | null;
+  readonly onOpenProfileEditor: (profileId?: string) => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -848,22 +938,26 @@ function ThreadSettingsMainContent(props: {
   const searching = session.searchQuery.trim().length > 0;
   const tab = resolveCatalogTab({
     providerGroups: session.providerGroups,
-    favoritesOnly: session.favoritesOnly,
+    profilesOnly: session.profilesOnly,
     providerFilter: session.providerFilter,
-    hasFavorites: favoriteCatalogModels(session.providerGroups, session.favoriteKeys).length > 0,
+    hasProfiles: session.profiles.length > 0,
     selectedProviderKey: displayedProviderKey,
   });
   const selectTab = (next: string) => {
     session.setSearchQuery("");
-    session.setFavoritesOnly(next === FAVORITES_TAB);
-    session.setProviderFilter(next === FAVORITES_TAB ? null : next);
+    session.setProfilesOnly(next === PROFILES_TAB);
+    session.setProviderFilter(next === PROFILES_TAB ? null : next);
   };
+  const canSaveCurrentProfile = session.displayedModelSelection !== null;
   const listItems: ReadonlyArray<ThreadSettingsListItem> = [
     ...buildThreadSettingsCatalogItems({
       providerGroups: session.providerGroups,
+      profiles: session.profiles,
+      lockedProviderInstanceId: session.lockedProviderInstanceId,
+      canSaveCurrentProfile,
       tab,
       query: session.searchQuery,
-      favoriteKeys: props.favoriteKeysWhileEditing ?? session.favoriteKeys,
+      favoriteKeys: session.favoriteKeys,
       editing: session.manageHidden,
       showLegacy: session.showLegacy,
       expansionOverrides: session.providerExpansionOverrides,
@@ -876,6 +970,18 @@ function ThreadSettingsMainContent(props: {
     { kind: "options", key: "options" },
   ];
   const firstSectionKey = listItems.find((item) => item.kind === "section")?.key ?? null;
+  const runtimeLabel = (mode: RuntimeMode) => {
+    const match = session.runtimeModeChoices.find((choice) => choice.mode === mode);
+    if (match) return m(match.label);
+    const fallback = runtimeModeChoicesForSupportedModes(undefined).find(
+      (choice) => choice.mode === mode,
+    );
+    return fallback ? m(fallback.label) : mode;
+  };
+  const booleanLabels = {
+    on: gt({ context: "boolean option enabled" })`On`,
+    off: gt({ context: "boolean option disabled" })`Off`,
+  };
   // Rows recycle without an entering fade: keyed fades remounted every row scrolled into view and
   // showed it half transparent. The list's item layout animation still moves rows on filter changes.
   const renderCatalogItem = (itemProps: LegendListRenderItemProps<ThreadSettingsListItem>) => {
@@ -895,6 +1001,7 @@ function ThreadSettingsMainContent(props: {
       return (
         <ThreadSettingsCatalogSection
           provider={item.provider}
+          sectionKind={item.sectionKind}
           count={item.count}
           refresh={
             session.environmentId && item.key === firstSectionKey
@@ -903,6 +1010,28 @@ function ThreadSettingsMainContent(props: {
           }
         />
       );
+    }
+    if (item.kind === "profile") {
+      const subtitle = profileSubtitleParts({
+        profile: item.profile,
+        option: item.option,
+        runtimeLabel,
+        booleanLabels,
+      }).join(" · ");
+      return (
+        <ThreadSettingsProfileRow
+          item={item}
+          subtitle={subtitle}
+          selected={session.isProfileSelected(item.profile)}
+          editing={session.manageHidden}
+          onPress={() => session.pressProfile(item.profile)}
+          onEdit={() => props.onOpenProfileEditor(item.profile.id)}
+          onDelete={() => session.deleteProfile(item.profile.id)}
+        />
+      );
+    }
+    if (item.kind === "save-profile") {
+      return <ThreadSettingsSaveProfileRow onPress={() => props.onOpenProfileEditor()} />;
     }
     if (item.kind === "group") {
       return (
@@ -922,16 +1051,21 @@ function ThreadSettingsMainContent(props: {
       return (
         <View className="items-center gap-1 px-8 py-14">
           <Text className="text-center text-sm text-foreground-muted">
-            {item.reason === "favorites"
-              ? gt`No favorite models`
+            {item.reason === "profiles"
+              ? gt`No profiles yet`
               : item.reason === "search"
                 ? gt`No matching models`
                 : gt`No available models`}
           </Text>
-          {item.reason === "favorites" ? (
+          {item.reason === "profiles" ? (
             <Text className="text-center text-xs text-foreground-muted">
-              {gt`Choose Edit in the menu, then star the models you use most.`}
+              {gt`Save your current setup as a profile, or choose Edit in the menu to star models.`}
             </Text>
+          ) : null}
+          {item.reason === "profiles" && canSaveCurrentProfile ? (
+            <View className="mt-3 w-full">
+              <ThreadSettingsSaveProfileRow onPress={() => props.onOpenProfileEditor()} />
+            </View>
           ) : null}
           {session.environmentId ? (
             <View className="mt-3">
@@ -964,7 +1098,7 @@ function ThreadSettingsMainContent(props: {
       contentInsetAdjustmentBehavior="automatic"
       data={listItems}
       estimatedItemSize={ROW_MIN_HEIGHT.item}
-      extraData={(animationsReady ? 1 : 0) | (isRefreshingProviders ? 2 : 0)}
+      extraData={`${animationsReady ? 1 : 0}:${isRefreshingProviders ? 1 : 0}:${session.activeProfileId ?? ""}:${session.displayedModelSelection?.instanceId ?? ""}:${session.displayedModelSelection?.model ?? ""}:${session.runtimeMode}:${session.manageHidden ? 1 : 0}`}
       getItemType={(item) => item.kind}
       itemLayoutAnimation={THREAD_SETTINGS_CATALOG_LAYOUT_TRANSITION}
       keyExtractor={(item) => item.key}
@@ -1084,6 +1218,7 @@ function ThreadSettingsChoiceContent(props: {
 type ThreadSettingsPickerStackParams = {
   ThreadSettingsModels: undefined;
   ThreadSettingsChoice: ThreadSettingsSubmenuPage & { readonly title: string };
+  ThreadSettingsProfileEditor: { readonly profileId?: string };
 };
 
 type ThreadSettingsPickerPresentation = {
@@ -1109,13 +1244,8 @@ function ThreadSettingsModelsScreen() {
   const session = useThreadSettingsSession();
   const presentation = useThreadSettingsPickerPresentation();
   const navigation = useNavigation<NativeStackNavigationProp<ThreadSettingsPickerStackParams>>();
-  // Favorites keep their rows until editing ends, so unstarring never moves the list.
-  const [favoriteKeysWhileEditing, setFavoriteKeysWhileEditing] =
-    useState<ReadonlySet<string> | null>(null);
   const toggleEditing = () => {
-    const editing = !session.manageHidden;
-    setFavoriteKeysWhileEditing(editing ? session.favoriteKeys : null);
-    session.setManageHidden(editing);
+    session.setManageHidden(!session.manageHidden);
   };
   const commitAndClose = useEffectEvent(() => {
     if (!session.commitPendingModel()) return;
@@ -1145,7 +1275,7 @@ function ThreadSettingsModelsScreen() {
             items: [
               {
                 id: "edit-models",
-                title: gt`Edit favorites and hidden models`,
+                title: gt`Edit profiles and hidden models`,
                 selected: session.manageHidden,
                 onPress: toggleEditing,
               },
@@ -1170,7 +1300,7 @@ function ThreadSettingsModelsScreen() {
                 onPress: toggleEditing,
               }
             : {
-                label: session.pendingModel
+                label: session.hasPendingChanges
                   ? gt({ context: "verb, button" })`Save`
                   : gt({ context: "button that closes the sheet" })`Done`,
                 onPress: commitAndClose,
@@ -1181,7 +1311,9 @@ function ThreadSettingsModelsScreen() {
       <ScreenContent>
         <ThreadSettingsMainContent
           bottomInset={searchToolbarInset}
-          favoriteKeysWhileEditing={favoriteKeysWhileEditing}
+          onOpenProfileEditor={(profileId) =>
+            navigation.navigate("ThreadSettingsProfileEditor", { profileId })
+          }
           onOpenSubmenu={(submenu) => {
             const title =
               submenu.kind === "runtime"
@@ -1194,6 +1326,58 @@ function ThreadSettingsModelsScreen() {
         />
       </ScreenContent>
     </>
+  );
+}
+
+function ThreadSettingsProfileEditorScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<ThreadSettingsPickerStackParams>>();
+  const route =
+    useRoute<RouteProp<ThreadSettingsPickerStackParams, "ThreadSettingsProfileEditor">>();
+  const session = useThreadSettingsSession();
+  const initialProfile = route.params.profileId
+    ? (session.profiles.find((entry) => entry.id === route.params.profileId) ?? null)
+    : null;
+  const targetModelOption = initialProfile
+    ? resolveProfileModel(initialProfile, session.providerGroups)
+    : session.displayedModelOption;
+  const provider =
+    initialProfile?.provider ??
+    targetModelOption?.selection.instanceId ??
+    session.displayedModelSelection?.instanceId ??
+    null;
+  const modelSlug =
+    initialProfile?.model ??
+    targetModelOption?.slug ??
+    session.displayedModelSelection?.model ??
+    null;
+
+  if (!provider || !modelSlug) {
+    return <View className="flex-1 bg-sheet" />;
+  }
+
+  const descriptors = initialProfile
+    ? resolveProviderOptionDescriptors({
+        capabilities: targetModelOption?.capabilities,
+        selections: initialProfile.options,
+      })
+    : session.displayedDescriptors;
+  const runtimeModeChoices = initialProfile
+    ? session.runtimeModeChoicesForModel(targetModelOption)
+    : session.runtimeModeChoices;
+
+  return (
+    <ThreadSettingsProfileEditor
+      initialProfile={initialProfile}
+      provider={provider}
+      modelSlug={modelSlug}
+      modelOption={targetModelOption}
+      descriptors={descriptors}
+      currentRuntimeMode={session.runtimeMode}
+      runtimeModeChoices={runtimeModeChoices}
+      onSave={session.saveProfile}
+      onDelete={initialProfile ? session.deleteProfile : undefined}
+      onBack={() => navigation.goBack()}
+    />
   );
 }
 
@@ -1236,6 +1420,13 @@ function ThreadSettingsPickerNavigator(props: ThreadSettingsPickerPresentation) 
           name="ThreadSettingsChoice"
           component={ThreadSettingsChoiceScreen}
           options={({ route }) => ({ title: route.params.title })}
+        />
+        <ThreadSettingsPickerStack.Screen
+          name="ThreadSettingsProfileEditor"
+          component={ThreadSettingsProfileEditorScreen}
+          options={({ route }) => ({
+            title: route.params.profileId ? gt`Edit profile` : gt`New profile`,
+          })}
         />
       </ThreadSettingsPickerStack.Navigator>
     </ThreadSettingsPickerPresentationContext.Provider>

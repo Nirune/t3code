@@ -3,9 +3,10 @@ import { describe, expect, it } from "@effect/vitest";
 import { ProviderInstanceId } from "@t3tools/contracts";
 
 import type { ModelOption, ProviderGroup } from "../../lib/modelOptions";
+import type { ModelProfile } from "../../persistence/mobile-preferences";
 import {
   buildThreadSettingsCatalogItems,
-  FAVORITES_TAB,
+  PROFILES_TAB,
   type ThreadSettingsCatalogInput,
 } from "./thread-settings-catalog";
 
@@ -39,10 +40,28 @@ const opencode: ProviderGroup = {
   ),
 };
 
+const sampleProfiles: ReadonlyArray<ModelProfile> = [
+  {
+    id: "p1",
+    name: "Quick Sonnet",
+    provider: ProviderInstanceId.make("claude"),
+    model: "sonnet",
+  },
+  {
+    id: "p2",
+    name: "Deep OpenCode",
+    provider: ProviderInstanceId.make("opencode"),
+    model: "m3",
+    runtimeMode: "approval-required",
+  },
+];
+
 function build(overrides: Partial<ThreadSettingsCatalogInput>) {
   return buildThreadSettingsCatalogItems({
     providerGroups: [claude, opencode],
-    tab: FAVORITES_TAB,
+    profiles: sampleProfiles,
+    canSaveCurrentProfile: true,
+    tab: PROFILES_TAB,
     query: "",
     favoriteKeys: new Set(["claude:sonnet", "opencode:m3"]),
     editing: false,
@@ -58,10 +77,25 @@ const modelKeys = (items: ReturnType<typeof build>) =>
   items.flatMap((item) => (item.kind === "model" ? [item.option.key] : []));
 
 describe("buildThreadSettingsCatalogItems", () => {
-  it("lists favorites once, under their provider", () => {
+  it("lists profiles once under the Profiles section with save-profile row", () => {
     const items = build({});
-    expect(modelKeys(items)).toEqual(["claude:sonnet", "opencode:m3"]);
-    expect(items.filter((item) => item.kind === "section")).toHaveLength(2);
+    const profiles = items.flatMap((item) => (item.kind === "profile" ? [item] : []));
+    expect(profiles.map((entry) => entry.profile.id)).toEqual(["p1", "p2"]);
+    expect(profiles[0]?.isFirst).toBe(true);
+    expect(profiles[1]?.isLast).toBe(true);
+    expect(items.some((item) => item.kind === "save-profile")).toBe(true);
+  });
+
+  it("marks profiles from other providers as locked when thread provider is locked", () => {
+    const items = build({
+      providerGroups: [claude],
+      lockedProviderInstanceId: ProviderInstanceId.make("claude"),
+    });
+    const profiles = items.flatMap((item) => (item.kind === "profile" ? [item] : []));
+    expect(profiles.map((entry) => [entry.profile.id, entry.disabledReason])).toEqual([
+      ["p1", null],
+      ["p2", "locked"],
+    ]);
   });
 
   it("folds a large provider by router and opens the router holding the thread's model", () => {
@@ -76,9 +110,13 @@ describe("buildThreadSettingsCatalogItems", () => {
     expect(items.at(-1)).toMatchObject({ kind: "group", label: "OpenCode", isLast: true });
   });
 
-  it("searches every provider regardless of the open tab", () => {
-    const items = build({ tab: "claude", query: "m1" });
-    expect(modelKeys(items)).toEqual(
+  it("searches profiles and every provider regardless of the open tab", () => {
+    const items = build({ tab: "claude", query: "Deep" });
+    const profiles = items.flatMap((item) => (item.kind === "profile" ? [item.profile.id] : []));
+    expect(profiles).toEqual(["p2"]);
+
+    const modelItems = build({ tab: "claude", query: "m1" });
+    expect(modelKeys(modelItems)).toEqual(
       ["m1", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19"].map(
         (model) => `opencode:${model}`,
       ),
