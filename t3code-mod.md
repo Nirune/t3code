@@ -1,7 +1,7 @@
 # T3 Code Mod
 
 Catatan mod pribadi T3 Code mobile (Android): apa ini, apa bedanya dari upstream, cara build dan
-pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-09.
+pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-11.
 
 ## Ringkasnya
 
@@ -11,8 +11,8 @@ pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12
 - Fokus: cuma `apps/mobile` (React Native, Expo dev client, Android). Web, desktop, server, dan
   `apps/mobile-nitro` (port uji coba pakai Nitro UI) nggak diubah dan sengaja nggak dipisah:
   mobile bergantung ke `packages/*`, dan skrip sinkron mobile baca langsung dari `apps/web`.
-- Basis upstream saat clone: `671cf9b7cf` (2026-12-08, `fix(shared): a lone Tibetan stack no
-  longer doubles in the project monogram (#50843)`).
+- Sinkron upstream terakhir: `d5a08b2247` (2026-12-11, `fix(web): a right-to-left thread title in
+  the hover card reads right to left (#53483)`), lewat merge `56c9896337`.
 - Lisensi MIT (kode saja). Nama dan branding T3 Code nggak ikut, lihat `TRADEMARK.md`.
 
 ## Remote dan branch
@@ -34,18 +34,24 @@ Default branch fork di GitHub masih `main`, belum dijadiin `main-mod`.
 | Package         | `com.t3tools.t3code` | `com.t3tools.t3code.preview`                                 |
 | Badge di header | BETA                 | NIGHTLY (label tampilan varian preview, bukan channel rilis) |
 | Tanda tangan    | kunci Play           | debug keystore lokal                                         |
-| Update          | otomatis dari Play   | manual: build lalu `adb install -r`                          |
+| Update          | otomatis dari Play   | manual: build lalu pasang lewat adb                          |
 | JS              | OTA                  | dibundel di APK, nggak butuh Metro                           |
+| Push notif      | lewat T3 Connect     | nggak ada (lihat Sound effects)                              |
 
 `versionName=2.5.0` itu fallback di `apps/mobile/app.config.ts` (`T3CODE_MOBILE_VERSION ?? "2.5.0"`),
-bukan nomor rilis Play. Kodenya lebih baru dari rilis 2.5.0 plus fitur mod. Karena package-nya beda,
-keduanya terpasang berdampingan. Data terpisah, jadi server harus di-pair ulang di app Preview.
+bukan nomor rilis Play. Karena package-nya beda, keduanya terpasang berdampingan. Data terpisah, jadi
+server harus di-pair ulang di app Preview.
+
+Build mod nggak punya config T3 Connect, jadi Settings tampil versi "lokal". Push notification
+butuh `google-services.json` Firebase milik T3 plus relay resmi, jadi nggak bisa jalan di mod. Kalau
+butuh push, pasang app Play Store di sebelahnya.
 
 ## Build dan pasang
 
 Toolchain lokal (user-local, nggak butuh sudo): JDK 17 di `~/.local/opt/jdk-17.0.21.1+2`, Android SDK
 di `~/.local/opt/android-sdk` (platform 37.0, build-tools 37.0.0, NDK 27.1, cmake 3.22.1).
-`vp` nggak ada di PATH global: tambah `node_modules/.bin`.
+`vp` nggak ada di PATH global: tambah `node_modules/.bin`. `vp i` juga gagal karena pnpm nggak ada
+di PATH, jadi install pakai `npx`.
 
 ```fish
 cd ~/Projects/t3code-mod
@@ -61,16 +67,20 @@ set -x ANDROID_HOME ~/.local/opt/android-sdk
 set -x APP_VARIANT preview
 ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a
 
-# pasang tanpa menghapus data
-adb install -r app/build/outputs/apk/release/app-release.apk
+# pasang ke Mi 11 tanpa menghapus data (push dulu biar retry cepat)
+set s adb-ef9afb52-nccZ2a._adb-tls-connect._tcp
+adb -s $s push app/build/outputs/apk/release/app-release.apk /data/local/tmp/t3code-preview.apk
+adb -s $s shell pm install -r /data/local/tmp/t3code-preview.apk
+adb -s $s shell rm -f /data/local/tmp/t3code-preview.apk
 ```
 
-- Hasil: `apps/mobile/android/app/build/outputs/apk/release/app-release.apk` (sekitar 105 MB, arm64).
-  Tanpa flag arsitektur jadi 264 MB karena ikut 4 ABI.
-- Waktu build (pengalaman di laptop ini): pertama 1j17m (4 ABI), arm64 setelahnya 1 sampai 6 menit
-  selama cache Gradle panas.
-- HP lewat Wireless debugging (`adb-ef9afb52-nccZ2a._adb-tls-connect._tcp`). `adb` sering putus
-  kalau HP standby atau WiFi pindah.
+- Hasil: `apps/mobile/android/app/build/outputs/apk/release/app-release.apk` (sekitar 110 MB, arm64).
+  Tanpa flag arsitektur jadi sekitar 276 MB karena ikut 4 ABI.
+- Waktu build (pengalaman di laptop ini): pertama 1j17m (4 ABI), arm64 setelahnya 5 sampai 20 menit.
+- Target pasang: Mi 11 saja (`M2011K2G`, Wireless debugging). HP kedua (ASUS_X00RD) hampir nggak
+  dipakai karena lag, jadi dilewati kecuali diminta. `adb` sering putus kalau HP standby atau WiFi pindah.
+- Kalau install gagal `INSTALL_FAILED_VERIFICATION_FAILURE`, itu HyperOS ngebunuh verifier Google.
+  Cek logcat `Killing .*com.google.android.verifier` dulu sebelum ngutak-atik toggle.
 - Konek ke server laptop: `ufw` default-nya DROP, jadi port server (3773) harus dibuka buat subnet
   WiFi, misalnya `sudo ufw allow in on wlan0 from 192.168.43.0/24 to any port 3773 proto tcp`.
   Server harus jalan dengan akses LAN (`t3 up --lan` atau Network access di desktop), lalu `t3 pair`.
@@ -84,106 +94,104 @@ cd apps/mobile; vp test run <file>   # satu file
 
 Jebakan yang sudah kejadian:
 
-- Folder `.playwright-mcp/` (untracked, sisa sesi lain) bikin tahap `format` merah. Bukan salah kode.
-- `vp run i18n:generate` mengacak urutan seluruh katalog terjemahan (diff ribuan baris). Ambil cuma
-  key barunya dan tambahkan di akhir tiap `apps/mobile/src/i18n/translations/*.json`.
+- `.playwright-mcp/` (sisa sesi lain) dimasukin ke `.git/info/exclude` biar tahap `format` nggak merah.
+- `vp run @t3tools/mobile#i18n:generate` mengacak urutan seluruh katalog (diff ribuan baris). Simpan
+  salinan katalog sebelumnya, lalu tempel cuma key barunya di akhir tiap
+  `apps/mobile/src/i18n/translations/*.json`. String baru masih bahasa Inggris di semua bahasa.
+- Upstream melarang `vi.mock` di test (`no-mock-soup-in-tests`). Test logika murni tanpa mock.
+- `check:changed` ikut ngecek React Compiler. Pola yang bikin komponen gagal di-compile: destructuring
+  dengan computed key (`const { [id]: _, ...rest } = obj`) dan `?.` di dalam kondisi ternary.
 - Hermes (engine JS di HP) nggak punya `Array#toSpliced`, lint nangkep ini. Pakai `slice`.
 - Test import dari `vite-plus/test`, bukan `vitest`.
-- Tipe `Schema.TaggedError` banyak muncul sebagai "suggestion" di typecheck, abaikan.
+- Aset non-gambar (misalnya `.wav`) yang di-`require` dapet URI kosong di build release, baik lewat
+  `expo-asset` maupun `Image.resolveAssetSource`. Putar sebagai resource raw lewat namanya
+  (`assets_<folder>_<nama>`). Cek namanya pakai `aapt dump resources <apk> | rg raw/`. Selalu cek
+  logcat dulu sebelum build ulang, satu build bisa 6 sampai 20 menit.
 
 ## Aturan kerja
 
-1. Edit, jalankan cek, build `preview`, `adb install -r`, user test di HP.
+1. Edit, jalankan cek, build `preview`, pasang ke Mi 11, user test di HP.
 2. Commit lokal kalau user sudah konfirmasi tampilannya. Conventional Commits, bahasa Inggris,
    stage file spesifik (jangan `git add -A` atau `git add .`), akhiri dengan baris Co-Authored-By.
 3. Push cuma kalau user bilang "push" di percakapan itu. Izin berlaku sekali. Ke `origin` saja.
 4. Jangan uninstall, jangan `pm clear`. Jangan force push atau rewrite history yang sudah di-push.
 5. Laporan akhir: "Status: terpasang, menunggu test manual." sampai user konfirmasi.
+6. Sinkron upstream dulu sebelum mulai fitur baru, biar tiap merge tetap kecil.
 
 ## Fitur yang sudah masuk
 
-Tiga commit di atas basis upstream, semuanya sudah ke-push ke `origin/main-mod`.
+Semua sudah ke-push ke `origin/main-mod`.
 
-| Commit       | Isi                                                                                                                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `d6ab2cb623` | Pilihan **Working section position** di Settings > General (Above atau Below active threads, default Below, cuma muncul kalau Working section nyala). "Above" menaruh Working tepat di bawah thread yang dipin.                                             |
-| `cad04ed08f` | Baris ringkasan perubahan di bawah balasan terakhir agent yang ngubah file: `N files +A -D` plus 5 titik hijau/merah sesuai proporsi. Di-tap jadi daftar file (maks 8), tap file membuka layar Review di turn itu.                                          |
-| `93b165730d` | **Working section tetap jalan di Boring sidebar.** Sebelumnya mati di mode folder. Sekarang thread yang kerja keluar dari foldernya dan kumpul di Working, di atas atau di bawah folder sesuai opsi posisi. Reorder thread aktif tetap mati di mode folder. |
+| Commit       | Isi                                                                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `d6ab2cb623` | Pilihan **Working section position** di Settings > General (Above atau Below active threads, default Below, cuma muncul kalau Working section nyala). "Above" menaruh Working tepat di bawah thread yang dipin.                                     |
+| `cad04ed08f` | Baris ringkasan perubahan di bawah balasan terakhir agent yang ngubah file: `N files +A -D` plus 5 titik hijau/merah sesuai proporsi. Di-tap jadi daftar file (maks 8), tap file membuka layar Review di turn itu.                                  |
+| `93b165730d` | **Working section tetap jalan di Boring sidebar.** Thread yang kerja keluar dari foldernya dan kumpul di Working, di atas atau di bawah folder sesuai opsi posisi. Reorder thread aktif tetap mati di mode folder.                                  |
+| `5efdc548de` | **Model picker baru:** chip provider, pencarian global, grup router yang bisa dilipat buat katalog besar (OpenCode), mode Edit buat bintang dan sembunyikan model, baris satu garis.                                                                |
+| `a251021e27` | Tombol **Refresh** di daftar model, gantiin pull-to-refresh yang sering kepicu nggak sengaja.                                                                                                                                                       |
+| `ab6673f1ac` | **Profiles** ala Paseo di tab pertama picker: model plus pin opsi (reasoning dll.) dan runtime mode, dengan "Keep current" buat yang nggak dipin. Disimpan di HP, favorit server diimpor sekali. Ada "Save current as profile" dan layar editor.    |
+| `44828245cf` | **Slider Reasoning** satu langkah di kartu Options, gantiin baris yang buka layar baru. Label step bisa di-tap, terkunci kalau prompt mengandung `ultrathink`.                                                                                      |
+| `56c9896337` | Merge upstream `main` (955 commit).                                                                                                                                                                                                                 |
+| `6f161f73f4` | Fix React Compiler di profile editor dan settings sheet (sebelumnya dua komponen itu jalan tanpa memoization otomatis).                                                                                                                             |
+| `2640426b39` | **Sound effects** pengganti push notif, di Settings > Notifications (menu ini sekarang muncul juga di Settings lokal). Bunyi saat kirim pesan, run selesai, run gagal atau provider kena limit, dan thread butuh input. Satu burst cuma satu suara. |
+| `ff2d145882` | Suara send yang lebih berisi, plus suara **udah dijawab** saat thread berhenti nunggu input sementara run-nya masih jalan.                                                                                                                          |
 
 File utama:
 
 - Working section: `features/threads/threadListV2.ts` (urutan), `thread-list-shelf-anchor.tsx` (spacer
   bawah), `useThreadListV2.ts` dan `use-thread-list-v2-shelf-preferences.ts` (nilai preferensi),
   `ThreadSettingsSections.tsx` (UI), `persistence/mobile-preferences.ts` (simpan).
-- Ringkasan diff: `features/threads/ThreadTurnChanges.tsx` (komponen), `turnChangesSummary.ts` (hitung
-  titik dan total, ada test), `ThreadFeed.tsx` (disambungkan lewat `turnChangesByRunId`). Datanya dari
-  `deriveThreadCheckpointSummaries`, tanpa scan pesan. Diff sendiri pakai layar Review yang sudah ada.
+- Ringkasan diff: `features/threads/ThreadTurnChanges.tsx`, `turnChangesSummary.ts` (ada test),
+  `ThreadFeed.tsx`. Datanya dari `deriveThreadCheckpointSummaries`, diff pakai layar Review yang ada.
+- Model picker dan Profiles: `features/threads/thread-settings-catalog.ts`, `ThreadSettingsCatalog.tsx`,
+  `thread-settings-profiles.ts`, `ThreadSettingsProfileEditor.tsx`, `ThreadSettingsReasoningSlider*.tsx`.
+  Kode baru sengaja di file sendiri karena upstream sering ngubah `ThreadSettingsSheet.tsx`.
+- Sound effects: `features/sound-effects/` (`soundEffects.ts` logika pemicu plus test,
+  `SoundEffectsCoordinator.tsx` pemutar, `SoundEffectsSettingsSection.tsx`), file suara di
+  `apps/mobile/assets/sounds/` (disintesis sendiri, bebas lisensi), suara send dan error dari
+  `ThreadComposer.tsx`.
 
-Belum dicek di dua fitur itu: tombol Review butuh izin baca file dari server (kalau nggak ada, Review
-kosong), tinggi baris ringkasan belum diatur ke estimasi ukuran list (scroll bisa loncat dikit di thread
-panjang), dan string baru cuma bahasa Inggris (belum diterjemahin).
+Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
+HyperOS, diem. Biar tahan di background, set baterai T3 Code Preview ke No restrictions. Pakai volume
+media, jadi mode senyap nggak ngaruh. Bunyi pas layar mati belum dites.
 
 ## Rencana (belum dikerjakan)
 
-Semua di bawah ini baru didiskusikan. Belum ada kode. Yang berlabel "Draft, ditunda" disimpan buat
-nanti, bukan antrean kerja.
+Semua di bawah ini baru diusulkan. Belum ada kode dan belum ada yang dipilih.
 
-### Draft, ditunda: Agent profiles
-
-Status: ditunda sampai user minta lagi. Preview alurnya sudah dibuat, kode belum ada.
-
-Pengganti favorit model ala Paseo: satu paket bernama berisi provider, model, mode izin, dan thinking
-(mungkin juga mode kerja Build/Plan/Chat), diterapin dengan satu tap.
-
-- Simpan di HP (`mobile-preferences.ts`), bukan di server: nggak ubah `packages/contracts`, jauh dari
-  konflik upstream. Konsekuensinya nggak sinkron antar perangkat.
-- Bagian **Profiles** di atas sheet Agent settings, layar kelola (urut drag, menu edit/duplikat/hapus),
-  dan **Save as profile** dari setelan aktif. Profile yang providernya hilang ditandai Unavailable.
-- Fitur "agent bisa milih profile buat delegasi" dilewatin (butuh tool MCP dan server).
-- Perlu dicek dulu: aturan ganti provider di tengah thread, kebijakan terkelola (managed policy) yang
-  bisa melarang mode tertentu, dan apakah mode kerja itu setelan thread.
-
-### Draft, ditunda: Selector Reasoning satu langkah
-
-Status: ditunda sampai user minta lagi. Preview segmented dan slider sudah dibuat, belum ada pilihan.
-
-Sekarang Reasoning itu baris yang membuka layar baru (dua langkah). Opsi: slider memakai `SliderRow`
-yang sudah ada (cocok untuk 5 level), segmented (3 sampai 4 pilihan, "Extra High" kepotong), atau
-tetap seperti sekarang. Pertanyaan terbuka: slider cuma buat Reasoning atau semua `select` yang
-berurutan, dan cara menampilkan `ultrathink`.
-
-### Belum diputuskan: rapiin daftar model
-
-Hapus duplikat Favorites vs grup provider, tiap provider nampilin favorit dulu dengan "Show all N",
-nama model satu baris. Preview sudah dibuat. Kalau profile nanti jadi, bagian Favorites di picker bisa
-disembunyikan, jadi ini mungkin ikut ditunda.
-
-### Belum diputuskan: kandidat dari OpenCode Android (belum ada yang dipilih)
-
-Yang ada di OpenCode tapi nggak ketemu di T3 mobile (hasil grep, belum dicoba langsung): gaya animasi
-Thinking, Colorful Replies dan Pure Black, import font, voice delegator, tab dan attach output di
-terminal, What's New, setelan sound effects, connection health.
+- **Terminal HP:** hint fish hampir nggak kelihatan karena `palette[8]` di
+  `features/terminal/terminalTheme.ts` sama dengan hitam (`#141415`). Opsi lain: hook OSC 4 di
+  `config.fish` biar warna ANSI ikut tema kitty PC, dan Nerd Font biar ikon Tide/fastfetch nggak kotak.
+- **Rapiin Profiles:** urutan profile bisa diubah di mode Edit, label pembeda buat dua instance
+  provider yang namanya sama.
+- **Sisa ringkasan diff:** tinggi baris belum masuk estimasi ukuran list (scroll bisa loncat), tombol
+  Review tanpa izin baca file belum dicek, string belum diterjemahin.
+- **Kandidat dari OpenCode Android:** gaya animasi Thinking, Colorful Replies dan Pure Black, import
+  font, voice delegator, tab dan attach output di terminal, What's New, connection health. Sound effects
+  sudah diambil.
 
 ## Sudah diputuskan: nggak dikerjain
 
-- **Seleksi teks di sel tabel markdown.** Penyebabnya library native `react-native-enriched-markdown`
-  (sel tabel `TextView` dengan menu copy tabel). Fix butuh patch pnpm di library vendored dan build
-  native. Dibatalkan karena perawatannya nggak sepadan. Workaround: Copy as Markdown.
+- **Seleksi teks di sel tabel markdown.** Penyebabnya library native `react-native-enriched-markdown`.
+  Fix butuh patch pnpm di library vendored dan build native, perawatannya nggak sepadan. Workaround:
+  Copy as Markdown.
 - **Misahin desktop atau web dari repo.** Desktop cuma 4,7 MB, dan web dibutuhkan skrip mobile.
-  Yang berat itu `.git` (822 MB) dan hasil build mobile.
 - **Toggle "Keep Keyboard While Scrolling".** Di Android T3 itu sudah perilaku default.
+- **Push notification sendiri.** Butuh project Firebase plus relay sendiri. Diganti sound effects.
 
 ## Merge upstream
 
 ```fish
 git fetch upstream
+git merge-tree --write-tree --name-only --no-messages main-mod upstream/main   # intip konflik dulu
 git switch -c merge-upstream main-mod
 git merge upstream/main
 # beresin konflik, jalankan cek, build, pasang, tunggu konfirmasi
 git switch main-mod; and git merge --ff-only merge-upstream
 ```
 
-Titik konflik yang diperkirakan: `ThreadFeed.tsx` dan `threadListV2.ts` (file yang diubah mod dan sering
-disentuh upstream), katalog terjemahan (urutan key), dan `pnpm-lock.yaml` kalau ada patch dependency.
-Upstream `main` punya rilis mobile sendiri (tag `mobile-android-build/*`), jadi saat naik versi, cek
-nilai fallback `2.5.0` di `app.config.ts`.
+Konflik di merge 2026-12-11 cuma di katalog terjemahan mobile (dua sisi nambah key di akhir file:
+ambil key upstream dulu, key mod paling akhir) dan `docs/user/thread-sidebar.md`. File inti mod
+(`ThreadFeed.tsx`, `threadListV2.ts`, file picker) ke-merge otomatis, tapi tetap dites di HP. Upstream
+`main` punya rilis mobile sendiri (tag `mobile-android-build/*`), jadi saat naik versi, cek nilai
+fallback `2.5.0` di `app.config.ts`.
