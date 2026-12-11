@@ -524,15 +524,12 @@ function ThreadSettingsSessionProvider(
     pendingRuntimeMode ?? props.runtimeMode,
     runtimeModeChoices,
   );
-  const runtimeModeChoicesForModel = (model: ModelOption | null) =>
-    runtimeModeChoicesFor(
-      model,
-      model?.key === pendingModel?.key
-        ? pendingRuntimeModeLimits
-        : model?.key === appliedModel?.key
-          ? appliedRuntimeModeLimits
-          : undefined,
-    );
+  const runtimeModeChoicesForModel = (model: ModelOption | null) => {
+    const key = model?.key;
+    if (key === pendingModel?.key) return runtimeModeChoicesFor(model, pendingRuntimeModeLimits);
+    if (key === appliedModel?.key) return runtimeModeChoicesFor(model, appliedRuntimeModeLimits);
+    return runtimeModeChoicesFor(model, undefined);
+  };
 
   const hasLegacyModels = props.providerGroups.some((group) =>
     group.models.some((model) => model.isLegacy),

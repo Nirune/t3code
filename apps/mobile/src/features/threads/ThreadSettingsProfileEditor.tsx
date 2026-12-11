@@ -81,8 +81,7 @@ export function ThreadSettingsProfileEditor(props: {
     void Haptics.selectionAsync();
     setPinnedOptions((current) => {
       if (value === null) {
-        const { [id]: _removed, ...rest } = current;
-        return rest;
+        return Object.fromEntries(Object.entries(current).filter(([key]) => key !== id));
       }
       return { ...current, [id]: value };
     });
