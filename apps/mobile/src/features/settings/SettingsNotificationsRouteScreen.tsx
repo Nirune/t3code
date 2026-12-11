@@ -21,7 +21,7 @@ import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 import { AsyncResult } from "effect/reactivity";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Linking, Platform } from "react-native";
+import { Linking, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { m as resolveMessage } from "../../i18n/messages";
 
@@ -65,6 +65,7 @@ import { useSavedRemoteConnections } from "../../state/use-remote-environment-re
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
+import { SoundEffectsSettingsSection } from "../sound-effects/SoundEffectsSettingsSection";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { resolveAgentAwarenessPlatformPresentation } from "./SettingsRouteScreen.logic";
 
@@ -199,6 +200,9 @@ export function SettingsNotificationsRouteScreen() {
           <Text className="text-base text-foreground-muted">
             {gt`Notifications require ${{ product: "T3 Connect" }} in this app build.`}
           </Text>
+          <View className="pt-6">
+            <SoundEffectsSettingsSection />
+          </View>
         </ScrollView>
       </SettingsScreen>
     );
@@ -618,6 +622,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
             />
           ) : null}
         </SettingsSection>
+        <SoundEffectsSettingsSection />
       </ScrollView>
     </SettingsScreen>
   );

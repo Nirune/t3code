@@ -195,6 +195,8 @@ export interface Preferences {
   readonly threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
   readonly workingShelfEnabled?: boolean;
   readonly workingShelfAtTop?: boolean;
+  readonly soundEffectsEnabled?: boolean;
+  readonly soundEffectsSend?: boolean;
   readonly boringSidebarEnabled?: boolean;
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
   readonly workflowQuestionKind?: string;
@@ -304,6 +306,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
     workingShelfEnabled?: boolean;
     workingShelfAtTop?: boolean;
+    soundEffectsEnabled?: boolean;
+    soundEffectsSend?: boolean;
     boringSidebarEnabled?: boolean;
     workflowQuestionKind?: string;
     useLastProjectForNewThreads?: boolean;
@@ -486,6 +490,12 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.workingShelfAtTop === "boolean") {
     preferences.workingShelfAtTop = parsed.workingShelfAtTop;
+  }
+  if (typeof parsed.soundEffectsEnabled === "boolean") {
+    preferences.soundEffectsEnabled = parsed.soundEffectsEnabled;
+  }
+  if (typeof parsed.soundEffectsSend === "boolean") {
+    preferences.soundEffectsSend = parsed.soundEffectsSend;
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;

@@ -56,6 +56,11 @@ export function acquireAudioSession(
   return token;
 }
 
+/** True while dictation, read aloud, or media owns audio. */
+export function isAudioSessionHeld(): boolean {
+  return owner !== null && !owner.released;
+}
+
 export function isAudioSessionOwner(token: AudioSessionToken): boolean {
   return owner === token && !token.released;
 }

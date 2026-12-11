@@ -14151,5 +14151,11 @@
   "02e2a7c04488e413": "No profiles yet",
   "1fdd68c22b245da6": "Save your current setup as a profile, or choose Edit in the menu to star models.",
   "46a5fdaab3081522": "Edit profiles and hidden models",
-  "83696a869330e5e8": "Remove \"ultrathink\" from your prompt to change this."
+  "83696a869330e5e8": "Remove \"ultrathink\" from your prompt to change this.",
+  "565e2a7a83cc5d5c": "Sound effects",
+  "cf6136c8317a6d1f": "Plays while the app is open or still running in the background. Uses media volume.",
+  "3104eee497467b06": "A thread finishes, fails, hits a limit, or needs your input.",
+  "246bca68ee2e8cce": "Send sound",
+  "b24ff6b8221b1819": "sound effects",
+  "282050e8c6773b42": "sounds"
 }
