@@ -1,10 +1,16 @@
 import { isListedThreadLineage } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 
-export type SoundEffect = "send" | "replyDone" | "error" | "needsInput";
+export type SoundEffect = "send" | "answered" | "replyDone" | "error" | "needsInput";
 
 /** Inside one burst, only a more urgent sound plays over the last one. */
-const PRIORITY: Record<SoundEffect, number> = { send: 0, replyDone: 1, error: 2, needsInput: 3 };
+const PRIORITY: Record<SoundEffect, number> = {
+  send: 0,
+  answered: 1,
+  replyDone: 2,
+  error: 3,
+  needsInput: 4,
+};
 const BURST_MS = 1_000;
 
 type ThreadSoundMemory = {
@@ -31,6 +37,9 @@ function threadSound(previous: ThreadSoundMemory, next: ThreadSoundMemory): Soun
   if (next.needsInput && !previous.needsInput) return "needsInput";
   if (next.limitRunId !== null && next.limitRunId !== previous.limitRunId) return "error";
   const sameRun = next.runId === previous.runId;
+  const stillRunning = next.runStatus !== null && ACTIVE_RUN_STATUSES.has(next.runStatus);
+  // The wait ended while its run carries on: the user answered or approved, not a cancel.
+  if (previous.needsInput && !next.needsInput && sameRun && stillRunning) return "answered";
   // A run that started and ended between two snapshots still counts, unless it was already over.
   const wasActive = sameRun
     ? previous.runStatus !== null && ACTIVE_RUN_STATUSES.has(previous.runStatus)

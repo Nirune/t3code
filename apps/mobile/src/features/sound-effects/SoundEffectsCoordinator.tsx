@@ -28,6 +28,10 @@ const SOURCES: Record<SoundEffect, { readonly module: number; readonly rawName: 
     module: require("../../../assets/sounds/needs_input.wav"),
     rawName: "assets_sounds_needs_input",
   },
+  answered: {
+    module: require("../../../assets/sounds/answered.wav"),
+    rawName: "assets_sounds_answered",
+  },
   error: { module: require("../../../assets/sounds/error.wav"), rawName: "assets_sounds_error" },
 };
 
@@ -70,7 +74,7 @@ export function playSoundEffect(effect: SoundEffect, options?: { readonly previe
   }
 }
 
-/** Plays a sound when any listed thread finishes, fails, hits a limit, or starts waiting on you. */
+/** Plays a sound when any listed thread finishes, fails, hits a limit, or starts or stops waiting on you. */
 export function SoundEffectsCoordinator() {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to thread shells for the life of the app to play sounds outside React
   useEffect(() => {

@@ -49,6 +49,10 @@ describe("nextThreadSoundEffect", () => {
     );
     expect(effectAfter([running], [{ ...running, latestRun: run("r1", "failed") }])).toBe("error");
     expect(effectAfter([running], [{ ...running, hasPendingUserInput: true }])).toBe("needsInput");
+    const asking = { ...running, hasPendingUserInput: true };
+    expect(effectAfter([asking], [running])).toBe("answered");
+    // A question that ends because the run stopped is not an answer.
+    expect(effectAfter([asking], [{ ...running, latestRun: run("r1", "interrupted") }])).toBeNull();
     expect(
       effectAfter([running], [{ ...running, latestRun: run("r1", "interrupted") }]),
     ).toBeNull();
