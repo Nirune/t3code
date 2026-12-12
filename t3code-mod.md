@@ -120,7 +120,7 @@ Jebakan yang sudah kejadian:
 
 ## Fitur yang sudah masuk
 
-Semua sudah ke-push ke `origin/main-mod`, kecuali dua commit terakhir di tabel (belum di-push).
+Semua sudah ke-push ke `origin/main-mod`.
 
 | Commit       | Isi                                                                                                                                                                                                                                                                                                               |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
