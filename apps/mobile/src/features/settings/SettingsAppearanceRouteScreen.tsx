@@ -17,11 +17,13 @@ import { TextAppearanceSection } from "./appearance/sections/TextAppearanceSecti
 import { ThemeAppearanceSection } from "./appearance/sections/ThemeAppearanceSection";
 import { ToolCallsAppearanceSection } from "./appearance/sections/ToolCallsAppearanceSection";
 import { ThinkingAppearanceSection } from "./appearance/sections/ThinkingAppearanceSection";
+import { useAppearancePreferences } from "./appearance/AppearancePreferencesProvider";
 
 export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
+  const { pureBlackDark, setPureBlackDark } = useAppearancePreferences();
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
@@ -36,6 +38,14 @@ export function SettingsAppearanceRouteScreen() {
         }}
       >
         <ThemeAppearanceSection />
+        <SettingsSection>
+          <SettingsSwitchRow
+            label={gt`Pure black`}
+            subtitle={gt`Paint dark themes on a true black background for OLED screens.`}
+            value={pureBlackDark}
+            onValueChange={setPureBlackDark}
+          />
+        </SettingsSection>
         {Platform.OS === "android" ? <AndroidNavigationAppearanceSection /> : null}
         <TextAppearanceSection />
         <TerminalAppearanceSection />

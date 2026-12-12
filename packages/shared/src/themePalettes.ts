@@ -1,4 +1,27 @@
-export const BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
+import {
+  AYU_THEME,
+  CATPPUCCIN_THEME,
+  DRACULA_THEME,
+  GITHUB_THEME,
+  OPENCODE_THEME,
+  ROSEPINE_THEME,
+  TOKYONIGHT_THEME,
+} from "./themePalettesDesktop.ts";
+
+export const BUILT_IN_THEME_IDS = [
+  "t3-chat",
+  "grove",
+  "ocean",
+  "ember",
+  "iris",
+  "opencode",
+  "tokyonight",
+  "catppuccin",
+  "dracula",
+  "rosepine",
+  "github",
+  "ayu",
+] as const;
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
 
@@ -924,6 +947,13 @@ export const BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
   OCEAN_THEME,
   EMBER_THEME,
   IRIS_THEME,
+  OPENCODE_THEME,
+  TOKYONIGHT_THEME,
+  CATPPUCCIN_THEME,
+  DRACULA_THEME,
+  ROSEPINE_THEME,
+  GITHUB_THEME,
+  AYU_THEME,
 ];
 
 export function getThemeColorsForAppearance(

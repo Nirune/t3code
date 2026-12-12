@@ -59,6 +59,9 @@ interface AppearancePreferencesContextValue {
   readonly themeId: MobileThemeId;
   readonly themeIds: MobileThemeIds;
   readonly themeMode: MobileThemeMode;
+  /** True black canvas for dark themes. */
+  readonly pureBlackDark: boolean;
+  readonly setPureBlackDark: (value: boolean) => void;
   readonly androidNavigationStyle: AndroidNavigationStyle;
   readonly setAndroidNavigationStyle: (value: AndroidNavigationStyle) => void;
   readonly themeAppearance: MobileThemeAppearance;
@@ -124,14 +127,31 @@ const systemColorPalettesAtom = Atom.make((get): MaterialYouPalettes | null => {
 function resolveThemeVariablesByAppearance(
   themeIds: MobileThemeIds,
   palettes: MaterialYouPalettes | null,
+  pureBlackDark: boolean,
 ): Readonly<Record<MobileThemeAppearance, MobileThemeVariables>> {
   const resolve = (appearance: MobileThemeAppearance) => {
     const base = getMobileThemeRuntimeVariables(themeIds[appearance], appearance, Platform.OS);
-    return themeIds[appearance] === "material-you" && palettes
-      ? materialYouPaletteToMobileThemeVariables(palettes[appearance], appearance, base)
-      : base;
+    const variables =
+      themeIds[appearance] === "material-you" && palettes
+        ? materialYouPaletteToMobileThemeVariables(palettes[appearance], appearance, base)
+        : base;
+    return pureBlackDark && appearance === "dark" ? withPureBlackVariables(variables) : variables;
   };
   return { light: resolve("light"), dark: resolve("dark") };
+}
+
+/** Pure Black only replaces the page-level surfaces; cards stay lifted so they keep an edge. */
+function withPureBlackVariables(variables: MobileThemeVariables): MobileThemeVariables {
+  return {
+    ...variables,
+    "--color-screen": "#000000",
+    "--color-thread-canvas": "#000000",
+    "--color-status-bar": "#000000",
+    "--color-sheet-solid": "#000000",
+    "--color-sheet": "rgba(0, 0, 0, 0.98)",
+    "--color-header": "rgba(0, 0, 0, 0.97)",
+    "--color-composer-panel": "rgba(0, 0, 0, 0.92)",
+  };
 }
 
 /** The appearance whose theme is on screen, read from the native scheme. */
@@ -231,9 +251,11 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   const themeId = themeIds[themeAppearance];
   const systemColorsActive = themeId === "material-you" && isSystemColorsAvailable;
   const systemColorPalettes = useAtomValue(systemColorPalettesAtom);
+  const pureBlackDark = storedPreferences?.pureBlackDark === true;
   const themeVariablesByAppearance = resolveThemeVariablesByAppearance(
     themeIds,
     systemColorPalettes,
+    pureBlackDark,
   );
   const themeVariables = themeVariablesByAppearance[themeAppearance];
   const activeThemeName = getMobileUniwindThemeName(themeId, themeAppearance);
@@ -323,6 +345,8 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
     updatePreferences({ codeWordBreak: value });
   };
 
+  const setPureBlackDark = (value: boolean) => updatePreferences({ pureBlackDark: value });
+
   const mathRenderingEnabled = storedPreferences?.mathRenderingEnabled === true;
   const setMathRenderingEnabled = (value: boolean) =>
     updatePreferences({ mathRenderingEnabled: value });
@@ -338,6 +362,8 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
       themeAppearance,
       systemColorsAvailable: isSystemColorsAvailable,
       systemColorsActive,
+      pureBlackDark,
+      setPureBlackDark,
       themeVariables,
       themeVariablesByAppearance,
       systemColorPalettes,
@@ -367,6 +393,8 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
       setAndroidNavigationStyle,
       themeAppearance,
       systemColorsActive,
+      pureBlackDark,
+      setPureBlackDark,
       themeVariables,
       themeVariablesByAppearance,
       systemColorPalettes,

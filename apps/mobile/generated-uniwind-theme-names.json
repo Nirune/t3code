@@ -8,5 +8,19 @@
   "ember-light",
   "ember-dark",
   "iris-light",
-  "iris-dark"
+  "iris-dark",
+  "opencode-light",
+  "opencode-dark",
+  "tokyonight-light",
+  "tokyonight-dark",
+  "catppuccin-light",
+  "catppuccin-dark",
+  "dracula-light",
+  "dracula-dark",
+  "rosepine-light",
+  "rosepine-dark",
+  "github-light",
+  "github-dark",
+  "ayu-light",
+  "ayu-dark"
 ]
