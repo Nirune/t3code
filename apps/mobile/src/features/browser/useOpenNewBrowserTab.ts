@@ -4,7 +4,10 @@ import { FILL_PREVIEW_VIEWPORT, type EnvironmentId, type ThreadId } from "@t3too
 import { previewEnvironment, waitForServerBrowserTab } from "../../state/preview";
 import { useAtomCommand } from "../../state/use-atom-command";
 
-/** Opens a blank tab streamed from the environment, then shows it full screen. */
+/**
+ * Opens a blank tab streamed from the environment, then shows it full screen. The tab is revealed
+ * so closing the full screen leaves it as the floating player.
+ */
 export function useOpenNewBrowserTab(input: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -14,7 +17,12 @@ export function useOpenNewBrowserTab(input: {
   return async () => {
     const result = await open({
       environmentId: input.environmentId,
-      input: { threadId: input.threadId, runtime: "server", viewport: FILL_PREVIEW_VIEWPORT },
+      input: {
+        threadId: input.threadId,
+        runtime: "server",
+        viewport: FILL_PREVIEW_VIEWPORT,
+        reveal: true,
+      },
     });
     if (result._tag !== "Success") return;
     const { tabId } = result.value;

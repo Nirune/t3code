@@ -91,8 +91,7 @@ export function ThreadHeader(props: {
   ) {
     actions.push({
       accessibilityLabel: gt`New tab`,
-      icon: "globe",
-      overflowOnly: true,
+      icon: { ios: "macwindow", android: "web" },
       disabled: !canOpenBrowser,
       onPress: () => void openNewBrowserTab(),
     });
