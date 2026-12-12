@@ -191,6 +191,7 @@ function codeBlockElement(
   scheme: HighlightScheme,
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
+  onCiteText: ((text: string) => void) | undefined,
 ): ReactElement | undefined {
   // shortcut: Android draws every fence in JS so its text can be selected, losing Copy as Markdown; drop it if the native block gains selection.
   const renderer = codeFenceRenderer(
@@ -232,6 +233,7 @@ function codeBlockElement(
         textStyle={textStyle}
         codeStyle={markdownStyle.codeBlock}
         selectable={Platform.OS === "android"}
+        onCite={onCiteText}
       />
     );
   }
@@ -427,6 +429,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
         themeAppearance,
         accessibilityLabels,
         selectionMenuConfig,
+        props.onCiteText,
       ),
   };
   const resolveNativeImageSource = useRetryingImageSource(resolveImageSource);

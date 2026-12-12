@@ -53,6 +53,8 @@ export function HighlightedCodeBlock(props: {
   readonly codeStyle: NonNullable<MarkdownStyle["codeBlock"]>;
   /** Long-press selects text, with the system's selection handles, instead of opening the copy menu. */
   readonly selectable?: boolean;
+  /** Quotes the whole block; a selected part cannot be quoted, since React Native text has no selection menu hook. */
+  readonly onCite?: ((code: string) => void) | undefined;
 }) {
   const { code, codeStyle, textStyle } = props;
   const selectable = props.selectable === true;
@@ -123,6 +125,14 @@ export function HighlightedCodeBlock(props: {
             active={wrapped}
             onPress={() => setWrapped((value) => !value)}
           />
+          {props.onCite && props.complete ? (
+            <CodeBlockHeaderButton
+              icon="text.bubble"
+              label={gt({ context: "verb, quote selected text" })`Cite`}
+              textStyle={textStyle}
+              onPress={() => props.onCite?.(code)}
+            />
+          ) : null}
           <CopyTextButton
             accessibilityLabel={gt`Copy code`}
             text={code}
