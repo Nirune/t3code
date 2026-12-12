@@ -137,6 +137,12 @@ Semua sudah ke-push ke `origin/main-mod`.
 | `ff2d145882` | Suara send yang lebih berisi, plus suara **udah dijawab** saat thread berhenti nunggu input sementara run-nya masih jalan.                                                                                                                                                                                        |
 | `72325b3ff7` | **Gaya animasi Thinking** di Settings > Appearance: Shimmer (default), Pixel, Lightbulb, Brain, Star, Spark. Brain, Lightbulb, Star, dan Spark tetap nyala setelah reasoning selesai, Spark ganti label jadi kata yang berubah. Tampil di baris Thinking, baris reasoning, header grup tool, dan kutipan thought. |
 | `2accc9de77` | **Sheet info thread**: tap judul di header thread (Android) buka sheet dengan persen context window plus bar, provider, model, token, jumlah pesan, dan tanggal. Baris yang nggak dilaporkan provider disembunyiin.                                                                                               |
+| `07552200d7` | **Warna terminal dark mode:** ANSI hitam dan abu-hitam diterangin (`#5c5c63`, `#7a7a81`), jadi saran fish, garis fastfetch, dan teks redup kelihatan. Tema light nggak berubah.                                                                                                                                   |
+| `8dce6c45d3` | **Teks di blok kode bisa diseleksi** di Android (handle dan toolbar sistem). Semua fence digambar lewat jalur JS. Konsekuensi: menu long-press "Copy as Markdown" di blok kode hilang, tombol Copy di header tetap ada.                                                                                           |
+| `6c73121f25` | Tombol **Cite** di header blok kode, ngutip satu blok penuh lewat alur sitasi yang ada.                                                                                                                                                                                                                           |
+| `b65a6b71f0` | **Terminal Android:** keyboard baru muncul pas tap (bukan tiap scroll), **pinch zoom** buat ukuran font (disimpan di preferensi, batas 6 sampai 20), resize PTY ditahan sampai jari diangkat biar prompt nggak numpuk.                                                                                            |
+| `d917b741a2` | **Terminal:** tombol Shift, modifier lengket (sekali, kunci, lepas), **bracketed paste** (paste multi-baris nggak langsung jalan, termasuk dari clipboard Gboard), dan **thumb scrollbar** buat loncat di riwayat panjang.                                                                                        |
+| `83c1e7fd45` | Badge **Draft** (ikon dokumen plus teks) di baris thread yang composer-nya punya pesan belum terkirim.                                                                                                                                                                                                            |
 
 File utama:
 
@@ -152,7 +158,6 @@ File utama:
   `SoundEffectsCoordinator.tsx` pemutar, `SoundEffectsSettingsSection.tsx`), file suara di
   `apps/mobile/assets/sounds/` (disintesis sendiri, bebas lisensi), suara send dan error dari
   `ThreadComposer.tsx`.
-
 - Animasi Thinking: `features/threads/ThinkingAnimationIcon.tsx` (keenam ikon, nilai native `Animated`
   yang di-step timer kayak shimmer, jangan pakai Reanimated `withRepeat`),
   `features/settings/appearance/sections/ThinkingAppearanceSection.tsx`, dipasang di
@@ -161,6 +166,13 @@ File utama:
   datanya dari `deriveLatestContextWindowSnapshot` (`@t3tools/client-runtime/state/context-window`).
   Judul header jadi tombol lewat `titleContent` di `ThreadHeader.tsx`; iOS nggak ikut. Cache read dan
   write nggak bisa dipisah (snapshot cuma punya `cachedInputTokens`).
+- Terminal Android: `modules/t3-terminal/android/.../TerminalCanvasView.kt` (gesture: tap buka
+  keyboard, pinch zoom, thumb scrollbar), `T3TerminalView.kt` (event ke JS), `GhosttyBridge.kt` plus
+  `cpp/t3_terminal_jni.cpp` (data scrollbar Ghostty). JS: `features/terminal/terminalInput.ts` (modifier,
+  bracketed paste, ada test), `terminalPaste.ts`, `ThreadTerminalRouteScreen.tsx`.
+- Blok kode: `native/HighlightedCodeBlock.tsx` (seleksi dan Cite header), `codeBlockMarkdown.ts` dan
+  `EnrichedMarkdownText.tsx` (di Android semua fence lewat jalur JS).
+- Badge Draft: `features/threads/thread-draft-indicator.tsx`, dipasang di `thread-list-v2-items.tsx`.
 
 Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
 HyperOS, diem. Biar tahan di background, set baterai T3 Code Preview ke No restrictions. Pakai volume
@@ -170,22 +182,26 @@ media, jadi mode senyap nggak ngaruh. Bunyi pas layar mati belum dites.
 
 Semua di bawah ini baru diusulkan. Belum ada kode dan belum ada yang dipilih.
 
-- **Terminal HP:** hint fish hampir nggak kelihatan karena `palette[8]` di
-  `features/terminal/terminalTheme.ts` sama dengan hitam (`#141415`). Opsi lain: hook OSC 4 di
-  `config.fish` biar warna ANSI ikut tema kitty PC, dan Nerd Font biar ikon Tide/fastfetch nggak kotak.
+- **Terminal HP:** scroll di aplikasi layar penuh (vim, less, TUI) belum ngirim wheel atau mouse event,
+  jadi cuma riwayat yang bisa di-scroll (butuh encoder mouse libghostty). Ikon Tide dan fastfetch masih
+  kotak di font sistem: pakai font mono MesloLGS NF di Settings > Appearance > Text, atau selipin font
+  simbol Nerd Font sebagai fallback di `TerminalTypefaces`.
 - **Rapiin Profiles:** urutan profile bisa diubah di mode Edit, label pembeda buat dua instance
   provider yang namanya sama.
 - **Sisa ringkasan diff:** tinggi baris belum masuk estimasi ukuran list (scroll bisa loncat), tombol
   Review tanpa izin baca file belum dicek, string belum diterjemahin.
-- **Kandidat dari OpenCode Android:** gaya animasi Thinking, Colorful Replies dan Pure Black, import
-  font, voice delegator, tab dan attach output di terminal, What's New, connection health. Sound effects
-  sudah diambil.
+- **Kandidat dari OpenCode Android:** header thought yang nempel dan ThoughtBox, Colorful Replies dan
+  Pure Black, import font, voice delegator, tab shell di terminal, What's New, connection health. Sound
+  effects, gaya animasi Thinking, dan fitur terminal (zoom, Shift, thumb, bracketed paste) sudah diambil.
 
 ## Sudah diputuskan: nggak dikerjain
 
 - **Seleksi teks di sel tabel markdown.** Penyebabnya library native `react-native-enriched-markdown`.
   Fix butuh patch pnpm di library vendored dan build native, perawatannya nggak sepadan. Workaround:
   Copy as Markdown.
+- **Cite potongan teks yang diseleksi di blok kode.** `Text` React Native nggak punya hook buat menu
+  seleksi. Butuh ngubah blok kode native di library (`CodeBlockContainerView.kt`) lewat tarball fork.
+  Gantinya: Cite satu blok penuh dari header.
 - **Misahin desktop atau web dari repo.** Desktop cuma 4,7 MB, dan web dibutuhkan skrip mobile.
 - **Toggle "Keep Keyboard While Scrolling".** Di Android T3 itu sudah perilaku default.
 - **Push notification sendiri.** Butuh project Firebase plus relay sendiri. Diganti sound effects.
