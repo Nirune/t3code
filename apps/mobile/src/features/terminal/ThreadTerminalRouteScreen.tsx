@@ -10,7 +10,10 @@ import {
   ThreadId,
   sessionGrantsScope,
 } from "@t3tools/contracts";
-import { type KnownTerminalSession } from "@t3tools/client-runtime/state/terminal";
+import {
+  terminalOutputReplay,
+  type KnownTerminalSession,
+} from "@t3tools/client-runtime/state/terminal";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppBar } from "../../components/ui/AppBar";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
@@ -88,8 +91,14 @@ import {
 import {
   hostPlatformFromOs,
   resolveModifiedTerminalInput,
+  terminalBracketedPasteEnabled,
   type HostPlatform,
+  NO_MODIFIERS,
+  activeModifiers,
+  spendModifiers,
+  tapModifier,
   type PendingModifier,
+  type TerminalModifiers,
 } from "./terminalInput";
 import { createTerminalPasteSession } from "./terminalPaste";
 import { cacheTerminalGridSize, getCachedTerminalGridSize } from "./terminalUiState";
@@ -512,7 +521,7 @@ function ThreadTerminal(props: {
   );
   const surfaceRef = useRef<TerminalSurfaceHandle>(null);
   const [keyboardFocusRequest, setKeyboardFocusRequest] = useState(0);
-  const [pendingModifier, setPendingModifier] = useState<PendingModifier | null>(null);
+  const [modifiers, setModifiers] = useState<TerminalModifiers>(NO_MODIFIERS);
   const launchLocation = useInitialTerminalLaunchLocation({
     targetKey: terminalKey,
     pendingLaunch,
@@ -600,10 +609,12 @@ function ThreadTerminal(props: {
         ? [
             { kind: "modifier", key: "cmd", label: "cmd", modifier: "meta" },
             { kind: "modifier", key: "ctrl", label: "ctrl", modifier: "ctrl" },
+            { kind: "modifier", key: "shift", label: "shift", modifier: "shift" },
           ]
         : [
             { kind: "modifier", key: "ctrl", label: "ctrl", modifier: "ctrl" },
             { kind: "modifier", key: "alt", label: "alt", modifier: "meta" },
+            { kind: "modifier", key: "shift", label: "shift", modifier: "shift" },
           ];
 
     return [
@@ -683,6 +694,7 @@ function ThreadTerminal(props: {
   const pasteText = async (readText: () => Promise<string>) => {
     await pasteSession.paste({
       readText,
+      bracketed: () => terminalBracketedPasteEnabled(terminalOutputReplay(terminal.output)),
       write: writeInput,
       onReadError: (cause) => {
         console.error(new TerminalClipboardReadError({ terminalId, cause }));
@@ -691,17 +703,14 @@ function ThreadTerminal(props: {
   };
 
   const writeModifiedInput = (data: string) => {
-    if (pendingModifier === null) {
+    const held = activeModifiers(modifiers);
+    if (held.length === 0) {
       void pasteSession.write(data, writeInput);
       return;
     }
 
-    setPendingModifier(null);
-    const resolved = resolveModifiedTerminalInput({
-      data,
-      modifier: pendingModifier,
-      hostPlatform,
-    });
+    setModifiers(spendModifiers);
+    const resolved = resolveModifiedTerminalInput({ data, modifiers: held, hostPlatform });
     if (resolved.kind === "paste") {
       void pasteText(Clipboard.getStringAsync);
       return;
@@ -810,7 +819,7 @@ function ThreadTerminal(props: {
       return;
     }
 
-    setPendingModifier(null);
+    setModifiers(NO_MODIFIERS);
     void clearTerminal({
       environmentId: selectedThread.environmentId,
       input: {
@@ -822,7 +831,7 @@ function ThreadTerminal(props: {
 
   const handleToolbarActionPress = (action: TerminalToolbarAction) => {
     if (action.kind === "modifier") {
-      setPendingModifier((current) => (current === action.modifier ? null : action.modifier));
+      setModifiers((current) => tapModifier(current, action.modifier));
       return;
     }
 
@@ -840,7 +849,7 @@ function ThreadTerminal(props: {
   const handlePaste = (readText: () => Promise<string>) => {
     // Pasted text bypasses the native field, so a syllable it holds must not be recomposed.
     surfaceRef.current?.resetInput();
-    setPendingModifier(null);
+    setModifiers(spendModifiers);
     void pasteText(readText);
   };
 
@@ -1084,14 +1093,15 @@ function ThreadTerminal(props: {
                         fadeTransparent={`${terminalTheme.background}00`}
                       >
                         {terminalToolbarActions.map((action) => {
-                          const active =
-                            action.kind === "modifier" && pendingModifier === action.modifier;
+                          const level =
+                            action.kind === "modifier" ? modifiers[action.modifier] : "off";
+                          const active = level !== "off";
 
                           return (
                             <ComposerToolbarButton
                               key={action.key}
                               active={active}
-                              label={action.label}
+                              label={level === "locked" ? `${action.label} •` : action.label}
                               maxWidth={120}
                               minWidth={action.label.length > 1 ? 56 : 44}
                               onPress={() => handleToolbarActionPress(action)}

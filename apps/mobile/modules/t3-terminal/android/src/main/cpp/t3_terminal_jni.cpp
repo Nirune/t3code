@@ -273,6 +273,38 @@ Java_expo_modules_t3terminal_GhosttyBridge_nativeScroll(JNIEnv*, jclass, jlong h
   ghostty_terminal_scroll_viewport(session->terminal, scroll);
 }
 
+// {total, offset, len} in rows, or null when the terminal cannot say.
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_expo_modules_t3terminal_GhosttyBridge_nativeScrollbar(JNIEnv* env, jclass, jlong handle) {
+  auto* session = FromHandle(handle);
+  if (session == nullptr) return nullptr;
+  std::lock_guard<std::mutex> lock(session->mutex);
+  GhosttyTerminalScrollbar scrollbar = {};
+  if (ghostty_terminal_get(session->terminal, GHOSTTY_TERMINAL_DATA_SCROLLBAR, &scrollbar) !=
+      GHOSTTY_SUCCESS) {
+    return nullptr;
+  }
+  const jlong values[3] = {static_cast<jlong>(scrollbar.total),
+                           static_cast<jlong>(scrollbar.offset),
+                           static_cast<jlong>(scrollbar.len)};
+  jlongArray result = env->NewLongArray(3);
+  if (result != nullptr) env->SetLongArrayRegion(result, 0, 3, values);
+  return result;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_expo_modules_t3terminal_GhosttyBridge_nativeScrollToRow(JNIEnv*, jclass, jlong handle,
+                                                              jlong row) {
+  auto* session = FromHandle(handle);
+  if (session == nullptr) return;
+  std::lock_guard<std::mutex> lock(session->mutex);
+  GhosttyTerminalScrollViewport scroll = {
+      .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW,
+      .value = {.row = static_cast<size_t>(std::max<jlong>(row, 0))},
+  };
+  ghostty_terminal_scroll_viewport(session->terminal, scroll);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_expo_modules_t3terminal_GhosttyBridge_nativeSetTheme(
     JNIEnv* env, jclass, jlong handle, jint foreground, jint background, jint cursor,

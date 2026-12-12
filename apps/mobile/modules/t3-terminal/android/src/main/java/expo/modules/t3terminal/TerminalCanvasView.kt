@@ -134,6 +134,85 @@ internal class TerminalCanvasView(context: Context) : View(context) {
 
   var onScrollRows: ((Int) -> Unit)? = null
   var onFontSizeChange: ((Float) -> Unit)? = null
+  var onScrollToRow: ((Long) -> Unit)? = null
+
+  // The scrollback thumb: faint while the terminal is scrollable, bright while it moves or is
+  // held. Dragging it jumps through a long history that finger scrolling would take ages to cross.
+  private var scrollTotal = 0L
+  private var scrollOffset = 0L
+  private var scrollVisible = 0L
+  private var thumbAwake = false
+  private var thumbDragging = false
+  private var thumbGrabOffset = 0f
+  private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+  private val thumbSleep = Runnable {
+    thumbAwake = false
+    invalidate()
+  }
+
+  fun setScrollbar(total: Long, offset: Long, visibleRows: Long) {
+    if (total == scrollTotal && offset == scrollOffset && visibleRows == scrollVisible) return
+    val moved = offset != scrollOffset
+    scrollTotal = total
+    scrollOffset = offset
+    scrollVisible = visibleRows
+    if (moved) wakeThumb()
+    invalidate()
+  }
+
+  private fun wakeThumb() {
+    thumbAwake = true
+    removeCallbacks(thumbSleep)
+    postDelayed(thumbSleep, 1200)
+  }
+
+  private fun thumbScrollable() = scrollTotal > scrollVisible && scrollVisible > 0
+
+  private fun thumbTrackTop() = contentPadding
+  private fun thumbTrackHeight() = height - contentPadding * 2
+
+  private fun thumbHeight(): Float =
+    max(48f * density, thumbTrackHeight() * scrollVisible / scrollTotal).coerceAtMost(thumbTrackHeight())
+
+  private fun thumbTop(): Float {
+    val room = thumbTrackHeight() - thumbHeight()
+    val span = (scrollTotal - scrollVisible).coerceAtLeast(1)
+    return thumbTrackTop() + room * scrollOffset / span
+  }
+
+  private fun drawScrollThumb(canvas: Canvas, color: Int) {
+    if (!thumbScrollable()) return
+    val strong = thumbAwake || thumbDragging
+    val thickness = (if (thumbDragging) 6f else 4f) * density
+    val right = width - 2f * density
+    thumbPaint.color = (color and 0x00FFFFFF) or ((if (strong) 0x99 else 0x33) shl 24)
+    canvas.drawRoundRect(
+      right - thickness,
+      thumbTop(),
+      right,
+      thumbTop() + thumbHeight(),
+      thickness / 2,
+      thickness / 2,
+      thumbPaint,
+    )
+  }
+
+  private fun grabThumbAt(x: Float, y: Float): Boolean {
+    if (!thumbScrollable() || x < width - 28f * density) return false
+    val slop = 12f * density
+    if (y < thumbTop() - slop || y > thumbTop() + thumbHeight() + slop) return false
+    thumbDragging = true
+    thumbGrabOffset = y - thumbTop()
+    wakeThumb()
+    invalidate()
+    return true
+  }
+
+  private fun dragThumbTo(y: Float) {
+    val room = (thumbTrackHeight() - thumbHeight()).coerceAtLeast(1f)
+    val fraction = ((y - thumbGrabOffset - thumbTrackTop()) / room).coerceIn(0f, 1f)
+    onScrollToRow?.invoke(Math.round(fraction.toDouble() * (scrollTotal - scrollVisible)))
+  }
   var minFontSizeSp = 6f
   var maxFontSizeSp = 20f
   var onRequestKeyboard: (() -> Unit)? = null
@@ -272,6 +351,7 @@ internal class TerminalCanvasView(context: Context) : View(context) {
     }
     canvas.restore()
     drawSelectionHandles(canvas)
+    drawScrollThumb(canvas, currentFrame.foreground)
   }
 
   override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -296,6 +376,7 @@ internal class TerminalCanvasView(context: Context) : View(context) {
         gestureDetector.onTouchEvent(cancel)
         cancel.recycle()
         dragSelecting = false
+        thumbDragging = false
       }
       return true
     }
@@ -319,6 +400,18 @@ internal class TerminalCanvasView(context: Context) : View(context) {
         true
       }
       event.actionMasked == MotionEvent.ACTION_DOWN && grabHandleAt(event.x, event.y) -> true
+      thumbDragging -> {
+        when (event.actionMasked) {
+          MotionEvent.ACTION_MOVE -> dragThumbTo(event.y)
+          MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            thumbDragging = false
+            wakeThumb()
+            invalidate()
+          }
+        }
+        true
+      }
+      event.actionMasked == MotionEvent.ACTION_DOWN && grabThumbAt(event.x, event.y) -> true
       else -> gestureDetector.onTouchEvent(event) || super.onTouchEvent(event)
     }
   }
@@ -326,6 +419,7 @@ internal class TerminalCanvasView(context: Context) : View(context) {
   override fun onDetachedFromWindow() {
     removeCallbacks(cursorBlink)
     removeCallbacks(flingRunnable)
+    removeCallbacks(thumbSleep)
     actionMode?.finish()
     super.onDetachedFromWindow()
   }

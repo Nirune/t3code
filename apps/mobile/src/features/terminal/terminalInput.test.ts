@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { encodeTerminalPaste, resolveModifiedTerminalInput } from "./terminalInput";
+import {
+  NO_MODIFIERS,
+  activeModifiers,
+  encodeTerminalPaste,
+  resolveModifiedTerminalInput,
+  spendModifiers,
+  tapModifier,
+  terminalBracketedPasteEnabled,
+} from "./terminalInput";
 
 const byte = (code: number) => String.fromCharCode(code);
 const ESC = byte(0x1b);
@@ -11,7 +19,7 @@ describe("resolveModifiedTerminalInput", () => {
     expect(
       resolveModifiedTerminalInput({
         data: `${ESC}[${arrow}`,
-        modifier: "ctrl",
+        modifiers: ["ctrl"],
         hostPlatform: "linux",
       }),
     ).toEqual({ kind: "write", data: `${ESC}[1;5${arrow}` });
@@ -21,27 +29,27 @@ describe("resolveModifiedTerminalInput", () => {
     expect(
       resolveModifiedTerminalInput({
         data: `${ESC}[${arrow}`,
-        modifier: "meta",
+        modifiers: ["meta"],
         hostPlatform: "linux",
       }),
     ).toEqual({ kind: "write", data: `${ESC}[1;3${arrow}` });
   });
 
   it.each(["a"])("preserves non-arrow modifier handling for %j", (data) => {
-    expect(resolveModifiedTerminalInput({ data, modifier: "meta", hostPlatform: "linux" })).toEqual(
-      {
-        kind: "write",
-        data: `${ESC}${data}`,
-      },
-    );
+    expect(
+      resolveModifiedTerminalInput({ data, modifiers: ["meta"], hostPlatform: "linux" }),
+    ).toEqual({
+      kind: "write",
+      data: `${ESC}${data}`,
+    });
   });
 
   it("pastes on cmd+v and forwards raw ctrl+v on mac hosts", () => {
     expect(
-      resolveModifiedTerminalInput({ data: "v", modifier: "meta", hostPlatform: "mac" }),
+      resolveModifiedTerminalInput({ data: "v", modifiers: ["meta"], hostPlatform: "mac" }),
     ).toEqual({ kind: "paste" });
     expect(
-      resolveModifiedTerminalInput({ data: "v", modifier: "ctrl", hostPlatform: "mac" }),
+      resolveModifiedTerminalInput({ data: "v", modifiers: ["ctrl"], hostPlatform: "mac" }),
     ).toEqual({ kind: "write", data: CTRL_V });
   });
 });
@@ -53,5 +61,52 @@ describe("encodeTerminalPaste", () => {
 
   it("never lets a bracketed-paste end marker reach the shell", () => {
     expect(encodeTerminalPaste(`safe${ESC}[201~; rm -rf /\n`)).toBe("safe [201~; rm -rf /\r");
+  });
+});
+
+describe("shift and combined modifiers", () => {
+  const write = (data: string, modifiers: Array<"ctrl" | "meta" | "shift">) =>
+    resolveModifiedTerminalInput({ data, modifiers, hostPlatform: "linux" });
+
+  it.each([
+    ["\t", ["shift"], `${ESC}[Z`],
+    ["\r", ["shift"], `${ESC}\r`],
+    ["a", ["shift"], "A"],
+    [`${ESC}[A`, ["shift"], `${ESC}[1;2A`],
+    [`${ESC}[A`, ["ctrl", "shift"], `${ESC}[1;6A`],
+    ["a", ["ctrl", "meta"], `${ESC}${byte(1)}`],
+  ] as const)("encodes %j with %j", (data, modifiers, expected) => {
+    expect(write(data, [...modifiers])).toEqual({ kind: "write", data: expected });
+  });
+});
+
+describe("sticky modifiers", () => {
+  it("holds once, then locks, then releases on repeated taps", () => {
+    const once = tapModifier(NO_MODIFIERS, "ctrl");
+    const locked = tapModifier(once, "ctrl");
+    expect(once.ctrl).toBe("once");
+    expect(locked.ctrl).toBe("locked");
+    expect(tapModifier(locked, "ctrl").ctrl).toBe("off");
+  });
+
+  it("spends held-once modifiers and keeps locked ones", () => {
+    const held = tapModifier(tapModifier(tapModifier(NO_MODIFIERS, "ctrl"), "shift"), "shift");
+    expect(activeModifiers(held)).toEqual(["ctrl", "shift"]);
+    expect(activeModifiers(spendModifiers(held))).toEqual(["shift"]);
+  });
+});
+
+describe("bracketed paste", () => {
+  it("follows the last switch of DECSET 2004, alone or with other modes", () => {
+    expect(terminalBracketedPasteEnabled("")).toBe(false);
+    expect(terminalBracketedPasteEnabled(`${ESC}[?2004h`)).toBe(true);
+    expect(terminalBracketedPasteEnabled(`${ESC}[?2004h${ESC}[?2004l`)).toBe(false);
+    expect(terminalBracketedPasteEnabled(`${ESC}[?2004l prompt ${ESC}[?1;2004h`)).toBe(true);
+    expect(terminalBracketedPasteEnabled(`${ESC}[?25h`)).toBe(false);
+  });
+
+  it("wraps the cleaned text in paste markers only when asked", () => {
+    expect(encodeTerminalPaste("a\nb", true)).toBe(`${ESC}[200~a\rb${ESC}[201~`);
+    expect(encodeTerminalPaste("a\nb")).toBe("a\rb");
   });
 });

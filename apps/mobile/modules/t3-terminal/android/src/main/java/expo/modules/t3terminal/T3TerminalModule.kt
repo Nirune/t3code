@@ -85,7 +85,7 @@ class T3TerminalModule : Module() {
       Prop("sharedGrid") { view: T3TerminalView, sharedGrid: List<Int> ->
         view.sharedGrid = sharedGrid
       }
-      Events("onInput", "onResize", "onCapture", "onFontSizeChange")
+      Events("onInput", "onResize", "onCapture", "onFontSizeChange", "onPaste")
 
       OnViewDidUpdateProps { view: T3TerminalView ->
         view.applyPendingBuffer()

@@ -40,6 +40,7 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
   private val onResize by EventDispatcher()
   private val onCapture by EventDispatcher()
   private val onFontSizeChange by EventDispatcher()
+  private val onPaste by EventDispatcher()
   var captureRequest: Double = 0.0
     set(value) {
       if (field == value || value <= 0) return
@@ -205,6 +206,12 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
       }
     }
     terminalCanvas.onCellMetricsChanged = { emitResize() }
+    terminalCanvas.onScrollToRow = { row ->
+      if (terminalHandle != 0L) {
+        GhosttyBridge.nativeScrollToRow(terminalHandle, row)
+        renderSnapshot()
+      }
+    }
     terminalCanvas.onFontSizeChange = { size ->
       inputView.textSize = max(size, 13f)
       onFontSizeChange(mapOf("fontSize" to size.toDouble()))
@@ -342,7 +349,13 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
           if (start < end) {
             val insertedText = s.subSequence(start, end).toString()
             sentText.append(insertedText)
-            onInput(mapOf("data" to insertedText))
+            // A keyboard's clipboard pastes whole lines here; the app decides how the shell
+            // receives them, since a raw line break would run each line.
+            if (insertedText.length > 1 && insertedText.any { it == '\n' || it == '\r' }) {
+              onPaste(mapOf("text" to insertedText))
+            } else {
+              onInput(mapOf("data" to insertedText))
+            }
           }
         }
 
@@ -492,6 +505,9 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
     TerminalFrame.decode(
       GhosttyBridge.nativeSnapshot(terminalHandle)
     )?.let(terminalCanvas::setFrame)
+    GhosttyBridge.nativeScrollbar(terminalHandle)?.let {
+      terminalCanvas.setScrollbar(total = it[0], offset = it[1], visibleRows = it[2])
+    }
   }
 
   private fun emitResponse(response: ByteArray) {

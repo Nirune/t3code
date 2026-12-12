@@ -10,6 +10,8 @@ type WriteChunk = (data: string, phase?: TerminalWriteInput["plainWrite"]) => Pr
 
 interface TerminalPasteInput {
   readonly readText: () => Promise<string>;
+  /** Read once the text is in hand, since the shell's mode can change while the clipboard is read. */
+  readonly bracketed?: () => boolean;
   readonly write: WriteChunk;
   readonly onReadError: (cause: unknown) => void;
 }
@@ -79,7 +81,7 @@ export function createTerminalPasteSession(): TerminalPasteSession {
       await writeChunks(data, send, () => liveTarget === target, false);
     },
 
-    async paste({ readText, write, onReadError }) {
+    async paste({ readText, bracketed, write, onReadError }) {
       const target = liveTarget;
       if (target === null) {
         return;
@@ -99,7 +101,7 @@ export function createTerminalPasteSession(): TerminalPasteSession {
         return;
       }
 
-      await writeChunks(encodeTerminalPaste(text), write, isCurrent, true);
+      await writeChunks(encodeTerminalPaste(text, bracketed?.() ?? false), write, isCurrent, true);
     },
   };
 }

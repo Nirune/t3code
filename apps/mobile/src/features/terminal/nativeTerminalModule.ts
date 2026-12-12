@@ -53,7 +53,7 @@ export interface NativeTerminalSurfaceProps extends ViewProps {
   /** `[cols, rows]` of the shared PTY, or empty before the server reports one. */
   readonly sharedGrid?: ReadonlyArray<number>;
   readonly onInput?: (event: NativeSyntheticEvent<TerminalInputEvent>) => void;
-  /** iOS only: clipboard text from a system paste (edit menu, ⌘V, shortcut bar). */
+  /** Clipboard text from a system paste (iOS edit menu, ⌘V, shortcut bar) or a keyboard pasting lines (Android). */
   readonly onPaste?: (event: NativeSyntheticEvent<TerminalPasteEvent>) => void;
   readonly onResize?: (event: NativeSyntheticEvent<TerminalResizeEvent>) => void;
 }

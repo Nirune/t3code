@@ -34,6 +34,11 @@ internal object GhosttyBridge {
 
   @JvmStatic external fun nativeScroll(handle: Long, rows: Int)
 
+  /** `[total, offset, len]` in rows, or null when the terminal cannot say. */
+  @JvmStatic external fun nativeScrollbar(handle: Long): LongArray?
+
+  @JvmStatic external fun nativeScrollToRow(handle: Long, row: Long)
+
   @JvmStatic
   external fun nativeSetTheme(
     handle: Long,

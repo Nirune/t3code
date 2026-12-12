@@ -1,6 +1,35 @@
 import type { ExecutionEnvironmentPlatformOs } from "@t3tools/contracts";
 
-export type PendingModifier = "ctrl" | "meta";
+export type PendingModifier = "ctrl" | "meta" | "shift";
+/** One tap holds a modifier for the next key, a second tap locks it, a third releases it. */
+export type ModifierLevel = "off" | "once" | "locked";
+export type TerminalModifiers = Readonly<Record<PendingModifier, ModifierLevel>>;
+
+export const NO_MODIFIERS: TerminalModifiers = { ctrl: "off", meta: "off", shift: "off" };
+
+export function tapModifier(
+  modifiers: TerminalModifiers,
+  modifier: PendingModifier,
+): TerminalModifiers {
+  const level = modifiers[modifier];
+  return {
+    ...modifiers,
+    [modifier]: level === "off" ? "once" : level === "once" ? "locked" : "off",
+  };
+}
+
+/** Held-once modifiers are spent by a key; locked ones stay. */
+export function spendModifiers(modifiers: TerminalModifiers): TerminalModifiers {
+  return {
+    ctrl: modifiers.ctrl === "once" ? "off" : modifiers.ctrl,
+    meta: modifiers.meta === "once" ? "off" : modifiers.meta,
+    shift: modifiers.shift === "once" ? "off" : modifiers.shift,
+  };
+}
+
+export function activeModifiers(modifiers: TerminalModifiers): ReadonlyArray<PendingModifier> {
+  return (["ctrl", "meta", "shift"] as const).filter((modifier) => modifiers[modifier] !== "off");
+}
 export type HostPlatform = "mac" | "linux" | "windows" | "unknown";
 
 export type ModifiedTerminalInput =
@@ -34,31 +63,52 @@ function applyCtrlModifier(input: string): string {
 /** Use the device clipboard for host paste chords; forwarding Ctrl+V to PowerShell pastes the host clipboard. */
 export function resolveModifiedTerminalInput(input: {
   readonly data: string;
-  readonly modifier: PendingModifier;
+  readonly modifiers: ReadonlyArray<PendingModifier>;
   readonly hostPlatform: HostPlatform;
 }): ModifiedTerminalInput {
+  const { data, modifiers } = input;
+  const ctrl = modifiers.includes("ctrl");
+  const meta = modifiers.includes("meta");
+  const shift = modifiers.includes("shift");
   const pasteModifier: PendingModifier = input.hostPlatform === "mac" ? "meta" : "ctrl";
-  if (input.modifier === pasteModifier && input.data.toLowerCase() === "v") {
+  if (modifiers.length === 1 && modifiers[0] === pasteModifier && data.toLowerCase() === "v") {
     return { kind: "paste" };
   }
 
-  if (
-    input.data.length === 3 &&
-    input.data.startsWith("\u001b[") &&
-    /[ABCD]/.test(input.data.charAt(2))
-  ) {
-    return { kind: "write", data: `\u001b[1;${input.modifier === "ctrl" ? 5 : 3}${input.data[2]}` };
+  // xterm's modifier code: 1 plus shift 1, alt 2, ctrl 4.
+  if (/^\u001b\[[ABCD]$/.test(data)) {
+    const code = 1 + (shift ? 1 : 0) + (meta ? 2 : 0) + (ctrl ? 4 : 0);
+    return { kind: "write", data: `\u001b[1;${code}${data[2]}` };
   }
+  if (data === "\t" && shift) {
+    return { kind: "write", data: `${meta ? "\u001b" : ""}\u001b[Z` };
+  }
+  // Return alone has no shifted code; shells and agent prompts read Alt-Return as a line break.
+  if (data === "\r" && (shift || meta)) return { kind: "write", data: "\u001b\r" };
 
-  return {
-    kind: "write",
-    data: input.modifier === "ctrl" ? applyCtrlModifier(input.data) : `\u001b${input.data}`,
-  };
+  let output = data;
+  if (shift && output.length === 1) output = output.toUpperCase();
+  if (ctrl) output = applyCtrlModifier(output);
+  if (meta) output = `\u001b${output}`;
+  return { kind: "write", data: output };
 }
 
-/** No DECSET 2004 state, so omit bracket markers. Strip unsafe controls and use CR; raw-mode TUIs read LF as Ctrl+J. */
-export function encodeTerminalPaste(text: string): string {
-  return text.replace(UNSAFE_PASTE_BYTES, " ").replace(/\r\n|\n/g, "\r");
+/**
+ * Whether the shell last asked for bracketed paste (DECSET 2004). Shells such as fish turn it on at
+ * every prompt and off while a command runs, so the last switch in the output is the current one.
+ */
+export function terminalBracketedPasteEnabled(output: string): boolean {
+  let enabled = false;
+  for (const [, params = "", final] of output.matchAll(/\u001b\[\?([0-9;]*)([hl])/g)) {
+    if (params.split(";").includes("2004")) enabled = final === "h";
+  }
+  return enabled;
+}
+
+/** Strips unsafe controls and uses CR, since raw-mode TUIs read LF as Ctrl+J. Bracketed, a shell shows the text instead of running each line. */
+export function encodeTerminalPaste(text: string, bracketed = false): string {
+  const body = text.replace(UNSAFE_PASTE_BYTES, " ").replace(/\r\n|\n/g, "\r");
+  return bracketed ? `\u001b[200~${body}\u001b[201~` : body;
 }
 
 /** Returns null for unknown OSes so callers can try weaker signals. */
