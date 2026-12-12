@@ -14030,5 +14030,21 @@
   "d1c4ec28e79db265": "Star",
   "be0f04c06406a13d": "Spark",
   "f325b33360bc51bb": "How the Thinking row moves while a model reasons. Lightbulb, Brain, Star, and Spark stay lit once reasoning ends.",
-  "dfaef6a1d180ba7c": "Swaps Thinking for a changing word."
+  "dfaef6a1d180ba7c": "Swaps Thinking for a changing word.",
+  "ba30007427030d21": "None",
+  "c1899370994a56c8": "Provider",
+  "0a2c506188b54bc7": "Context limit",
+  "a80e8d7f1b036d9c": "Tokens used",
+  "6640837f7c33647f": "Input tokens",
+  "e1cac7d66b715d7d": "Output tokens",
+  "3d7e01fcec917d57": "Reasoning tokens",
+  "3fa57843e6ba088a": "Cached tokens",
+  "84173d68900b5a55": "Messages",
+  "c116136eac13365a": "User messages",
+  "33f65e8b73797018": "Assistant messages",
+  "f5c06e5152a7e1b9": "Session created",
+  "c1792bc2cfdda8d8": "Last activity",
+  "d57eef71f53204b9": "Cost",
+  "e398ffac9e373fe3": "Context",
+  "2b8bf7e00137a0b7": "Thread info"
 }

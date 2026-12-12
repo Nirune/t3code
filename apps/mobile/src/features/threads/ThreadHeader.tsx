@@ -1,6 +1,8 @@
+import { useNavigation } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
+import { Pressable, Text } from "react-native";
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 
@@ -11,6 +13,7 @@ import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 
 import { AppBar } from "../../components/ui/AppBar";
+import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
 import type { AppBarAction, AppBarMenu } from "../../components/ui/AppBar.types";
 import {
   useAdaptiveWorkspaceLayout,
@@ -40,6 +43,9 @@ export function ThreadHeader(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
+  const navigation = useNavigation();
+  const titleTypography = useScaledTextRole("title");
+  const subtitleTypography = useScaledTextRole("label");
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
@@ -93,9 +99,44 @@ export function ThreadHeader(props: {
   }
   const menus = [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
 
+  // Android only: the native bar takes the title as content, so a tap on it can open the info sheet.
+  const titleContent =
+    props.draft || props.gitControls.hasThread === false ? undefined : (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={gt`Thread info`}
+        onPress={() =>
+          navigation.navigate("ThreadInfo", {
+            environmentId,
+            threadId: ThreadId.make(String(props.gitControls.threadId)),
+          })
+        }
+      >
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          className="text-header-foreground"
+          style={titleTypography}
+        >
+          {props.title}
+        </Text>
+        {props.subtitle ? (
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            className={props.subtitleAccent ? "text-primary-text" : "text-foreground-muted"}
+            style={subtitleTypography}
+          >
+            {props.subtitle}
+          </Text>
+        ) : null}
+      </Pressable>
+    );
+
   return (
     <AppBar
       title={props.title}
+      titleContent={titleContent}
       subtitle={props.subtitle}
       subtitleAccent={props.subtitleAccent}
       onBackToList={goBack}
