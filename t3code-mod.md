@@ -1,7 +1,7 @@
 # T3 Code Mod
 
 Catatan mod pribadi T3 Code mobile (Android): apa ini, apa bedanya dari upstream, cara build dan
-pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-11.
+pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-12.
 
 ## Ringkasnya
 
@@ -120,21 +120,23 @@ Jebakan yang sudah kejadian:
 
 ## Fitur yang sudah masuk
 
-Semua sudah ke-push ke `origin/main-mod`.
+Semua sudah ke-push ke `origin/main-mod`, kecuali dua commit terakhir di tabel (belum di-push).
 
-| Commit       | Isi                                                                                                                                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `d6ab2cb623` | Pilihan **Working section position** di Settings > General (Above atau Below active threads, default Below, cuma muncul kalau Working section nyala). "Above" menaruh Working tepat di bawah thread yang dipin.                                     |
-| `cad04ed08f` | Baris ringkasan perubahan di bawah balasan terakhir agent yang ngubah file: `N files +A -D` plus 5 titik hijau/merah sesuai proporsi. Di-tap jadi daftar file (maks 8), tap file membuka layar Review di turn itu.                                  |
-| `93b165730d` | **Working section tetap jalan di Boring sidebar.** Thread yang kerja keluar dari foldernya dan kumpul di Working, di atas atau di bawah folder sesuai opsi posisi. Reorder thread aktif tetap mati di mode folder.                                  |
-| `5efdc548de` | **Model picker baru:** chip provider, pencarian global, grup router yang bisa dilipat buat katalog besar (OpenCode), mode Edit buat bintang dan sembunyikan model, baris satu garis.                                                                |
-| `a251021e27` | Tombol **Refresh** di daftar model, gantiin pull-to-refresh yang sering kepicu nggak sengaja.                                                                                                                                                       |
-| `ab6673f1ac` | **Profiles** ala Paseo di tab pertama picker: model plus pin opsi (reasoning dll.) dan runtime mode, dengan "Keep current" buat yang nggak dipin. Disimpan di HP, favorit server diimpor sekali. Ada "Save current as profile" dan layar editor.    |
-| `44828245cf` | **Slider Reasoning** satu langkah di kartu Options, gantiin baris yang buka layar baru. Label step bisa di-tap, terkunci kalau prompt mengandung `ultrathink`.                                                                                      |
-| `56c9896337` | Merge upstream `main` (955 commit).                                                                                                                                                                                                                 |
-| `6f161f73f4` | Fix React Compiler di profile editor dan settings sheet (sebelumnya dua komponen itu jalan tanpa memoization otomatis).                                                                                                                             |
-| `2640426b39` | **Sound effects** pengganti push notif, di Settings > Notifications (menu ini sekarang muncul juga di Settings lokal). Bunyi saat kirim pesan, run selesai, run gagal atau provider kena limit, dan thread butuh input. Satu burst cuma satu suara. |
-| `ff2d145882` | Suara send yang lebih berisi, plus suara **udah dijawab** saat thread berhenti nunggu input sementara run-nya masih jalan.                                                                                                                          |
+| Commit       | Isi                                                                                                                                                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `d6ab2cb623` | Pilihan **Working section position** di Settings > General (Above atau Below active threads, default Below, cuma muncul kalau Working section nyala). "Above" menaruh Working tepat di bawah thread yang dipin.                                                                                                   |
+| `cad04ed08f` | Baris ringkasan perubahan di bawah balasan terakhir agent yang ngubah file: `N files +A -D` plus 5 titik hijau/merah sesuai proporsi. Di-tap jadi daftar file (maks 8), tap file membuka layar Review di turn itu.                                                                                                |
+| `93b165730d` | **Working section tetap jalan di Boring sidebar.** Thread yang kerja keluar dari foldernya dan kumpul di Working, di atas atau di bawah folder sesuai opsi posisi. Reorder thread aktif tetap mati di mode folder.                                                                                                |
+| `5efdc548de` | **Model picker baru:** chip provider, pencarian global, grup router yang bisa dilipat buat katalog besar (OpenCode), mode Edit buat bintang dan sembunyikan model, baris satu garis.                                                                                                                              |
+| `a251021e27` | Tombol **Refresh** di daftar model, gantiin pull-to-refresh yang sering kepicu nggak sengaja.                                                                                                                                                                                                                     |
+| `ab6673f1ac` | **Profiles** ala Paseo di tab pertama picker: model plus pin opsi (reasoning dll.) dan runtime mode, dengan "Keep current" buat yang nggak dipin. Disimpan di HP, favorit server diimpor sekali. Ada "Save current as profile" dan layar editor.                                                                  |
+| `44828245cf` | **Slider Reasoning** satu langkah di kartu Options, gantiin baris yang buka layar baru. Label step bisa di-tap, terkunci kalau prompt mengandung `ultrathink`.                                                                                                                                                    |
+| `56c9896337` | Merge upstream `main` (955 commit).                                                                                                                                                                                                                                                                               |
+| `6f161f73f4` | Fix React Compiler di profile editor dan settings sheet (sebelumnya dua komponen itu jalan tanpa memoization otomatis).                                                                                                                                                                                           |
+| `2640426b39` | **Sound effects** pengganti push notif, di Settings > Notifications (menu ini sekarang muncul juga di Settings lokal). Bunyi saat kirim pesan, run selesai, run gagal atau provider kena limit, dan thread butuh input. Satu burst cuma satu suara.                                                               |
+| `ff2d145882` | Suara send yang lebih berisi, plus suara **udah dijawab** saat thread berhenti nunggu input sementara run-nya masih jalan.                                                                                                                                                                                        |
+| `72325b3ff7` | **Gaya animasi Thinking** di Settings > Appearance: Shimmer (default), Pixel, Lightbulb, Brain, Star, Spark. Brain, Lightbulb, Star, dan Spark tetap nyala setelah reasoning selesai, Spark ganti label jadi kata yang berubah. Tampil di baris Thinking, baris reasoning, header grup tool, dan kutipan thought. |
+| `2accc9de77` | **Sheet info thread**: tap judul di header thread (Android) buka sheet dengan persen context window plus bar, provider, model, token, jumlah pesan, dan tanggal. Baris yang nggak dilaporkan provider disembunyiin.                                                                                               |
 
 File utama:
 
@@ -150,6 +152,15 @@ File utama:
   `SoundEffectsCoordinator.tsx` pemutar, `SoundEffectsSettingsSection.tsx`), file suara di
   `apps/mobile/assets/sounds/` (disintesis sendiri, bebas lisensi), suara send dan error dari
   `ThreadComposer.tsx`.
+
+- Animasi Thinking: `features/threads/ThinkingAnimationIcon.tsx` (keenam ikon, nilai native `Animated`
+  yang di-step timer kayak shimmer, jangan pakai Reanimated `withRepeat`),
+  `features/settings/appearance/sections/ThinkingAppearanceSection.tsx`, dipasang di
+  `thread-work-log.tsx`. Pilihan disimpan di preferensi `thinkingAnimation`.
+- Sheet info thread: `features/threads/ThreadInfoSheet.tsx` (route `ThreadInfo` di `Stack.tsx`),
+  datanya dari `deriveLatestContextWindowSnapshot` (`@t3tools/client-runtime/state/context-window`).
+  Judul header jadi tombol lewat `titleContent` di `ThreadHeader.tsx`; iOS nggak ikut. Cache read dan
+  write nggak bisa dipisah (snapshot cuma punya `cachedInputTokens`).
 
 Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
 HyperOS, diem. Biar tahan di background, set baterai T3 Code Preview ke No restrictions. Pakai volume
