@@ -63,6 +63,7 @@ const PIERRE_LIGHT_THEME: TerminalTheme = {
   ],
 };
 
+// Black and bright black stay readable on the dark background: fish suggestions and dim box lines use them.
 const PIERRE_DARK_THEME: TerminalTheme = {
   background: "#0a0a0a",
   foreground: "#adadb1",
@@ -71,7 +72,7 @@ const PIERRE_DARK_THEME: TerminalTheme = {
   cursorForeground: "#009fff",
   cursorBackground: "#0a0a0a",
   palette: [
-    "#141415",
+    "#5c5c63",
     "#ff2e3f",
     "#0dbe4e",
     "#ffca00",
@@ -79,7 +80,7 @@ const PIERRE_DARK_THEME: TerminalTheme = {
     "#c635e4",
     "#08c0ef",
     "#c6c6c8",
-    "#141415",
+    "#7a7a81",
     "#ff2e3f",
     "#0dbe4e",
     "#ffca00",
