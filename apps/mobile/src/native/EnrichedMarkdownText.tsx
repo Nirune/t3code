@@ -192,7 +192,12 @@ function codeBlockElement(
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
 ): ReactElement | undefined {
-  const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
+  // shortcut: Android draws every fence in JS so its text can be selected, losing Copy as Markdown; drop it if the native block gains selection.
+  const renderer = codeFenceRenderer(
+    block.language,
+    mathRenderingEnabled,
+    Platform.OS === "android",
+  );
   if (renderer.kind === "mermaid") {
     return block.isComplete ? (
       <MermaidCodeBlock code={block.code} textStyle={textStyle} />
@@ -226,6 +231,7 @@ function codeBlockElement(
         scheme={scheme}
         textStyle={textStyle}
         codeStyle={markdownStyle.codeBlock}
+        selectable={Platform.OS === "android"}
       />
     );
   }

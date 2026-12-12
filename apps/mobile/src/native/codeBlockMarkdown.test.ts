@@ -22,4 +22,12 @@ describe("codeFenceRenderer", () => {
   ])("draws %j with math rendering %s as %j", (fence, mathRenderingEnabled, expected) => {
     expect(codeFenceRenderer(fence, mathRenderingEnabled)).toEqual(expected);
   });
+
+  it.each([
+    ["mermaid", { kind: "mermaid" }],
+    ["bash", { kind: "highlight", language: "bash" }],
+    ["", { kind: "highlight", language: "text" }],
+  ])("draws %j in JS when the text must be selectable as %j", (fence, expected) => {
+    expect(codeFenceRenderer(fence, true, true)).toEqual(expected);
+  });
 });

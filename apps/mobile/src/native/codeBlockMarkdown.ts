@@ -44,11 +44,17 @@ type CodeFenceRenderer =
   | { readonly kind: "native" };
 
 /** Mermaid and math fences first: highlights knows `mermaid` too, and would claim it as code. */
-export function codeFenceRenderer(fence: string, mathRenderingEnabled: boolean): CodeFenceRenderer {
+export function codeFenceRenderer(
+  fence: string,
+  mathRenderingEnabled: boolean,
+  /** Draw fences the native view would draw in JS too, so their text can be selected. */
+  selectableCode = false,
+): CodeFenceRenderer {
   if (fence === "mermaid") return { kind: "mermaid" };
   if (fence === "math" && mathRenderingEnabled) return { kind: "math" };
   const name = fence.toLowerCase();
-  if (NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
   const language = resolveHighlightLanguage({ language: name });
+  if (selectableCode) return { kind: "highlight", language };
+  if (NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
   return language === "text" ? { kind: "native" } : { kind: "highlight", language };
 }

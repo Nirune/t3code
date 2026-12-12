@@ -1,6 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import type { MarkdownStyle } from "react-native-enriched-markdown";
 
 import { Menu } from "../components/ui/Menu";
@@ -51,8 +51,11 @@ export function HighlightedCodeBlock(props: {
   readonly scheme: HighlightScheme;
   readonly textStyle: NativeMarkdownTextStyle;
   readonly codeStyle: NonNullable<MarkdownStyle["codeBlock"]>;
+  /** Long-press selects text, with the system's selection handles, instead of opening the copy menu. */
+  readonly selectable?: boolean;
 }) {
   const { code, codeStyle, textStyle } = props;
+  const selectable = props.selectable === true;
   const gt = useGT();
   const resolve = useMessages();
   const [wrapped, setWrapped] = useState(false);
@@ -64,8 +67,10 @@ export function HighlightedCodeBlock(props: {
   });
   const fence = props.fence.toLowerCase();
   const text = (
-    // Not selectable: as in the native block, a long-press opens the copy menu instead.
+    // Unless `selectable`, as in the native block, a long-press opens the copy menu instead.
     <Text
+      selectable={selectable}
+      selectionColor={textStyle.selectionColor}
       style={{
         color: codeStyle.color,
         fontFamily: codeStyle.fontFamily,
@@ -89,7 +94,9 @@ export function HighlightedCodeBlock(props: {
     </Text>
   );
   // Inside the scroller: on iOS an ancestor JS responder disables a ScrollView's panning.
-  const content = (
+  const content = selectable ? (
+    <View style={{ flexGrow: 1, padding: codeStyle.padding }}>{text}</View>
+  ) : (
     <Menu
       shouldOpenOnLongPress
       actions={CODE_MENU_ACTIONS.map((action) => ({ ...action, title: resolve(action.title) }))}
