@@ -197,6 +197,7 @@ export interface Preferences {
   readonly workingShelfAtTop?: boolean;
   readonly soundEffectsEnabled?: boolean;
   readonly soundEffectsSend?: boolean;
+  readonly thinkingAnimation?: string;
   readonly boringSidebarEnabled?: boolean;
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
   readonly workflowQuestionKind?: string;
@@ -308,6 +309,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     workingShelfAtTop?: boolean;
     soundEffectsEnabled?: boolean;
     soundEffectsSend?: boolean;
+    thinkingAnimation?: string;
     boringSidebarEnabled?: boolean;
     workflowQuestionKind?: string;
     useLastProjectForNewThreads?: boolean;
@@ -496,6 +498,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.soundEffectsSend === "boolean") {
     preferences.soundEffectsSend = parsed.soundEffectsSend;
+  }
+  if (typeof parsed.thinkingAnimation === "string") {
+    preferences.thinkingAnimation = parsed.thinkingAnimation;
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;

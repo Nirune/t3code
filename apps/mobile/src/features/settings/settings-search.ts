@@ -34,6 +34,8 @@ const SETTINGS_SEARCH_TERMS = {
   ],
   SettingsAppearance: [
     msg({ context: "settings search keyword" })`show usage consumed`,
+    msg({ context: "settings search keyword" })`thinking animation`,
+    msg({ context: "settings search keyword" })`reasoning`,
     msg({ context: "settings search keyword" })`usage limits`,
     msg({ context: "settings search keyword" })`usage bars`,
     msg({ context: "settings search keyword" })`bar direction`,

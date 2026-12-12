@@ -13946,5 +13946,20 @@
   "3104eee497467b06": "A thread finishes, fails, hits a limit, or needs your input.",
   "246bca68ee2e8cce": "Send sound",
   "b24ff6b8221b1819": "sound effects",
-  "282050e8c6773b42": "sounds"
+  "282050e8c6773b42": "sounds",
+  "4e52ee5b69f8a591": "thinking animation",
+  "3cae2fd55f1f9da6": "reasoning",
+  "877ce3785e5600f2": "Pondering…",
+  "94c6bcb815addf74": "Cooking…",
+  "57885b02817c6791": "Noodling…",
+  "af7cf90b9f6f4aa0": "Brewing…",
+  "e929ff01f9b2d3f4": "Puzzling…",
+  "72c30e408502cb77": "Shimmer",
+  "e483c410986d1af4": "Pixel",
+  "9f83abe5ef0575a6": "Lightbulb",
+  "ae53b04283ef5962": "Brain",
+  "d1c4ec28e79db265": "Star",
+  "be0f04c06406a13d": "Spark",
+  "f325b33360bc51bb": "How the Thinking row moves while a model reasons. Lightbulb, Brain, Star, and Spark stay lit once reasoning ends.",
+  "dfaef6a1d180ba7c": "Swaps Thinking for a changing word."
 }

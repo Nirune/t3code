@@ -130,6 +130,12 @@ import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { startShimmerSteps } from "./work-shimmer-steps";
+import {
+  ThinkingAnimationIcon,
+  thinkingAnimationAtom,
+  thinkingAnimationShowsIcon,
+  useThinkingWord,
+} from "./ThinkingAnimationIcon";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
 const SHIMMER_WIDTH = 72;
@@ -1051,6 +1057,7 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     threadEnvironment.mcpSignInStart.permissionAtom(props.environmentId),
   );
   const [mcpSignInOpen, setMcpSignInOpen] = useState(false);
+  const thinkingAnimation = useAtomValue(thinkingAnimationAtom);
   const signInNotice = row.projectedItem.item;
   const mcpSignedIn = useAtomValue(
     signInNotice.type === "system_notice" && signInNotice.mcpSignIn !== undefined
@@ -1364,7 +1371,27 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
         }}
         onLongPress={() => props.onCopyRow({ row, fetchedItem, isRead })}
       >
-        {row.live && !expanded ? (
+        {reasoning !== null && thinkingAnimationShowsIcon(thinkingAnimation, row.live === true) ? (
+          <>
+            <WorkLogIconSlot>
+              <ThinkingAnimationIcon
+                key={row.id}
+                animation={thinkingAnimation}
+                live={row.live === true}
+              />
+            </WorkLogIconSlot>
+            {row.live && !expanded ? (
+              <ShimmeringWorkContent
+                icon={icon}
+                iconSubtleColor={props.iconSubtleColor}
+                label={displayText}
+                showIcon={false}
+              />
+            ) : (
+              <WorkLogLabel>{displayText}</WorkLogLabel>
+            )}
+          </>
+        ) : row.live && !expanded ? (
           <ShimmeringWorkContent
             environmentId={props.environmentId}
             icon={icon}
@@ -1659,8 +1686,14 @@ export function ThreadWorkGroupToggle(props: {
   readonly onToggle: () => void;
 }) {
   const gt = useGT();
+  const thinkingAnimation = useAtomValue(thinkingAnimationAtom);
   const serverIcon = useMcpServerIcon(props.toolSourceKey);
   const toolIcon = props.toolIcon ?? serverIcon;
+  const animatesReasoning =
+    props.summaryKind === "reasoning" &&
+    toolIcon === undefined &&
+    props.toolSurface === undefined &&
+    thinkingAnimationShowsIcon(thinkingAnimation, props.shimmer);
   const statusLabel = props.hasFailure
     ? gt`${{ preview: props.summary }}, tool call failed`
     : props.summary;
@@ -1680,7 +1713,11 @@ export function ThreadWorkGroupToggle(props: {
           className="flex-row items-start gap-1.5 rounded-md px-0.5 active:bg-subtle"
         >
           <WorkLogIconSlot>
-            <WorkLogIcon icon="brain" color={props.iconSubtleColor} />
+            {thinkingAnimationShowsIcon(thinkingAnimation, props.shimmer) ? (
+              <ThinkingAnimationIcon animation={thinkingAnimation} live={props.shimmer} />
+            ) : (
+              <WorkLogIcon icon="brain" color={props.iconSubtleColor} />
+            )}
           </WorkLogIconSlot>
           <Text
             selectable={false}
@@ -1721,7 +1758,23 @@ export function ThreadWorkGroupToggle(props: {
             }}
             rowSizing={props.rowSizing}
           >
-            {props.shimmer ? (
+            {animatesReasoning ? (
+              <>
+                <WorkLogIconSlot>
+                  <ThinkingAnimationIcon animation={thinkingAnimation} live={props.shimmer} />
+                </WorkLogIconSlot>
+                {props.shimmer ? (
+                  <ShimmeringWorkContent
+                    icon={icon}
+                    iconSubtleColor={props.iconSubtleColor}
+                    label={props.summary}
+                    showIcon={false}
+                  />
+                ) : (
+                  <WorkLogLabel>{props.summary}</WorkLogLabel>
+                )}
+              </>
+            ) : props.shimmer ? (
               <ShimmeringWorkContent
                 environmentId={props.environmentId}
                 icon={icon}
@@ -1768,28 +1821,48 @@ export function ThreadThinkingRow(props: {
   readonly providerStartingDriver?: string | undefined;
 }) {
   const gt = useGT();
-  const label = props.providerStartingLabel ?? props.label ?? gt`Thinking`;
   const driver = props.providerStartingDriver;
+  const thinkingAnimation = useAtomValue(thinkingAnimationAtom);
+  const word = useThinkingWord(
+    thinkingAnimation === "spark" &&
+      props.providerStartingLabel === undefined &&
+      props.label === undefined,
+  );
+  const label = props.providerStartingLabel ?? props.label ?? word ?? gt`Thinking`;
   return (
     <View
       accessible
       accessibilityLabel={label}
-      className="-mx-1 min-h-8 flex-row items-center px-1.5 py-0"
+      className="-mx-1 min-h-8 flex-row items-center gap-1.5 px-1.5 py-0"
       style={{ minHeight: props.rowSizing.estimatedRowHeight }}
     >
-      <ShimmeringWorkContent
-        icon="brain"
-        iconNode={
-          driver === undefined ? undefined : (
-            <View style={{ opacity: 0.7 }}>
-              <ProviderIcon provider={driver} size={14} />
-            </View>
-          )
-        }
-        iconSubtleColor={props.iconSubtleColor}
-        label={label}
-        showIcon
-      />
+      {driver === undefined && thinkingAnimation !== "shimmer" ? (
+        <>
+          <WorkLogIconSlot>
+            <ThinkingAnimationIcon animation={thinkingAnimation} live />
+          </WorkLogIconSlot>
+          <ShimmeringWorkContent
+            icon="brain"
+            iconSubtleColor={props.iconSubtleColor}
+            label={label}
+            showIcon={false}
+          />
+        </>
+      ) : (
+        <ShimmeringWorkContent
+          icon="brain"
+          iconNode={
+            driver === undefined ? undefined : (
+              <View style={{ opacity: 0.7 }}>
+                <ProviderIcon provider={driver} size={14} />
+              </View>
+            )
+          }
+          iconSubtleColor={props.iconSubtleColor}
+          label={label}
+          showIcon
+        />
+      )}
     </View>
   );
 }
