@@ -39,6 +39,7 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
   private val onInput by EventDispatcher()
   private val onResize by EventDispatcher()
   private val onCapture by EventDispatcher()
+  private val onFontSizeChange by EventDispatcher()
   var captureRequest: Double = 0.0
     set(value) {
       if (field == value || value <= 0) return
@@ -103,6 +104,18 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
       terminalCanvas.fontSizeSp = value
       inputView.textSize = max(value, 13f)
       emitResize()
+    }
+
+  var minFontSize: Float = 6f
+    set(value) {
+      field = value
+      terminalCanvas.minFontSizeSp = value
+    }
+
+  var maxFontSize: Float = 20f
+    set(value) {
+      field = value
+      terminalCanvas.maxFontSizeSp = value
     }
 
   var fontFamily: String = "monospace"
@@ -192,6 +205,10 @@ class T3TerminalView(context: Context, appContext: AppContext) : ExpoView(contex
       }
     }
     terminalCanvas.onCellMetricsChanged = { emitResize() }
+    terminalCanvas.onFontSizeChange = { size ->
+      inputView.textSize = max(size, 13f)
+      onFontSizeChange(mapOf("fontSize" to size.toDouble()))
+    }
     terminalCanvas.selectionDelegate = object : TerminalSelectionDelegate {
       override fun selectWordAt(col: Int, row: Int): Boolean {
         if (terminalHandle == 0L) return false

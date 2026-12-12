@@ -6,6 +6,7 @@ import {
 import { useGT } from "gt-react-native";
 import { memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -18,6 +19,7 @@ import {
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { MOBILE_TYPOGRAPHY } from "../../lib/typography";
+import { MAX_TERMINAL_FONT_SIZE, MIN_TERMINAL_FONT_SIZE } from "./terminalPreferences";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import {
   resolveNativeTerminalSurfaceView,
@@ -54,6 +56,8 @@ interface TerminalSurfaceProps extends ViewProps {
   readonly buffer: string | null;
   readonly output: TerminalOutputState | null;
   readonly fontSize?: number;
+  /** Android: a pinch on the terminal settles on a new font size. */
+  readonly onFontSizeChange?: (fontSize: number) => void;
   readonly grid?: TerminalGrid | null;
   readonly isRunning: boolean;
   readonly readOnly?: boolean;
@@ -295,6 +299,14 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
           terminalKey={props.terminalKey}
           initialBuffer={streaming ? "" : props.buffer}
           fontSize={fontSize}
+          {...(Platform.OS === "android"
+            ? {
+                minFontSize: MIN_TERMINAL_FONT_SIZE,
+                maxFontSize: MAX_TERMINAL_FONT_SIZE,
+                onFontSizeChange: (event: NativeSyntheticEvent<{ readonly fontSize: number }>) =>
+                  props.onFontSizeChange?.(event.nativeEvent.fontSize),
+              }
+            : {})}
           fontFamily={monoFontFamily}
           sharedGrid={sharedGrid}
           style={{ flex: 1 }}

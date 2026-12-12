@@ -25,6 +25,10 @@ interface TerminalResizeEvent {
   readonly rows: number;
 }
 
+interface TerminalFontSizeEvent {
+  readonly fontSize: number;
+}
+
 export interface NativeTerminalSurfaceProps extends ViewProps {
   readonly ref?: Ref<NativeTerminalSurfaceHandle>;
   readonly appearanceScheme?: "light" | "dark";
@@ -40,6 +44,10 @@ export interface NativeTerminalSurfaceProps extends ViewProps {
   readonly terminalKey: string;
   readonly initialBuffer: string;
   readonly fontSize: number;
+  /** Android only: the pinch zoom's limits, and the size it settles on. */
+  readonly minFontSize?: number;
+  readonly maxFontSize?: number;
+  readonly onFontSizeChange?: (event: NativeSyntheticEvent<TerminalFontSizeEvent>) => void;
   /** React Native family name; a system mono name selects the platform monospace font. */
   readonly fontFamily: string;
   /** `[cols, rows]` of the shared PTY, or empty before the server reports one. */

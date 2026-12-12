@@ -34,6 +34,14 @@ class T3TerminalModule : Module() {
         view.fontSize = fontSize.toFloat()
       }
 
+      Prop("minFontSize") { view: T3TerminalView, minFontSize: Double ->
+        view.minFontSize = minFontSize.toFloat()
+      }
+
+      Prop("maxFontSize") { view: T3TerminalView, maxFontSize: Double ->
+        view.maxFontSize = maxFontSize.toFloat()
+      }
+
       Prop("fontFamily") { view: T3TerminalView, fontFamily: String ->
         view.fontFamily = fontFamily
       }
@@ -77,7 +85,7 @@ class T3TerminalModule : Module() {
       Prop("sharedGrid") { view: T3TerminalView, sharedGrid: List<Int> ->
         view.sharedGrid = sharedGrid
       }
-      Events("onInput", "onResize", "onCapture")
+      Events("onInput", "onResize", "onCapture", "onFontSizeChange")
 
       OnViewDidUpdateProps { view: T3TerminalView ->
         view.applyPendingBuffer()

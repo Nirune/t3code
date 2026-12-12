@@ -14,6 +14,7 @@ import android.view.HapticFeedbackConstants
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.OverScroller
 import com.facebook.react.common.assets.ReactFontManager
@@ -66,6 +67,40 @@ internal class TerminalCanvasView(context: Context) : View(context) {
 
   private var typefaces = TerminalTypefaces(context, "monospace")
   private val gestureDetector = GestureDetector(context, TerminalGestureListener())
+
+  // Pinch resizes the font live in half-point steps and reports the final size once, so the app
+  // can keep it. The rest of the gesture is swallowed after the pinch, or a finger left down
+  // would scroll the terminal as it lifts.
+  private var pinchSwallowed = false
+  // The server resizes its PTY for every grid change, and the shell redraws its prompt each time,
+  // so a pinch draws the new size alone and reports the grid once, when it ends.
+  private var zooming = false
+  private var pinchStartSizeSp = 0f
+  private var pinchScale = 1f
+  private val scaleDetector = ScaleGestureDetector(
+    context,
+    object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+      override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+        zooming = true
+        pinchStartSizeSp = fontSizeSp
+        pinchScale = 1f
+        return true
+      }
+
+      override fun onScale(detector: ScaleGestureDetector): Boolean {
+        pinchScale *= detector.scaleFactor
+        fontSizeSp = (Math.round(pinchStartSizeSp * pinchScale * 2f) / 2f)
+          .coerceIn(minFontSizeSp, maxFontSizeSp)
+        return true
+      }
+
+      override fun onScaleEnd(detector: ScaleGestureDetector) {
+        zooming = false
+        onCellMetricsChanged?.invoke()
+        onFontSizeChange?.invoke(fontSizeSp)
+      }
+    },
+  ).apply { isQuickScaleEnabled = false }
   private val contentPadding = 8f * density
   private var frame: TerminalFrame? = null
   private var scrollRemainder = 0f
@@ -98,6 +133,9 @@ internal class TerminalCanvasView(context: Context) : View(context) {
   }
 
   var onScrollRows: ((Int) -> Unit)? = null
+  var onFontSizeChange: ((Float) -> Unit)? = null
+  var minFontSizeSp = 6f
+  var maxFontSizeSp = 20f
   var onRequestKeyboard: (() -> Unit)? = null
   var onCellMetricsChanged: (() -> Unit)? = null
   var selectionDelegate: TerminalSelectionDelegate? = null
@@ -248,6 +286,27 @@ internal class TerminalCanvasView(context: Context) : View(context) {
     ) {
       parent?.requestDisallowInterceptTouchEvent(false)
     }
+    if (event.actionMasked == MotionEvent.ACTION_DOWN) pinchSwallowed = false
+    scaleDetector.onTouchEvent(event)
+    if (scaleDetector.isInProgress) {
+      if (!pinchSwallowed) {
+        pinchSwallowed = true
+        val cancel = MotionEvent.obtain(event)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        gestureDetector.onTouchEvent(cancel)
+        cancel.recycle()
+        dragSelecting = false
+      }
+      return true
+    }
+    if (pinchSwallowed) {
+      if (event.actionMasked == MotionEvent.ACTION_UP ||
+        event.actionMasked == MotionEvent.ACTION_CANCEL
+      ) {
+        pinchSwallowed = false
+      }
+      return true
+    }
     return when {
       dragSelecting -> {
         when (event.actionMasked) {
@@ -279,7 +338,7 @@ internal class TerminalCanvasView(context: Context) : View(context) {
     val glyphHeight = metrics.descent - metrics.ascent
     cellHeightPx = ceil((glyphHeight * 1.12f).toDouble()).toFloat().coerceAtLeast(1f)
     baselineOffsetPx = (cellHeightPx - glyphHeight) / 2f - metrics.ascent
-    onCellMetricsChanged?.invoke()
+    if (!zooming) onCellMetricsChanged?.invoke()
     invalidate()
   }
 
@@ -569,14 +628,15 @@ internal class TerminalCanvasView(context: Context) : View(context) {
     override fun onDown(event: MotionEvent): Boolean {
       scroller.forceFinished(true)
       removeCallbacks(flingRunnable)
-      onRequestKeyboard?.invoke()
       return true
     }
 
+    // The keyboard opens on a tap, not on touch-down, or every scroll would raise it.
     override fun onSingleTapUp(event: MotionEvent): Boolean {
       if (selectionActive) {
         clearSelection()
       } else {
+        onRequestKeyboard?.invoke()
         performClick()
       }
       return true
