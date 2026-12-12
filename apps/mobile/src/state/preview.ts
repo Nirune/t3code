@@ -177,6 +177,27 @@ export function useThreadServerBrowserTabs(input: {
   );
 }
 
+/** Resolves once the thread lists `tabId`, so a screen opened for it does not find the list empty and close. */
+export function waitForServerBrowserTab(
+  input: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId },
+  tabId: string,
+): Promise<void> {
+  return new Promise((resolve) => {
+    const atom = serverBrowserTabsAtom(scopedThreadKey(input));
+    const listed = ({ tabs }: ServerBrowserTabs) => tabs.some((tab) => tab.tabId === tabId);
+    const timer = setTimeout(done, 3_000);
+    const unsubscribe = appAtomRegistry.subscribe(atom, (value) => {
+      if (listed(value)) done();
+    });
+    function done() {
+      clearTimeout(timer);
+      unsubscribe();
+      resolve();
+    }
+    if (listed(appAtomRegistry.get(atom))) done();
+  });
+}
+
 /** How many server browser tabs the thread has, for screens that only show the count. */
 export function useThreadServerBrowserTabCount(input: {
   readonly environmentId: EnvironmentId;

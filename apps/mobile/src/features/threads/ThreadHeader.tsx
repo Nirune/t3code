@@ -11,6 +11,8 @@ import { serverEnvironment } from "../../state/server";
 import { shellEnvironment } from "../../state/shell";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { previewEnvironment } from "../../state/preview";
+import { useOpenNewBrowserTab } from "../browser/useOpenNewBrowserTab";
 
 import { AppBar } from "../../components/ui/AppBar";
 import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
@@ -55,6 +57,11 @@ export function ThreadHeader(props: {
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
+  const canOpenBrowser = useAtomValue(previewEnvironment.open.permissionAtom(environmentId));
+  const openNewBrowserTab = useOpenNewBrowserTab({
+    environmentId,
+    threadId: ThreadId.make(String(props.gitControls.threadId)),
+  });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const agentsVisible = props.inspectorMode === "agents" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
@@ -75,6 +82,19 @@ export function ThreadHeader(props: {
       disabled: !props.gitControls.canOpenFiles,
       separateBackground: false,
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
+    });
+  }
+  if (
+    !props.draft &&
+    props.gitControls.hasThread !== false &&
+    serverConfig?.environment.capabilities.serverBrowser === true
+  ) {
+    actions.push({
+      accessibilityLabel: gt`New tab`,
+      icon: "globe",
+      overflowOnly: true,
+      disabled: !canOpenBrowser,
+      onPress: () => void openNewBrowserTab(),
     });
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
