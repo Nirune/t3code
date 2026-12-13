@@ -3,7 +3,7 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { BOT_SEED, type Bot } from "./bots";
 import { useBotWorkspace } from "./useBotWorkspace";
 
-/** Opens a new thread for a bot in its own project, seeded to read its BOT.md. */
+/** Opens a new thread for a bot in its own project, seeded to read its BOT.md the first time. */
 export function useOpenBot() {
   const selectDetail = useSelectWorkspaceDetail();
   const { resolve } = useBotWorkspace();
@@ -19,8 +19,13 @@ export function useOpenBot() {
           environmentId: workspace.environmentId,
           projectId: workspace.projectId,
           title: bot.name,
-          // If BOT.md could not be written, the instructions go in the composer themselves.
-          seedText: workspace.botFile ? BOT_SEED : bot.instructions,
+          // Only the first thread points at BOT.md; later ones find it through AGENTS.md. If BOT.md
+          // could not be written, the instructions go in the composer themselves.
+          seedText: workspace.botFile
+            ? workspace.firstOpen
+              ? BOT_SEED
+              : undefined
+            : bot.instructions,
         },
       },
     });

@@ -32,6 +32,8 @@ export interface ResolvedBotWorkspace {
   readonly workspaceRoot: string;
   /** True once BOT.md holds the bot's instructions. */
   readonly botFile: boolean;
+  /** True when this open is the one that wrote BOT.md. */
+  readonly firstOpen: boolean;
 }
 
 /**
@@ -116,7 +118,8 @@ export function useBotWorkspace() {
         }),
       ),
     );
-    let fileWritten = workspace.fileWritten === true;
+    const wasWritten = workspace.fileWritten === true;
+    let fileWritten = wasWritten;
     if (!fileWritten) {
       const written = await writeFile({
         environmentId: project.environmentId,
@@ -139,6 +142,7 @@ export function useBotWorkspace() {
       projectId: project.id,
       workspaceRoot: project.workspaceRoot,
       botFile: fileWritten,
+      firstOpen: fileWritten && !wasWritten,
     };
   };
 
