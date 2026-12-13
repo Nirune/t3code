@@ -1,5 +1,5 @@
 import { msg, useGT, useMessages } from "gt-react-native";
-import { useState } from "react";
+import { use, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { MarkdownStyle } from "react-native-enriched-markdown";
 
@@ -10,6 +10,7 @@ import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { type HighlightScheme, withTokenStarts } from "../lib/highlights";
 import { themeColorWithAlpha } from "../lib/mobileTheme";
 import { CodeBlockFrame, CodeBlockHeaderButton } from "./CodeBlockFrame";
+import { CodeBlockTerminalContext, isShellFence } from "./codeBlockTerminal";
 import { fencedCodeMarkdown } from "./codeBlockMarkdown";
 import type { NativeMarkdownTextStyle } from "./SelectableMarkdownText.types";
 
@@ -61,6 +62,7 @@ export function HighlightedCodeBlock(props: {
   const gt = useGT();
   const resolve = useMessages();
   const [wrapped, setWrapped] = useState(false);
+  const pasteInTerminal = use(CodeBlockTerminalContext);
   const lines = useMarkdownCodeHighlight({
     code,
     language: props.language,
@@ -118,6 +120,14 @@ export function HighlightedCodeBlock(props: {
       textStyle={textStyle}
       actions={
         <>
+          {pasteInTerminal && props.complete && isShellFence(props.fence) ? (
+            <CodeBlockHeaderButton
+              icon="terminal"
+              label={gt`Paste in terminal`}
+              textStyle={textStyle}
+              onPress={() => pasteInTerminal(code)}
+            />
+          ) : null}
           <CodeBlockHeaderButton
             icon="text.alignleft"
             label={wrapped ? gt`Disable line wrap` : gt`Wrap lines`}

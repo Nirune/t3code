@@ -50,6 +50,7 @@ import {
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { useConnectionsReady, workspaceConnections } from "../../state/workspace";
 import { useEnvironmentShellReadiness, useShellRemovedThread } from "../../state/shell";
+import { CodeBlockTerminalContext, terminalPasteInput } from "../../native/codeBlockTerminal";
 import { restoredNewTaskDraftKey } from "../../state/new-task-draft-key";
 import { clearPendingThreadCreationOutcome } from "../../state/pending-thread-creation";
 import { recoverFailedThreadDraft } from "../../state/recover-failed-thread-draft";
@@ -1172,7 +1173,7 @@ function ThreadRouteContent(
     });
   };
 
-  const handleRunProjectScript = async (script: ProjectScript) => {
+  const launchInTerminal = (initialInput: string, stopOnSettle: boolean) => {
     if (
       !selectedThread ||
       !selectedThreadProject?.workspaceRoot ||
@@ -1213,8 +1214,8 @@ function ThreadRouteContent(
         cwd,
         worktreePath: preferredWorktreePath,
         env,
-        initialInput: projectScriptTerminalInput(script.command),
-        stopOnSettle: script.stopOnSettle ?? false,
+        initialInput,
+        stopOnSettle,
       },
     });
 
@@ -1224,6 +1225,9 @@ function ThreadRouteContent(
       terminalId: targetTerminalId,
     });
   };
+  const handleRunProjectScript = async (script: ProjectScript) =>
+    launchInTerminal(projectScriptTerminalInput(script.command), script.stopOnSettle ?? false);
+  const handlePasteInTerminal = (code: string) => launchInTerminal(terminalPasteInput(code), false);
   const threadGitControlProps = {
     environmentId: environmentIdRaw ?? "",
     threadId: threadId ?? "",
@@ -1495,7 +1499,11 @@ function ThreadRouteContent(
       ?.workspacePreparation?.type === "worktree";
   const serverConfig = routeEnvironmentRuntime?.serverConfig ?? null;
   return (
-    <>
+    <CodeBlockTerminalContext.Provider
+      value={
+        selectedThreadProject?.workspaceRoot && canOperateTerminal ? handlePasteInTerminal : null
+      }
+    >
       {inspectorHeader}
       {!props.inspectorPresentation && inspectorContent ? (
         <Inspector
@@ -1628,7 +1636,7 @@ function ThreadRouteContent(
         onSubmitUserInput={requests.onSubmitUserInput}
         onDismissUserInput={requests.onDismissUserInput}
       />
-    </>
+    </CodeBlockTerminalContext.Provider>
   );
 }
 
