@@ -1498,12 +1498,10 @@ function ThreadRouteContent(
     selectedThreadDetail.runs.findLast((run) => run.workspacePreparation !== undefined)
       ?.workspacePreparation?.type === "worktree";
   const serverConfig = routeEnvironmentRuntime?.serverConfig ?? null;
+  const pasteInTerminal =
+    selectedThreadProject?.workspaceRoot && canOperateTerminal ? handlePasteInTerminal : undefined;
   return (
-    <CodeBlockTerminalContext.Provider
-      value={
-        selectedThreadProject?.workspaceRoot && canOperateTerminal ? handlePasteInTerminal : null
-      }
-    >
+    <CodeBlockTerminalContext.Provider value={pasteInTerminal ?? null}>
       {inspectorHeader}
       {!props.inspectorPresentation && inspectorContent ? (
         <Inspector
@@ -1543,6 +1541,8 @@ function ThreadRouteContent(
           )
         }
         canOperateThread={canOperateThread}
+        // The screen renders under ThreadScreenHost, outside this route's context providers.
+        onPasteInTerminal={pasteInTerminal}
         selectedThread={selectedThreadWithDraftSettings ?? selectedThread}
         selectedThreadDetailRef={selectedThreadDetailRef}
         onOpenAgentsInspector={props.inspectorPresentation ? undefined : handleOpenAgentsInspector}
