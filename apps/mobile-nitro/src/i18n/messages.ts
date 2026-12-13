@@ -23,6 +23,7 @@ const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: unknow
   pl: () => import("../../../mobile/src/i18n/translations/pl.json", { with: { type: "json" } }),
   ru: () => import("../../../mobile/src/i18n/translations/ru.json", { with: { type: "json" } }),
   sv: () => import("../../../mobile/src/i18n/translations/sv.json", { with: { type: "json" } }),
+  id: () => import("../../../mobile/src/i18n/translations/id.json", { with: { type: "json" } }),
 };
 
 let gtInitPromise: Promise<void> | undefined;
