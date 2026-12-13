@@ -201,8 +201,9 @@ File utama:
   magenta, cyan per tema, ada test).
 
 Catatan background alerts: notif cuma muncul selama proses app dan koneksi WebSocket-nya hidup, sama
-kayak sound effects. Foreground service biar lebih awet belum ada (notifikasi ongoing doang nggak bikin
-proses awet). Baru jenis "butuh input" yang dites di HP; selesai, gagal, tap ke thread, dan daya tahan
+kayak sound effects. Swipe kartu dari recents mematikan proses di HyperOS (setting baterai nggak ngaruh), jadi
+kunci kartunya (tekan lama di recents, Lock). Foreground service biar lebih awet sengaja nggak dibikin
+(notifikasi ongoing doang nggak bikin proses awet, dan di HyperOS belum tentu selamat dari swipe). Baru jenis "butuh input" yang dites di HP; selesai, gagal, tap ke thread, dan daya tahan
 di background HyperOS belum.
 
 Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
