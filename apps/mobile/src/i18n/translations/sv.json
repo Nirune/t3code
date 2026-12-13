@@ -14063,5 +14063,15 @@
   "ead51a3c21aa49ca": "No messages match.",
   "e2f5a3551c85ac34": "You",
   "623416c4536e2f21": "Assistant",
-  "9f158f0b82033d0d": "List messages"
+  "9f158f0b82033d0d": "List messages",
+  "5cad9847b8cbe218": "Enable notifications in system Settings to get background alerts.",
+  "b00d2326130a8f21": "Background alerts",
+  "5caf79a343391bbc": [
+    "Shown while the app is out of sight but still running. Android can stop it after a while: set the battery of ",
+    ["product"],
+    " to No restrictions."
+  ],
+  "0c59ed9d7549eefc": "Notify me",
+  "aa19635e937d7b03": "A thread finishes, fails, or needs your input.",
+  "153dca26049e2574": "Finished"
 }

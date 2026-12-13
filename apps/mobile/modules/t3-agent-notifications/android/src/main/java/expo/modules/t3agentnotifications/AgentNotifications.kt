@@ -255,6 +255,17 @@ object AgentNotifications {
   }
 
   /**
+   * Posts one alert from the app's own thread state, for builds that have no push relay. It takes
+   * the relay's alert fields, minus the registration and freshness checks that only apply to pushes.
+   */
+  @Synchronized
+  fun local(context: Context, scheme: String, data: Map<String, String>) {
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+    channels(context)
+    data["alert_id"]?.let { postAlert(context, scheme, data, it) }
+  }
+
+  /**
    * Renders a relay-shaped payload without the registration, freshness and
    * foreground checks, for the showcase capture's staged notifications.
    */

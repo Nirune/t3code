@@ -8,6 +8,7 @@ interface AndroidAgentNotifications {
   setThreadOnScreen?(path: string | null): void;
   openLiveUpdateSettings?(): boolean;
   showShowcaseActivity?(scheme: string, data: Record<string, string>): void;
+  showLocalAlert?(scheme: string, data: Record<string, string>): void;
 }
 
 const native =
@@ -35,6 +36,13 @@ export function configureAndroidAgentNotifications(
 export function showAndroidShowcaseAgentActivity(data: Record<string, string>): boolean {
   if (!native?.showShowcaseActivity) return false;
   native.showShowcaseActivity(appScheme(), data);
+  return true;
+}
+
+/** One alert in the system tray, from this app's own thread state rather than a push. */
+export function showAndroidLocalAlert(data: Record<string, string>): boolean {
+  if (!native?.showLocalAlert) return false;
+  native.showLocalAlert(appScheme(), data);
   return true;
 }
 

@@ -20,6 +20,12 @@ type ThreadSoundMemory = {
   readonly limitRunId: string | null;
 };
 
+/** A thread that changed in a way worth a notification, not just a sound. */
+export type ThreadAlert = {
+  readonly shell: EnvironmentThreadShell;
+  readonly effect: "needsInput" | "replyDone" | "error";
+};
+
 export type ThreadSoundMemories = ReadonlyMap<string, ThreadSoundMemory>;
 
 const ACTIVE_RUN_STATUSES = new Set(["preparing", "queued", "starting", "running", "waiting"]);
@@ -57,8 +63,13 @@ function threadSound(previous: ThreadSoundMemory, next: ThreadSoundMemory): Soun
 export function nextThreadSoundEffect(
   previous: ThreadSoundMemories | null,
   shells: ReadonlyArray<EnvironmentThreadShell>,
-): { readonly memories: ThreadSoundMemories; readonly effect: SoundEffect | null } {
+): {
+  readonly memories: ThreadSoundMemories;
+  readonly effect: SoundEffect | null;
+  readonly alerts: ReadonlyArray<ThreadAlert>;
+} {
   const memories = new Map<string, ThreadSoundMemory>();
+  const alerts: ThreadAlert[] = [];
   let effect: SoundEffect | null = null;
   for (const shell of shells) {
     if (shell.archivedAt !== null || !isListedThreadLineage(shell.lineage)) continue;
@@ -69,8 +80,11 @@ export function nextThreadSoundEffect(
     if (before === undefined) continue;
     const sound = threadSound(before, next);
     if (sound !== null && (effect === null || PRIORITY[sound] > PRIORITY[effect])) effect = sound;
+    if (sound === "needsInput" || sound === "replyDone" || sound === "error") {
+      alerts.push({ shell, effect: sound });
+    }
   }
-  return { memories, effect };
+  return { memories, effect, alerts };
 }
 
 export function createSoundEffectThrottle() {

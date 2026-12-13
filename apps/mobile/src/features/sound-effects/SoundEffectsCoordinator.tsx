@@ -2,12 +2,15 @@ import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import { AsyncResult } from "effect/reactivity";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { useEffect } from "react";
+import { AppState } from "react-native";
 
+import { showAndroidLocalAlert } from "../agent-awareness/androidNotifications";
 import { isAudioSessionHeld } from "../../lib/audioSession";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
 import { connectedEnvironmentIdsAtom } from "../../state/presentation";
 import { environmentThreadShells } from "../../state/threads";
+import { localAlertData } from "./localAlert";
 import {
   createSoundEffectThrottle,
   nextThreadSoundEffect,
@@ -55,6 +58,7 @@ function readSoundPreferences() {
   return {
     enabled: preferences?.soundEffectsEnabled !== false,
     send: preferences?.soundEffectsSend !== false,
+    localAlerts: preferences?.localAlertsEnabled === true,
   };
 }
 
@@ -74,7 +78,10 @@ export function playSoundEffect(effect: SoundEffect, options?: { readonly previe
   }
 }
 
-/** Plays a sound when any listed thread finishes, fails, hits a limit, or starts or stops waiting on you. */
+/**
+ * Plays a sound when any listed thread finishes, fails, hits a limit, or starts or stops waiting
+ * on you, and posts a notification for those while the app is in the background.
+ */
 export function SoundEffectsCoordinator() {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to thread shells for the life of the app to play sounds outside React
   useEffect(() => {
@@ -88,6 +95,10 @@ export function SoundEffectsCoordinator() {
       const next = nextThreadSoundEffect(memories, shells);
       memories = next.memories;
       if (next.effect !== null) playSoundEffect(next.effect);
+      // Only while the app is out of sight; in front, the sound is enough.
+      if (AppState.currentState !== "active" && readSoundPreferences().localAlerts) {
+        for (const alert of next.alerts) showAndroidLocalAlert(localAlertData(alert));
+      }
     };
     const unsubscribes = [
       appAtomRegistry.subscribe(environmentThreadShells.quietThreadShellsAtom, update),

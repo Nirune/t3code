@@ -32,6 +32,24 @@ function effectAfter(
   return nextThreadSoundEffect(baseline.memories, after).effect;
 }
 
+describe("nextThreadSoundEffect alerts", () => {
+  it("lists each thread that finished, failed, or needs input, but not a thread that was answered", () => {
+    const a = shell("a", { latestRun: run("r1", "running") });
+    const b = shell("b", { latestRun: run("r2", "running") });
+    const c = shell("c", { latestRun: run("r3", "running"), hasPendingUserInput: true });
+    const baseline = nextThreadSoundEffect(null, [a, b, c]);
+    const next = nextThreadSoundEffect(baseline.memories, [
+      { ...a, latestRun: run("r1", "completed") },
+      { ...b, latestRun: run("r2", "failed") },
+      { ...c, hasPendingUserInput: false },
+    ]);
+    expect(next.alerts.map(({ shell: alerted, effect }) => [alerted.id, effect])).toEqual([
+      ["a", "replyDone"],
+      ["b", "error"],
+    ]);
+  });
+});
+
 describe("nextThreadSoundEffect", () => {
   it("plays nothing for threads it sees for the first time, even finished ones", () => {
     expect(

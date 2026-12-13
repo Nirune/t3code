@@ -65,6 +65,7 @@ import { useSavedRemoteConnections } from "../../state/use-remote-environment-re
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
+import { LocalAlertsSettingsSection } from "../sound-effects/LocalAlertsSettingsSection";
 import { SoundEffectsSettingsSection } from "../sound-effects/SoundEffectsSettingsSection";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { resolveAgentAwarenessPlatformPresentation } from "./SettingsRouteScreen.logic";
@@ -202,6 +203,9 @@ export function SettingsNotificationsRouteScreen() {
           </Text>
           <View className="pt-6">
             <SoundEffectsSettingsSection />
+          </View>
+          <View className="pt-6">
+            <LocalAlertsSettingsSection />
           </View>
         </ScrollView>
       </SettingsScreen>
@@ -623,6 +627,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
           ) : null}
         </SettingsSection>
         <SoundEffectsSettingsSection />
+        <LocalAlertsSettingsSection />
       </ScrollView>
     </SettingsScreen>
   );
