@@ -390,6 +390,8 @@ export interface TerminalSessionOptions {
   readonly gridSize: TerminalGridSize;
   /** Written once, after the first attachment snapshot lands and the shell has the measured grid. */
   readonly initialInput?: string | undefined;
+  /** Also hold `initialInput` until the shell marks its prompt: startup programs eat typed input. */
+  readonly awaitShellPrompt?: boolean;
   /** Read right before every command, so revoking operate stops them at once. */
   readonly canOperate: () => boolean;
   /** The shell ended while attached; the store has already closed it. */
@@ -398,6 +400,11 @@ export interface TerminalSessionOptions {
   readonly onLiveChange?: (live: boolean) => void;
   readonly debugLog?: (message: string, data: Record<string, unknown>) => void;
 }
+
+/** OSC 133 prompt start, which fish prints by itself. */
+const SHELL_PROMPT_MARK = "\u001b]133;A";
+// shortcut: shells without the mark get their input after this long; raise it if startup runs longer.
+const SHELL_PROMPT_WAIT_MS = 4_000;
 
 export interface TerminalSession {
   /**
@@ -433,6 +440,9 @@ export function createTerminalSession(
   let commandRegistry: AtomRegistry.AtomRegistry | null = null;
   // Only a successful resize of the current measured grid may release initial input.
   let shellResized: ReturnType<typeof runAtomCommand> | null = null;
+  let shellSized = false;
+  let promptSeen = !options.awaitShellPrompt;
+  let promptTimer: ReturnType<typeof setTimeout> | undefined;
 
   const writeInitialInput = async (registry: AtomRegistry.AtomRegistry, data: string) => {
     const chunks = chunkTerminalWrite(data);
@@ -454,6 +464,32 @@ export function createTerminalSession(
     }
   };
 
+  const releaseInitialInput = () => {
+    const registry = commandRegistry;
+    const data = options.initialInput;
+    if (
+      registry === null ||
+      !shellSized ||
+      !gridMeasured ||
+      generation === null ||
+      !initialInputPending ||
+      !data ||
+      !options.canOperate()
+    )
+      return;
+    if (!promptSeen) {
+      // @effect-diagnostics-next-line globalTimers:off - The session is driven by atoms, with no Effect fiber to sleep in.
+      promptTimer ??= setTimeout(() => {
+        promptSeen = true;
+        releaseInitialInput();
+      }, SHELL_PROMPT_WAIT_MS);
+      return;
+    }
+    initialInputPending = false;
+    clearTimeout(promptTimer);
+    void writeInitialInput(registry, data);
+  };
+
   const sendResize = (retry = false) => {
     const registry = commandRegistry;
     if (generation === null || registry === null || !options.canOperate()) return;
@@ -462,6 +498,7 @@ export function createTerminalSession(
       input: { threadId, terminalId, cols: gridSize.cols, rows: gridSize.rows },
     });
     shellResized = resized;
+    shellSized = false;
     void resized.then((result) => {
       // Only a new grid or generation sends again, so retry a failure once, unless a newer
       // resize already replaced this one.
@@ -474,19 +511,9 @@ export function createTerminalSession(
         sendResize(true);
         return;
       }
-      const data = options.initialInput;
-      if (
-        result._tag !== "Success" ||
-        resized !== shellResized ||
-        !gridMeasured ||
-        generation === null ||
-        !initialInputPending ||
-        !data ||
-        !options.canOperate()
-      )
-        return;
-      initialInputPending = false;
-      void writeInitialInput(registry, data);
+      if (result._tag !== "Success" || resized !== shellResized) return;
+      shellSized = true;
+      releaseInitialInput();
     });
   };
 
@@ -581,6 +608,11 @@ export function createTerminalSession(
       sendResize();
     }
 
+    if (!promptSeen && terminalOutputText(buffer.output).includes(SHELL_PROMPT_MARK)) {
+      promptSeen = true;
+      releaseInitialInput();
+    }
+
     apply({ type: "status", status, version: buffer.version }, registry, input);
   };
 
@@ -605,6 +637,9 @@ export function createTerminalSession(
       get.addFinalizer(() => {
         generation = null;
         shellResized = null;
+        shellSized = false;
+        clearTimeout(promptTimer);
+        promptTimer = undefined;
         lastStatus = null;
         setLive(null);
         lifecycle = transitionTerminalLifecycle(lifecycle, {

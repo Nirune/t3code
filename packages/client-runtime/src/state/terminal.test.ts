@@ -92,6 +92,7 @@ type CommandInput =
 function setup(
   options: {
     readonly initialInput?: string;
+    readonly awaitShellPrompt?: boolean;
     readonly beforeCommand?: (name: string, input: CommandInput) => Promise<void>;
     readonly resizeFailure?: () => boolean;
   } = {},
@@ -157,6 +158,7 @@ function setup(
       target: { environmentId, threadId, terminalId: "term-1" },
       gridSize: { cols: 120, rows: 40 },
       initialInput: options.initialInput,
+      awaitShellPrompt: options.awaitShellPrompt ?? false,
       canOperate: () => access.canOperate,
       onExit: () => exits.push(true),
       onLiveChange: (value) => live.push(value),
@@ -259,6 +261,33 @@ it("writes the launch's initial input once, after the measured resize lands", as
     { threadId, terminalId: "term-1", data: "stty size\r" },
   ]);
   expect(calls.map((call) => call.command)).toEqual(["resize", "resize", "write", "write"]);
+});
+
+it("holds launch input until the shell marks its prompt", async () => {
+  const written = Promise.withResolvers<void>();
+  const { session, attached, mount, emit, completeCommands, of } = setup({
+    initialInput: "ls",
+    awaitShellPrompt: true,
+    beforeCommand: async (name, input) => {
+      if (name === "write" && "data" in input && input.data === "ls") written.resolve();
+    },
+  });
+  session.reportGridSize({ cols: 120, rows: 40 });
+  mount(attached);
+  emit({ status: "running", version: 1 });
+  await completeCommands();
+  expect(of("write")).toEqual([{ threadId, terminalId: "term-1", data: "typed" }]);
+  const data = "\u001b]133;A\u0007$ ";
+  emit({
+    status: "running",
+    version: 2,
+    output: {
+      ...EMPTY_TERMINAL_BUFFER_STATE.output,
+      generation: 1,
+      chunks: [{ startOffset: 0, data, byteLength: data.length }],
+    },
+  });
+  await written.promise;
 });
 
 it("splits launch input longer than one write into framed writes", async () => {
