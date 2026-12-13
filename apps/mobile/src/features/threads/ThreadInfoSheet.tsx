@@ -1,10 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import {
-  deriveLatestContextWindowSnapshot,
-  keptProviderTurns,
-  latestProviderTurnTokenUsage,
-} from "@t3tools/client-runtime/state/context-window";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { T, useGT, useLocale } from "gt-react-native";
@@ -12,12 +7,20 @@ import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppBar } from "../../components/ui/AppBar";
+import { Button } from "../../components/ui/Button";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { SheetHeader } from "../../components/ui/SheetHeader";
+import { scopedThreadKey } from "../../lib/scopedEntities";
+import {
+  getComposerDraftSnapshot,
+  isComposerDraftEmpty,
+  setComposerDraftText,
+} from "../../state/use-composer-drafts";
 import { useThreadShell } from "../../state/entities";
 import { environmentServerConfigsAtom } from "../../state/server";
-import { useQuietThreadStructure } from "../../state/use-thread-detail";
+import { contextWarningLevel } from "./contextWarning";
+import { useThreadContextWindow } from "./useThreadContextWindow";
 
 type ThreadInfoTarget = {
   readonly environmentId: EnvironmentId;
@@ -54,7 +57,7 @@ export function ThreadInfoSheet({ route }: StaticScreenProps<ThreadInfoTarget>) 
   const target = route.params;
   const thread = useThreadShell(target);
   const configs = useAtomValue(environmentServerConfigsAtom);
-  const projection = useQuietThreadStructure(target)?.projection ?? null;
+  const { projection, snapshot } = useThreadContextWindow(target);
   const close = () => navigation.goBack();
 
   const selection = thread?.modelSelection ?? null;
@@ -64,19 +67,6 @@ export function ThreadInfoSheet({ route }: StaticScreenProps<ThreadInfoTarget>) 
       : (configs
           .get(target.environmentId)
           ?.providers.find((entry) => entry.instanceId === selection.instanceId) ?? null);
-  const providerThread =
-    projection?.providerThreads.find(
-      (entry) => entry.id === projection.thread.activeProviderThreadId,
-    ) ?? null;
-  const liveUsage =
-    projection === null
-      ? null
-      : latestProviderTurnTokenUsage(keptProviderTurns(projection), projection, providerThread);
-  const snapshot =
-    projection === null
-      ? null
-      : deriveLatestContextWindowSnapshot(projection.visibleTurnItems, liveUsage, providerThread);
-
   const number = new Intl.NumberFormat(locale);
   const count = (value: number | null | undefined) =>
     value === null || value === undefined ? null : number.format(value);
@@ -90,6 +80,12 @@ export function ThreadInfoSheet({ route }: StaticScreenProps<ThreadInfoTarget>) 
     projection?.visibleTurnItems.filter(({ item }) => item.type === "assistant_message").length ??
     0;
   const percent = snapshot?.usedPercentage ?? null;
+  const warning = contextWarningLevel(percent);
+  const canCompact =
+    userMessages > 0 && provider?.slashCommands.some((command) => command.name === "compact");
+  const draftKey = scopedThreadKey(target.environmentId, target.threadId);
+  // The composer sends it: compaction can start a run, and the send path owns that.
+  const composerBusy = !isComposerDraftEmpty(getComposerDraftSnapshot(draftKey));
 
   const rows: ReadonlyArray<readonly [string, string | null]> = [
     [
@@ -149,10 +145,30 @@ export function ThreadInfoSheet({ route }: StaticScreenProps<ThreadInfoTarget>) 
         {percent !== null ? (
           <View className="h-1.5 overflow-hidden rounded-full bg-subtle-strong">
             <View
-              className="h-full rounded-full bg-primary"
+              className={
+                warning === "critical"
+                  ? "h-full rounded-full bg-danger"
+                  : warning === "warn"
+                    ? "h-full rounded-full bg-warning"
+                    : "h-full rounded-full bg-primary"
+              }
               style={{ width: `${Math.min(100, Math.max(2, percent))}%` }}
             />
           </View>
+        ) : null}
+        {canCompact ? (
+          <Button
+            size="compact"
+            tone={warning === null ? "secondary" : "primary"}
+            label={
+              composerBusy ? gt`Empty the composer to compact` : gt`Put /compact in the composer`
+            }
+            disabled={composerBusy}
+            onPress={() => {
+              setComposerDraftText(draftKey, "/compact");
+              close();
+            }}
+          />
         ) : null}
       </View>
       <View className="overflow-hidden rounded-2xl bg-grouped-card">

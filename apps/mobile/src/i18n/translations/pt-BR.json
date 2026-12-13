@@ -14191,5 +14191,8 @@
   "2b8bf7e00137a0b7": "Thread info",
   "72a7ef5fb9efeb46": "Draft",
   "e6565068947b30e2": "Pure black",
-  "fd9bf77b22638a95": "Paint dark themes on a true black background for OLED screens."
+  "fd9bf77b22638a95": "Paint dark themes on a true black background for OLED screens.",
+  "a18f083e7568a00a": [["percent"], "% context"],
+  "e2bd0de5b92de41b": "Empty the composer to compact",
+  "040547e7b4087710": "Put /compact in the composer"
 }

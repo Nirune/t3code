@@ -22,6 +22,8 @@ import {
   useWorkspacePaneState,
 } from "../layout/AdaptiveWorkspaceLayout";
 import type { ThreadInspectorMode } from "./thread-inspector-navigation";
+import { contextWarningLevel } from "./contextWarning";
+import { useThreadContextWindow } from "./useThreadContextWindow";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   threadTerminalMenu,
@@ -62,6 +64,21 @@ export function ThreadHeader(props: {
     environmentId,
     threadId: ThreadId.make(String(props.gitControls.threadId)),
   });
+  const hasThread = !props.draft && props.gitControls.hasThread !== false;
+  const contextPercent =
+    useThreadContextWindow(
+      hasThread
+        ? { environmentId, threadId: ThreadId.make(String(props.gitControls.threadId)) }
+        : null,
+    ).snapshot?.usedPercentage ?? null;
+  const contextLevel = contextWarningLevel(contextPercent);
+  const subtitle =
+    contextLevel === null || contextPercent === null
+      ? props.subtitle
+      : [props.subtitle, gt`${{ percent: Math.round(contextPercent) }}% context`]
+          .filter(Boolean)
+          .join(" · ");
+  const subtitleAccent = props.subtitleAccent || contextLevel === "critical";
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const agentsVisible = props.inspectorMode === "agents" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
@@ -139,14 +156,14 @@ export function ThreadHeader(props: {
         >
           {props.title}
         </Text>
-        {props.subtitle ? (
+        {subtitle ? (
           <Text
             numberOfLines={1}
             ellipsizeMode="tail"
-            className={props.subtitleAccent ? "text-primary-text" : "text-foreground-muted"}
+            className={subtitleAccent ? "text-primary-text" : "text-foreground-muted"}
             style={subtitleTypography}
           >
-            {props.subtitle}
+            {subtitle}
           </Text>
         ) : null}
       </Pressable>
@@ -156,8 +173,8 @@ export function ThreadHeader(props: {
     <AppBar
       title={props.title}
       titleContent={titleContent}
-      subtitle={props.subtitle}
-      subtitleAccent={props.subtitleAccent}
+      subtitle={subtitle}
+      subtitleAccent={subtitleAccent}
       onBackToList={goBack}
       backInSplitView={
         props.onReturnToThread
