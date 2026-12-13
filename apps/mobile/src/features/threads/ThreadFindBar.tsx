@@ -3,17 +3,20 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useResolveClassNames } from "uniwind";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Pressable, View, type TextInputInstance } from "react-native";
+import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { IconButton } from "../../components/ui/IconButton";
 import { SearchField } from "../../components/ui/SearchField";
 import { environmentThreadDetails } from "../../state/threads";
 import {
+  setThreadFindColors,
   setThreadFindQuery,
   subscribeThreadFindQuery,
   threadFindQuery,
+  withAlpha,
 } from "../../native/threadFindHighlight";
 import {
   closeThreadFind,
@@ -38,6 +41,9 @@ export function ThreadFindBar(props: {
   const gt = useGT();
   const inputRef = useRef<TextInputInstance | null>(null);
   const navigation = useNavigation();
+  // Matches get a neutral tint of the theme's text color; the current message's get its accent.
+  const soft = StyleSheet.flatten(useResolveClassNames("text-foreground"))?.color;
+  const strong = StyleSheet.flatten(useResolveClassNames("text-primary"))?.color;
   const query = useSyncExternalStore(subscribeThreadFindQuery, threadFindQuery);
   const currentMatch = useSyncExternalStore(subscribeThreadFind, threadFindMatch);
   // The live items: the quiet structure drops assistant text.
@@ -67,6 +73,12 @@ export function ThreadFindBar(props: {
     goTo(ids[(current + delta + ids.length) % ids.length]);
   };
   const { threadKey } = props;
+  const softColor = typeof soft === "string" ? withAlpha(soft, 0.16) : "";
+  const strongColor = typeof strong === "string" ? withAlpha(strong, 0.45) : "";
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the active theme's highlight colors to the markdown views
+  useEffect(() => {
+    setThreadFindColors(softColor, strongColor);
+  }, [softColor, strongColor]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the matches stop painting and the bar closes when it unmounts, such as on a thread switch
   useEffect(
     () => () => {

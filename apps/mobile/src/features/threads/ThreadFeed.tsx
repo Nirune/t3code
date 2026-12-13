@@ -1,3 +1,5 @@
+import { FindCurrentRowContext } from "../../native/threadFindHighlight";
+import { subscribeThreadFind, threadFindMatch } from "./threadFind";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
 import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { m } from "../../i18n/messages";
@@ -3291,6 +3293,7 @@ function DisclosureRow(props: {
   };
   const offset = useSyncExternalStore(subscribe, getOffset, getOffset);
   const entering = !!layout && previous === undefined;
+  const findMatch = useSyncExternalStore(subscribeThreadFind, threadFindMatch);
   return (
     <Animated.View
       collapsable={false}
@@ -3311,7 +3314,9 @@ function DisclosureRow(props: {
             : undefined
       }
     >
-      {props.children}
+      <FindCurrentRowContext.Provider value={findMatch === itemKey}>
+        {props.children}
+      </FindCurrentRowContext.Provider>
     </Animated.View>
   );
 }

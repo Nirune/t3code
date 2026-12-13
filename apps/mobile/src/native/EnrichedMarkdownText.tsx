@@ -10,6 +10,7 @@ import {
 import { useGT } from "gt-react-native";
 import {
   isValidElement,
+  useContext,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -32,10 +33,10 @@ import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
 import {
-  FIND_MATCH_COLOR,
+  FindCurrentRowContext,
   findMatchRanges,
   subscribeThreadFindQuery,
-  threadFindQuery,
+  threadFindState,
 } from "./threadFindHighlight";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -254,7 +255,8 @@ function codeBlockElement(
 }
 
 export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
-  const findQuery = useSyncExternalStore(subscribeThreadFindQuery, threadFindQuery);
+  const find = useSyncExternalStore(subscribeThreadFindQuery, threadFindState);
+  const inCurrentFindRow = useContext(FindCurrentRowContext);
   // The offsets of a find match index into the text the view shows, which only the view reports.
   const [renderedText, setRenderedText] = useState<string | null>(null);
   const { renderImage, resolveImageSource, fileEmbedLabel } = props;
@@ -426,11 +428,11 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     [baseMarkdownStyle, linkVariants],
   );
   const findHighlights =
-    findQuery === "" || renderedText === null
+    find.query === "" || find.soft === "" || renderedText === null
       ? []
-      : findMatchRanges(renderedText, findQuery).map((range) => ({
+      : findMatchRanges(renderedText, find.query).map((range) => ({
           ...range,
-          color: FIND_MATCH_COLOR,
+          color: inCurrentFindRow ? find.strong : find.soft,
           borderRadius: 3,
         }));
   const highlights =
