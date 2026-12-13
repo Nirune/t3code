@@ -120,7 +120,7 @@ Jebakan yang sudah kejadian:
 
 ## Fitur yang sudah masuk
 
-Semua sudah ke-push ke `origin/main-mod`.
+Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 
 | Commit       | Isi                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,6 +145,8 @@ Semua sudah ke-push ke `origin/main-mod`.
 | `83c1e7fd45` | Badge **Draft** (ikon dokumen plus teks) di baris thread yang composer-nya punya pesan belum terkirim.                                                                                                                                                                                                                                                              |
 | `c822f99e9a` | **Tema OpenCode desktop** di Settings > Appearance: Ayu, OpenCode, Tokyo Night, Catppuccin, Dracula, Rosé Pine, GitHub (light dan dark), plus toggle **Pure Black** buat dark (latar halaman #000, kartu tetap terangkat). Palet di `packages/shared`, jadi web dan desktop ikut kenal id-nya. Dark sengaja dinaikin ke kecerahan Iris karena aslinya nyaris hitam. |
 | `7c72a730ff` | **Warna terminal ikut tema:** 16 warna ANSI diturunkan dari tema, merah, kuning, biru dari `error`, `warning`, `accent`, sisanya dari mod OpenCode. Cuma buat 7 tema baru, tema bawaan T3 tetap pakai palet Pierre.                                                                                                                                                 |
+| `2bb8723514` | **Peringatan context window:** subtitle header nambah persen (`82% context`) mulai 75%, aksen dari 90%. Bar di sheet info kuning dari 75% dan merah dari 90%, plus tombol yang nulis `/compact` ke composer (nggak langsung kirim). Tombol mati kalau composer lagi ada draft.                                                                                      |
+| `c056c81068` | **Find in thread** di menu header: bar di bawah header dengan counter dan panah older/newer, tiap kata yang cocok di-highlight di semua pesan. **Search in thread:** sheet daftar prompt (outline) atau hasil cari di prompt dan jawaban, tap buat loncat.                                                                                                          |
 
 File utama:
 
@@ -179,6 +181,15 @@ File utama:
   dinaikin lewat skrip sekali jalan), id di `BUILT_IN_THEME_IDS`. `apps/mobile/generated-uniwind-*` dan
   `uniwind-types.d.ts` dihasilkan ulang dari `scripts/generate-uniwind-themes.mts`. Pure Black:
   `withPureBlackVariables` di `AppearancePreferencesProvider.tsx`, preferensi `pureBlackDark`.
+- Find in thread: `features/threads/ThreadFindBar.tsx` (bar, dibuka dari `ThreadHeader.tsx` lewat
+  `threadFind.ts`), `threadMessageSearch.ts` (cari di item turn, ada test), `ThreadMessageSearchSheet.tsx`
+  (route `ThreadMessageSearch`). Loncat pakai `requestThreadMessageJump`. Highlight per kata:
+  `native/threadFindHighlight.ts` (store query plus pencari rentang) dipakai di
+  `EnrichedMarkdownText.tsx` lewat prop `highlights` library. Data dari `visibleTurnItemsAtom` (live):
+  struktur "quiet" membuang teks assistant, jadi nggak bisa dicari. Code block dan tabel
+  di-highlight satu blok penuh (bawaan library).
+- Peringatan context: `features/threads/contextWarning.ts` (ambang 75 dan 90, ada test),
+  `useThreadContextWindow.ts` (snapshot dipakai header dan `ThreadInfoSheet.tsx`).
 - Warna terminal: `features/terminal/terminalTheme.ts` (turunan palet), `terminalAnsiHues.ts` (hijau,
   magenta, cyan per tema, ada test).
 
