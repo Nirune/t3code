@@ -5,6 +5,8 @@ const path = require("node:path");
 // second source of truth that the next tarball silently drops, so changes go to the fork (see
 // the README beside each tarball).
 const FORK_APPS = ["apps/mobile", "apps/web"];
+// Personal mod: table cell selection is patched here instead of in the library fork.
+const MOD_PATCHES = new Set(["react-native-enriched-markdown"]);
 
 function forkTarballPatches(patchedDependencies) {
   if (!patchedDependencies) return [];
@@ -17,8 +19,9 @@ function forkTarballPatches(patchedDependencies) {
       String(dependencies[name]).startsWith("file:deps/"),
     );
   });
-  return Object.keys(patchedDependencies).filter((key) =>
-    forks.some((name) => key === name || key.startsWith(`${name}@`)),
+  return Object.keys(patchedDependencies).filter(
+    (key) =>
+      !MOD_PATCHES.has(key) && forks.some((name) => key === name || key.startsWith(`${name}@`)),
   );
 }
 

@@ -1,6 +1,6 @@
 # Mobile forked dependencies
 
-Change a tarball in this directory through its fork, never with a pnpm patch: `.pnpmfile.cjs` fails the install when `patchedDependencies` names one, since the next tarball would drop the patch without a trace. Native clients need rebuilding whenever either dependency changes.
+Change a tarball in this directory through its fork, never with a pnpm patch: `.pnpmfile.cjs` fails the install when `patchedDependencies` names one, since the next tarball would drop the patch without a trace. Native clients need rebuilding whenever either dependency changes. This mod makes one exception, `patches/react-native-enriched-markdown.patch` (text selection in table cells): after replacing that tarball, check that the patch still applies and the feature still works.
 
 ## `react-native-screens`
 

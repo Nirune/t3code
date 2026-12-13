@@ -1,0 +1,135 @@
+diff --git a/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt b/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt
+index 5bd7eb6a32a21c4f0aae9298a1c9e388e97f440f..56d54986cd89d6a3b03e075edba6ef4c1e7b1736 100644
+--- a/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt
++++ b/android/src/main/java/com/swmansion/enriched/markdown/segments/SegmentViewCreators.kt
+@@ -176,6 +176,9 @@ object SegmentViewCreators {
+     accessibilityLabels = config.accessibilityLabels
+     onLinkPress = config.onLinkPress
+     onLinkLongPress = config.onLinkLongPress
++    selectable = config.selectable
++    selectionColor = config.selectionColor
++    selectionHandleColor = config.selectionHandleColor
+     applyTableNode(segment.node)
+   }
+ 
+diff --git a/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt b/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt
+index 90f02b8f9a05069974fe06afcac8beab5b7200ba..43b28f7727123ece57932ff657eb5a750cfdf153 100644
+--- a/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt
++++ b/android/src/main/java/com/swmansion/enriched/markdown/segments/TableContainerView.kt
+@@ -10,6 +10,7 @@ import android.graphics.Paint
+ import android.graphics.Path
+ import android.graphics.RectF
+ import android.graphics.Typeface
++import android.os.Build
+ import android.text.Layout
+ import android.text.Spannable
+ import android.text.Spanned
+@@ -17,11 +18,15 @@ import android.text.StaticLayout
+ import android.text.TextPaint
+ import android.text.style.AlignmentSpan
+ import android.text.style.MetricAffectingSpan
++import android.view.ActionMode
+ import android.view.Gravity
++import android.view.Menu
++import android.view.MenuItem
+ import android.view.MotionEvent
+ import android.view.View
+ import android.view.ViewGroup
+ import android.view.animation.DecelerateInterpolator
++import android.view.textclassifier.TextClassifier
+ import android.widget.FrameLayout
+ import android.widget.TextView
+ import androidx.core.view.ViewCompat
+@@ -49,6 +54,7 @@ import com.swmansion.enriched.markdown.utils.text.conversion.HTMLGenerator
+ import com.swmansion.enriched.markdown.utils.text.extensions.replaceMathSpansWithPlaceholders
+ import com.swmansion.enriched.markdown.utils.text.span.prepareWidthAwareSpans
+ import com.swmansion.enriched.markdown.utils.text.view.LinkLongPressMovementMethod
++import com.swmansion.enriched.markdown.utils.text.view.applySelectionColors
+ import com.swmansion.enriched.markdown.utils.text.view.cancelJSTouchForLinkTap
+ import com.swmansion.enriched.markdown.views.ContextMenuPopup
+ import kotlin.math.ceil
+@@ -69,6 +75,9 @@ class TableContainerView(
+   private val isRtl = resources.isLayoutRTL()
+ 
+   var allowFontScaling = true
++  var selectable = true
++  var selectionColor: Int? = null
++  var selectionHandleColor: Int? = null
+   var maxFontSizeMultiplier = 0f
+   var onLinkPress: ((String) -> Unit)? = null
+   var onLinkLongPress: ((String) -> Unit)? = null
+@@ -636,7 +645,15 @@ class TableContainerView(
+     width: Float,
+     height: Float,
+   ) {
+-    val cellTextView = CellTextView(context).apply { setOnLongClickListener { view -> showContextMenu(view) } }
++    val cellTextView =
++      CellTextView(context).apply {
++        if (selectable) {
++          makeSelectable { showContextMenu(this) }
++          applySelectionColors(selectionColor, selectionHandleColor)
++        } else {
++          setOnLongClickListener { view -> showContextMenu(view) }
++        }
++      }
+     val horizontalPadding = tableStyle.cellPaddingHorizontal
+     val verticalPadding = tableStyle.cellPaddingVertical
+     container.addView(
+@@ -847,6 +864,8 @@ class TableContainerView(
+     }
+ 
+   companion object {
++    private const val MENU_ITEM_COPY_TABLE = 1
++
+     /**
+      * Draws emoji the system font lacks (on older Android versions) with EmojiCompat's glyphs, as an
+      * AppCompatTextView would: cells are plain text views (see [CellTextView]). Done on the text itself, so
+@@ -1117,6 +1136,48 @@ class TableContainerView(
+       importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+     }
+ 
++    // Long-press selects a word, so the table's copy menu moves into the selection toolbar.
++    fun makeSelectable(showTableMenu: () -> Unit) {
++      setTextIsSelectable(true)
++      movementMethod = LinkLongPressMovementMethod.createInstance()
++      // As in setupAsMarkdownTextView: smart selection crashes next to image spans.
++      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setTextClassifier(TextClassifier.NO_OP)
++      customSelectionActionModeCallback =
++        object : ActionMode.Callback {
++          override fun onCreateActionMode(
++            mode: ActionMode,
++            menu: Menu,
++          ): Boolean {
++            // shortcut: English only; add a label to selectionMenuConfig if this patch goes upstream.
++            menu.add(Menu.NONE, MENU_ITEM_COPY_TABLE, Menu.NONE, "Copy table")
++            return true
++          }
++
++          override fun onPrepareActionMode(
++            mode: ActionMode,
++            menu: Menu,
++          ) = false
++
++          override fun onActionItemClicked(
++            mode: ActionMode,
++            item: MenuItem,
++          ): Boolean {
++            if (item.itemId != MENU_ITEM_COPY_TABLE) return false
++            mode.finish()
++            showTableMenu()
++            return true
++          }
++
++          override fun onDestroyActionMode(mode: ActionMode) {}
++        }
++    }
++
++    // Editor turns selection off for text first laid out outside a window; a new movement method re-checks.
++    override fun onAttachedToWindow() {
++      super.onAttachedToWindow()
++      if (isTextSelectable) movementMethod = LinkLongPressMovementMethod.createInstance()
++    }
++
+     override fun onTouchEvent(event: MotionEvent): Boolean {
+       val result = super.onTouchEvent(event)
+       if (event.action == MotionEvent.ACTION_DOWN) cancelJSTouchForLinkTap(event)
