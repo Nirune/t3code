@@ -8,6 +8,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
+import * as Dialog from "../../components/ui/Dialog";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { AsyncResult } from "effect/reactivity";
@@ -130,10 +131,18 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
   const handleDelete = () => {
     if (existing === null || !AsyncResult.isSuccess(preferences)) return;
     void Haptics.selectionAsync();
-    void savePreferences({
-      transform: (current) => ({ bots: removeBot(current.bots ?? [], existing.id) }),
+    Dialog.confirm({
+      title: gt`Delete bot?`,
+      message: gt`Delete ${{ name: existing.name }}? Its folder and files stay on the server.`,
+      confirmText: gt({ context: "verb, confirm button" })`Delete`,
+      destructive: true,
+      onConfirm: () => {
+        void savePreferences({
+          transform: (current) => ({ bots: removeBot(current.bots ?? [], existing.id) }),
+        });
+        close();
+      },
     });
-    close();
   };
 
   return (

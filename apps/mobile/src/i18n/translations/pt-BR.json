@@ -14249,5 +14249,8 @@
   "a53d0bb031f85d53": "Criar",
   "953a39483d2b1317": "Criar espaço de trabalho",
   "3245c3d5a462059a": ["Editar ", ["name"]],
-  "fdb07d6509f37d90": "Bot"
+  "fdb07d6509f37d90": "Bot",
+  "0cc52641d1a1a58c": "Excluir bot?",
+  "83ca54a112dc7cc3": ["Excluir ", ["name"], "? A pasta e os arquivos continuam no servidor."],
+  "9d64a70a2c118473": "Excluir"
 }

@@ -14042,5 +14042,8 @@
   "a53d0bb031f85d53": "Create",
   "953a39483d2b1317": "Create workspace",
   "3245c3d5a462059a": ["Edit ", ["name"]],
-  "fdb07d6509f37d90": "Bot"
+  "fdb07d6509f37d90": "Bot",
+  "0cc52641d1a1a58c": "Delete bot?",
+  "83ca54a112dc7cc3": ["Delete ", ["name"], "? Its folder and files stay on the server."],
+  "9d64a70a2c118473": "Delete"
 }

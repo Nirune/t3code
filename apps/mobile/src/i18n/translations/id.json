@@ -14107,5 +14107,8 @@
   "be0f04c06406a13d": "Percikan",
   "f325b33360bc51bb": "Cara baris Thinking bergerak saat model bernalar. Lampu, Otak, Bintang, dan Percikan tetap menyala setelah penalaran selesai.",
   "dfaef6a1d180ba7c": "Mengganti Thinking dengan kata yang berubah-ubah.",
-  "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan."
+  "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan.",
+  "0cc52641d1a1a58c": "Hapus bot?",
+  "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
+  "9d64a70a2c118473": "Hapus"
 }

@@ -14307,5 +14307,8 @@
   "a53d0bb031f85d53": "Erstellen",
   "953a39483d2b1317": "Arbeitsbereich erstellen",
   "3245c3d5a462059a": ["", ["name"], " bearbeiten"],
-  "fdb07d6509f37d90": "Bot"
+  "fdb07d6509f37d90": "Bot",
+  "0cc52641d1a1a58c": "Bot löschen?",
+  "83ca54a112dc7cc3": ["", ["name"], " löschen? Ordner und Dateien bleiben auf dem Server."],
+  "9d64a70a2c118473": "Löschen"
 }
