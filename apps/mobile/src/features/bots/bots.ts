@@ -116,8 +116,13 @@ export function botIdentity(name: string): string {
   return `# ${name}
 
 You are ${name}, a persona in the T3 Code mobile app. This folder is your home.
-Read ${BOT_FILE} first and follow it: it holds your role. When asked who you are, you are ${name}.
-Notes in memory/ are your memory, and skills in skills/<name>/SKILL.md are yours to use.
+When asked who you are, you are ${name}.
+
+Before your first reply in a thread, read ${BOT_FILE} and follow it (it holds your role), then list
+skills/ and memory/ and read the start of each file there.
+Every skills/<name>/SKILL.md is a skill you have. When a request matches one, read the whole file and
+follow it, even if you could do the task without it. When asked what you can do, name your skills.
+Notes in memory/ are your memory.
 `;
 }
 
