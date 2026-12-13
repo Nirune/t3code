@@ -36,7 +36,7 @@ Default branch fork di GitHub masih `main`, belum dijadiin `main-mod`.
 | Tanda tangan    | kunci Play           | debug keystore lokal                                         |
 | Update          | otomatis dari Play   | manual: build lalu pasang lewat adb                          |
 | JS              | OTA                  | dibundel di APK, nggak butuh Metro                           |
-| Push notif      | lewat T3 Connect     | nggak ada (lihat Sound effects)                              |
+| Push notif      | lewat T3 Connect     | nggak ada (lihat Sound effects dan Background alerts)        |
 
 `versionName=2.5.0` itu fallback di `apps/mobile/app.config.ts` (`T3CODE_MOBILE_VERSION ?? "2.5.0"`),
 bukan nomor rilis Play. Karena package-nya beda, keduanya terpasang berdampingan. Data terpisah, jadi
@@ -147,6 +147,7 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 | `7c72a730ff` | **Warna terminal ikut tema:** 16 warna ANSI diturunkan dari tema, merah, kuning, biru dari `error`, `warning`, `accent`, sisanya dari mod OpenCode. Cuma buat 7 tema baru, tema bawaan T3 tetap pakai palet Pierre.                                                                                                                                                 |
 | `2bb8723514` | **Peringatan context window:** subtitle header nambah persen (`82% context`) mulai 75%, aksen dari 90%. Bar di sheet info kuning dari 75% dan merah dari 90%, plus tombol yang nulis `/compact` ke composer (nggak langsung kirim). Tombol mati kalau composer lagi ada draft.                                                                                      |
 | `c056c81068` | **Find in thread** di menu header: bar di bawah header dengan counter dan panah older/newer, tiap kata yang cocok di-highlight di semua pesan. Tap counter (atau ikon daftar saat kosong) buka sheet daftar prompt atau hasil cari, tap buat loncat (`4641c4384a` nyatuin dua entri menu jadi satu).                                                                |
+| `8342e1e770` | **Background alerts** di Settings > Notifications (default mati, minta izin notifikasi pas dinyalain): notif sistem per thread kalau run selesai, gagal, atau butuh input selagi app di background. Tap buka thread-nya. Pemicunya sama dengan sound effects.                                                                                                       |
 
 File utama:
 
@@ -189,10 +190,20 @@ File utama:
   `EnrichedMarkdownText.tsx` lewat prop `highlights` library. Data dari `visibleTurnItemsAtom` (live):
   struktur "quiet" membuang teks assistant, jadi nggak bisa dicari. Code block dan tabel
   di-highlight satu blok penuh (bawaan library).
+- Background alerts: `features/sound-effects/` (`soundEffects.ts` ngembaliin `alerts` per thread,
+  `localAlert.ts` bentuk payload, `LocalAlertsSettingsSection.tsx`, pemicu di
+  `SoundEffectsCoordinator.tsx`), native `AgentNotifications.local()` di
+  `modules/t3-agent-notifications` (lewat `postAlert` yang dipakai push). Preferensi
+  `localAlertsEnabled`.
 - Peringatan context: `features/threads/contextWarning.ts` (ambang 75 dan 90, ada test),
   `useThreadContextWindow.ts` (snapshot dipakai header dan `ThreadInfoSheet.tsx`).
 - Warna terminal: `features/terminal/terminalTheme.ts` (turunan palet), `terminalAnsiHues.ts` (hijau,
   magenta, cyan per tema, ada test).
+
+Catatan background alerts: notif cuma muncul selama proses app dan koneksi WebSocket-nya hidup, sama
+kayak sound effects. Foreground service biar lebih awet belum ada (notifikasi ongoing doang nggak bikin
+proses awet). Baru jenis "butuh input" yang dites di HP; selesai, gagal, tap ke thread, dan daya tahan
+di background HyperOS belum.
 
 Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
 HyperOS, diem. Biar tahan di background, set baterai T3 Code Preview ke No restrictions. Pakai volume
