@@ -64,7 +64,8 @@ export function ThreadFindBar(props: {
   const ids = (query.trim() === "" ? [] : searchThreadMessages(items, query)).map(
     (hit) => hit.messageId,
   );
-  const current = Math.max(0, ids.indexOf(currentMatch as MessageId));
+  const matchIndex = ids.findIndex((id) => id === currentMatch);
+  const current = matchIndex < 0 ? 0 : matchIndex;
 
   const goTo = (messageId: MessageId | undefined) => {
     if (messageId === undefined) return;

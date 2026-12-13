@@ -40,6 +40,17 @@ type ThreadExportTarget = {
 // A stuck load (one that changes nothing) must not loop for ever.
 const MAX_HISTORY_LOADS = 300;
 
+// Module level: the React Compiler cannot compile a component holding `import()`.
+async function writeExportFile(title: string, chosen: ReadonlyArray<ExportMessage>) {
+  const { Directory, File, Paths } = await import("expo-file-system");
+  const directory = new Directory(Paths.cache, "thread-exports");
+  directory.create({ idempotent: true, intermediates: true });
+  const file = new File(directory, exportFileName(title));
+  file.create({ overwrite: true });
+  file.write(threadToMarkdown(title, chosen));
+  return file;
+}
+
 /**
  * Picks messages of the open thread and shares them as a Markdown file. Every message starts
  * selected, so exporting the whole thread is one tap; search narrows the list, select all and
@@ -142,17 +153,11 @@ export function ThreadExportSheet({ route }: StaticScreenProps<ThreadExportTarge
   };
 
   // The chosen messages as a Markdown file in the cache, which sharing and saving both read.
-  const writeFile = async () => {
-    const chosen = messages.filter((message) => !deselected.has(message.messageId));
-    const title = thread?.title ?? "";
-    const { Directory, File, Paths } = await import("expo-file-system");
-    const directory = new Directory(Paths.cache, "thread-exports");
-    directory.create({ idempotent: true, intermediates: true });
-    const file = new File(directory, exportFileName(title));
-    file.create({ overwrite: true });
-    file.write(threadToMarkdown(title, chosen));
-    return file;
-  };
+  const writeFile = () =>
+    writeExportFile(
+      thread?.title ?? "",
+      messages.filter((message) => !deselected.has(message.messageId)),
+    );
   const exportAs =
     (deliver: (file: { readonly uri: string; readonly name: string }) => Promise<void>) =>
     async () => {
@@ -161,9 +166,8 @@ export function ThreadExportSheet({ route }: StaticScreenProps<ThreadExportTarge
         await deliver(await writeFile());
       } catch (error) {
         Dialog.alert(gt`Could not export`, error instanceof Error ? error.message : String(error));
-      } finally {
-        setSharing(false);
       }
+      setSharing(false);
     };
   const share = exportAs((file) =>
     shareFileFromSource(
