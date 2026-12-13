@@ -146,7 +146,7 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 | `c822f99e9a` | **Tema OpenCode desktop** di Settings > Appearance: Ayu, OpenCode, Tokyo Night, Catppuccin, Dracula, Rosé Pine, GitHub (light dan dark), plus toggle **Pure Black** buat dark (latar halaman #000, kartu tetap terangkat). Palet di `packages/shared`, jadi web dan desktop ikut kenal id-nya. Dark sengaja dinaikin ke kecerahan Iris karena aslinya nyaris hitam. |
 | `7c72a730ff` | **Warna terminal ikut tema:** 16 warna ANSI diturunkan dari tema, merah, kuning, biru dari `error`, `warning`, `accent`, sisanya dari mod OpenCode. Cuma buat 7 tema baru, tema bawaan T3 tetap pakai palet Pierre.                                                                                                                                                 |
 | `2bb8723514` | **Peringatan context window:** subtitle header nambah persen (`82% context`) mulai 75%, aksen dari 90%. Bar di sheet info kuning dari 75% dan merah dari 90%, plus tombol yang nulis `/compact` ke composer (nggak langsung kirim). Tombol mati kalau composer lagi ada draft.                                                                                      |
-| `c056c81068` | **Find in thread** di menu header: bar di bawah header dengan counter dan panah older/newer, tiap kata yang cocok di-highlight di semua pesan. **Search in thread:** sheet daftar prompt (outline) atau hasil cari di prompt dan jawaban, tap buat loncat.                                                                                                          |
+| `c056c81068` | **Find in thread** di menu header: bar di bawah header dengan counter dan panah older/newer, tiap kata yang cocok di-highlight di semua pesan. Tap counter (atau ikon daftar saat kosong) buka sheet daftar prompt atau hasil cari, tap buat loncat (`4641c4384a` nyatuin dua entri menu jadi satu).                                                                |
 
 File utama:
 
@@ -183,7 +183,8 @@ File utama:
   `withPureBlackVariables` di `AppearancePreferencesProvider.tsx`, preferensi `pureBlackDark`.
 - Find in thread: `features/threads/ThreadFindBar.tsx` (bar, dibuka dari `ThreadHeader.tsx` lewat
   `threadFind.ts`), `threadMessageSearch.ts` (cari di item turn, ada test), `ThreadMessageSearchSheet.tsx`
-  (route `ThreadMessageSearch`). Loncat pakai `requestThreadMessageJump`. Highlight per kata:
+  (route `ThreadMessageSearch`, dibuka dari bar). Query dan match aktif dipakai bareng bar, highlight, dan
+  sheet lewat store. Loncat pakai `requestThreadMessageJump`. Highlight per kata:
   `native/threadFindHighlight.ts` (store query plus pencari rentang) dipakai di
   `EnrichedMarkdownText.tsx` lewat prop `highlights` library. Data dari `visibleTurnItemsAtom` (live):
   struktur "quiet" membuang teks assistant, jadi nggak bisa dicari. Code block dan tabel
