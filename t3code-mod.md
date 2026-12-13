@@ -204,8 +204,8 @@ File utama:
 Catatan background alerts: notif cuma muncul selama proses app dan koneksi WebSocket-nya hidup, sama
 kayak sound effects. Swipe kartu dari recents mematikan proses di HyperOS (setting baterai nggak ngaruh), jadi
 kunci kartunya (tekan lama di recents, Lock). Foreground service biar lebih awet sengaja nggak dibikin
-(notifikasi ongoing doang nggak bikin proses awet, dan di HyperOS belum tentu selamat dari swipe). Baru jenis "butuh input" yang dites di HP; selesai, gagal, tap ke thread, dan daya tahan
-di background HyperOS belum.
+(notifikasi ongoing doang nggak bikin proses awet, dan di HyperOS belum tentu selamat dari swipe). Ketiga jenis (selesai, gagal, butuh input) dan tap
+yang membuka thread-nya sudah dicek di HP.
 
 Catatan sound effects: bunyi cuma selama app hidup. Kalau di-swipe dari recent apps atau dibekukan
 HyperOS, diem. Biar tahan di background, set baterai T3 Code Preview ke No restrictions. Pakai volume
