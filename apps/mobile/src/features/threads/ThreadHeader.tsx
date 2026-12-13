@@ -22,7 +22,9 @@ import {
   useWorkspacePaneState,
 } from "../layout/AdaptiveWorkspaceLayout";
 import type { ThreadInspectorMode } from "./thread-inspector-navigation";
+import { scopedThreadKey } from "../../lib/scopedEntities";
 import { contextWarningLevel } from "./contextWarning";
+import { openThreadFind } from "./threadFind";
 import { useThreadContextWindow } from "./useThreadContextWindow";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
@@ -111,6 +113,27 @@ export function ThreadHeader(props: {
       icon: { ios: "macwindow", android: "web" },
       disabled: !canOpenBrowser,
       onPress: () => void openNewBrowserTab(),
+    });
+  }
+  if (hasThread) {
+    actions.push({
+      accessibilityLabel: gt`Find in thread`,
+      icon: "magnifyingglass",
+      overflowOnly: true,
+      onPress: () =>
+        openThreadFind(
+          scopedThreadKey(environmentId, ThreadId.make(String(props.gitControls.threadId))),
+        ),
+    });
+    actions.push({
+      accessibilityLabel: gt`Search in thread`,
+      icon: "list.number",
+      overflowOnly: true,
+      onPress: () =>
+        navigation.navigate("ThreadMessageSearch", {
+          environmentId,
+          threadId: ThreadId.make(String(props.gitControls.threadId)),
+        }),
     });
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {

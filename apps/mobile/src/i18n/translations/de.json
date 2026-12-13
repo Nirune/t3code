@@ -14246,7 +14246,17 @@
   "72a7ef5fb9efeb46": "Draft",
   "e6565068947b30e2": "Pure black",
   "fd9bf77b22638a95": "Paint dark themes on a true black background for OLED screens.",
+  "a5c773ea160bd33a": "Close find",
+  "4764ea56fa675e1b": "Find in thread",
+  "dd252d1c8da907cd": "Older match",
+  "61b033025b4d1c9b": "Newer match",
   "a18f083e7568a00a": [["percent"], "% context"],
+  "dbb89f16840b13bc": "Search in thread",
   "e2bd0de5b92de41b": "Empty the composer to compact",
-  "040547e7b4087710": "Put /compact in the composer"
+  "040547e7b4087710": "Put /compact in the composer",
+  "e33d833421eaad1d": "Search messages",
+  "482164fb84e686ef": "No prompts yet.",
+  "ead51a3c21aa49ca": "No messages match.",
+  "e2f5a3551c85ac34": "You",
+  "623416c4536e2f21": "Assistant"
 }

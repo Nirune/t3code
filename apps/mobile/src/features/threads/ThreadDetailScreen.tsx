@@ -201,6 +201,8 @@ import type {
   ThreadFeedLatestRun,
 } from "@t3tools/client-runtime/work-log/thread-feed";
 import { threadFeedEntryMatchesSource } from "@t3tools/client-runtime/work-log/thread-feed";
+import { ThreadFindBar } from "./ThreadFindBar";
+import { subscribeThreadFind, threadFindOpenKey } from "./threadFind";
 import { PendingApprovalCard } from "./PendingApprovalCard";
 import { ComposerErrorNotice } from "./ComposerErrorNotice";
 import { ManagedRuntimeModeNotice } from "./ManagedRuntimeModeNotice";
@@ -1045,6 +1047,10 @@ function ThreadDetailBody(
   const jumpMessageLoaded =
     jumpMessageId !== null &&
     selectedThreadFeed.some((entry) => threadFeedEntryMatchesSource(entry, jumpMessageId));
+  const findOpen = useSyncExternalStore(
+    subscribeThreadFind,
+    () => threadFindOpenKey() === selectedThreadKey,
+  );
   const historyForJump = props.historyControls;
   // History down to the message in one request; another page if it is not
   // there yet.
@@ -1780,6 +1786,16 @@ function ThreadDetailBody(
           enabled={serverBrowserEnabled}
           top={navigationHeaderHeight + 8}
           onOpen={openBrowserPreview}
+        />
+      ) : null}
+
+      {showContent && findOpen ? (
+        <ThreadFindBar
+          key={selectedThreadKey}
+          environmentId={props.environmentId}
+          threadId={props.selectedThread.id}
+          threadKey={selectedThreadKey}
+          top={navigationHeaderHeight + 8}
         />
       ) : null}
 

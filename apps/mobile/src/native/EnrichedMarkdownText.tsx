@@ -8,7 +8,14 @@ import {
   markdownWithTextDirection,
 } from "../lib/markdownDocument";
 import { useGT } from "gt-react-native";
-import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import {
+  isValidElement,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Platform, Share, StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   EnrichedMarkdownText,
@@ -24,6 +31,12 @@ import { codeFenceRenderer } from "./codeBlockMarkdown";
 import { HighlightedCodeBlock } from "./HighlightedCodeBlock";
 import { MermaidCodeBlock } from "./MermaidCodeBlock";
 import type { SelectableMarkdownTextProps } from "./SelectableMarkdownText.types";
+import {
+  FIND_MATCH_COLOR,
+  findMatchRanges,
+  subscribeThreadFindQuery,
+  threadFindQuery,
+} from "./threadFindHighlight";
 
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { Menu } from "../components/ui/Menu";
@@ -241,6 +254,9 @@ function codeBlockElement(
 }
 
 export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
+  const findQuery = useSyncExternalStore(subscribeThreadFindQuery, threadFindQuery);
+  // The offsets of a find match index into the text the view shows, which only the view reports.
+  const [renderedText, setRenderedText] = useState<string | null>(null);
   const { renderImage, resolveImageSource, fileEmbedLabel } = props;
   const gt = useGT();
   const { themeAppearance, mathRenderingEnabled } = useAppearancePreferences();
@@ -409,6 +425,18 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     () => ({ ...baseMarkdownStyle, linkVariants }),
     [baseMarkdownStyle, linkVariants],
   );
+  const findHighlights =
+    findQuery === "" || renderedText === null
+      ? []
+      : findMatchRanges(renderedText, findQuery).map((range) => ({
+          ...range,
+          color: FIND_MATCH_COLOR,
+          borderRadius: 3,
+        }));
+  const highlights =
+    findHighlights.length === 0
+      ? props.highlights
+      : [...(props.highlights ?? []), ...findHighlights];
   const renderers = {
     image: renderImage
       ? (block: MarkdownImageBlock) => {
@@ -529,8 +557,11 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
           linkPillContent={linkPillContent}
           accessibilityLabels={accessibilityLabels}
           onTextPress={props.onTextPress}
-          highlights={props.highlights}
-          onRenderedTextChange={props.onRenderedTextChange}
+          highlights={highlights}
+          onRenderedTextChange={(event) => {
+            setRenderedText(event.text);
+            props.onRenderedTextChange?.(event);
+          }}
           onHighlightLayout={props.onHighlightLayout}
         />
       </View>
