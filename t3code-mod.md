@@ -190,7 +190,10 @@ File utama:
   `native/threadFindHighlight.ts` (store query plus pencari rentang) dipakai di
   `EnrichedMarkdownText.tsx` lewat prop `highlights` library. Data dari `visibleTurnItemsAtom` (live):
   struktur "quiet" membuang teks assistant, jadi nggak bisa dicari. Code block dan tabel
-  di-highlight satu blok penuh (bawaan library).
+  di-highlight satu blok penuh (bawaan library). Warna dari tema: match biasa tint netral dari
+  `foreground`, match di pesan aktif aksen `primary`; bar nerbitin warna lewat store, `DisclosureRow`
+  ngasih tahu markdown view lewat `FindCurrentRowContext`. Riwayat thread dimuat bertahap, jadi bar
+  nge-load halaman lebih lama selama ada query (counter `3/7+` selagi masih nyari).
 - Background alerts: `features/sound-effects/` (`soundEffects.ts` ngembaliin `alerts` per thread,
   `localAlert.ts` bentuk payload, `LocalAlertsSettingsSection.tsx`, pemicu di
   `SoundEffectsCoordinator.tsx`), native `AgentNotifications.local()` di
