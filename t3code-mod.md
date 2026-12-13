@@ -149,6 +149,7 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 | `c056c81068` | **Find in thread** di menu header: bar di bawah header dengan counter dan panah older/newer, tiap kata yang cocok di-highlight di semua pesan. Tap counter (atau ikon daftar saat kosong) buka sheet daftar prompt atau hasil cari, tap buat loncat (`4641c4384a` nyatuin dua entri menu jadi satu).                                                                |
 | `8342e1e770` | **Background alerts** di Settings > Notifications (default mati, minta izin notifikasi pas dinyalain): notif sistem per thread kalau run selesai, gagal, atau butuh input selagi app di background. Tap buka thread-nya. Pemicunya sama dengan sound effects.                                                                                                       |
 | `a995f8c4c1` | **Working nahan thread yang baru selesai** sampai hasilnya dibaca (opsi `holdUntilSeen` di `createInboxReturnTracker`, cuma mobile yang nyalain, web tetap). Setelah dibaca, keluar dari Working pakai grace biasa.                                                                                                                                                 |
+| `73b74e38c6` | **Export thread ke Markdown** di menu header: pilih pesan per-turn (Select all/Select none/Range), bagikan `.md` lewat share sheet Android, atau simpan ke `Documents/T3 Code` lewat MediaStore plus toast. Di Android sheet-nya dibuka sebagai card (bukan formSheet) biar scroll list-nya nggak dibajak drag sheet.                                               |
 
 File utama:
 
@@ -201,6 +202,11 @@ File utama:
   `localAlertsEnabled`.
 - Peringatan context: `features/threads/contextWarning.ts` (ambang 75 dan 90, ada test),
   `useThreadContextWindow.ts` (snapshot dipakai header dan `ThreadInfoSheet.tsx`).
+- Export Markdown: `features/threads/threadExport.ts` (pilih pesan jadi Markdown, ada test),
+  `ThreadExportSheet.tsx` (route `ThreadExport` di `Stack.tsx`, dibuka dari `ThreadHeader.tsx`),
+  `lib/saveToDocuments.ts` (MediaStore ke `Documents/T3 Code`). `ThreadExport` di Android pakai
+  `android: "card"` plus `nestedScrollEnabled` di `LegendList`, karena `formSheet` ngebajak gesture
+  scroll ke atas buat nge-drag sheet (sudah dicek di HP, scroll-nya normal).
 - Warna terminal: `features/terminal/terminalTheme.ts` (turunan palet), `terminalAnsiHues.ts` (hijau,
   magenta, cyan per tema, ada test).
 
