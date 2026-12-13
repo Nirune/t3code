@@ -17,7 +17,14 @@ import { projectEnvironment } from "../../state/projects";
 import { readEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRemoteConnectionStatus } from "../../state/use-remote-environment-registry";
-import { BOT_FILE, botWorkspaceRoot, type Bot, type BotWorkspace } from "./bots";
+import {
+  BOT_FILE,
+  BOT_IDENTITY_FILES,
+  botIdentity,
+  botWorkspaceRoot,
+  type Bot,
+  type BotWorkspace,
+} from "./bots";
 
 export interface ResolvedBotWorkspace {
   readonly environmentId: EnvironmentId;
@@ -100,6 +107,15 @@ export function useBotWorkspace() {
       workspace = { environmentId: environment.environmentId, projectId };
     }
     if (workspace === undefined) return null;
+    // Rewritten on every open so a renamed bot is introduced by its current name.
+    await Promise.all(
+      BOT_IDENTITY_FILES.map((relativePath) =>
+        writeFile({
+          environmentId: project.environmentId,
+          input: { cwd: project.workspaceRoot, relativePath, contents: botIdentity(latest.name) },
+        }),
+      ),
+    );
     let fileWritten = workspace.fileWritten === true;
     if (!fileWritten) {
       const written = await writeFile({

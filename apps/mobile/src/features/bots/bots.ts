@@ -109,6 +109,18 @@ export const BOT_FILE = "BOT.md";
 export const BOT_SEED =
   "Read BOT.md in this folder and follow it. Notes in memory/ are your memory, and skills in skills/<name>/SKILL.md are yours to use.";
 
+/** Files agents load on their own from the working folder, so a bot knows who it is on any first message. */
+export const BOT_IDENTITY_FILES = ["AGENTS.md", "CLAUDE.md"] as const;
+
+export function botIdentity(name: string): string {
+  return `# ${name}
+
+You are ${name}, a persona in the T3 Code mobile app. This folder is your home.
+Read ${BOT_FILE} first and follow it: it holds your role. When asked who you are, you are ${name}.
+Notes in memory/ are your memory, and skills in skills/<name>/SKILL.md are yours to use.
+`;
+}
+
 export type BotNotesKind = "memory" | "skills";
 
 /** A file-name-safe form of a note or skill name. */

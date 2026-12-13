@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   BOT_AVATARS,
   BOT_COLORS,
+  botIdentity,
   createBotId,
   isBot,
   botWorkspaceRoot,
@@ -81,6 +82,12 @@ describe("bot workspace", () => {
   test("names the folder after the bot", () => {
     expect(botWorkspaceRoot("Boy Ally")).toBe("~/Bots/boy-ally");
     expect(botWorkspaceRoot("  ")).toBe("~/Bots/bot");
+  });
+
+  test("tells the agent its name and where its role is", () => {
+    const identity = botIdentity("Boy");
+    expect(identity).toContain("You are Boy");
+    expect(identity).toContain("BOT.md");
   });
 });
 
