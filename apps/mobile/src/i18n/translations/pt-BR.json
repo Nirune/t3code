@@ -14252,5 +14252,7 @@
   "fdb07d6509f37d90": "Bot",
   "0cc52641d1a1a58c": "Excluir bot?",
   "83ca54a112dc7cc3": ["Excluir ", ["name"], "? A pasta e os arquivos continuam no servidor."],
-  "9d64a70a2c118473": "Excluir"
+  "9d64a70a2c118473": "Excluir",
+  "9093e36a47cc806b": "Padrão",
+  "84fff6822757e01d": "Modelo"
 }

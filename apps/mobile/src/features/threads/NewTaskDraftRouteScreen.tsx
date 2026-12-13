@@ -219,6 +219,7 @@ export function NewTaskDraftRouteScreen({ route }: StaticScreenProps<NewTaskDraf
               : params.incomingShareId
           }
           seedText={Array.isArray(params.seedText) ? params.seedText[0] : params.seedText}
+          botId={Array.isArray(params.botId) ? params.botId[0] : params.botId}
           draftId={draftId}
         />
       )}

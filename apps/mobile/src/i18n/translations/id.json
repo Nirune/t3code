@@ -14110,5 +14110,7 @@
   "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan.",
   "0cc52641d1a1a58c": "Hapus bot?",
   "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
-  "9d64a70a2c118473": "Hapus"
+  "9d64a70a2c118473": "Hapus",
+  "9093e36a47cc806b": "Bawaan",
+  "84fff6822757e01d": "Model"
 }

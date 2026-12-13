@@ -79,6 +79,13 @@ describe("bot workspace", () => {
     expect(isBot({ ...bot, workspace: { environmentId: "env" } })).toBe(false);
   });
 
+  test("keeps a bot's model and permissions, and rejects malformed ones", () => {
+    const model = { instanceId: "claudeAgent", model: "sonnet" };
+    expect(isBot({ ...bot, model, runtimeMode: "full-access" })).toBe(true);
+    expect(isBot({ ...bot, model: { model: "sonnet" } })).toBe(false);
+    expect(isBot({ ...bot, runtimeMode: "root" })).toBe(false);
+  });
+
   test("names the folder after the bot", () => {
     expect(botWorkspaceRoot("Boy Ally")).toBe("~/Bots/boy-ally");
     expect(botWorkspaceRoot("  ")).toBe("~/Bots/bot");

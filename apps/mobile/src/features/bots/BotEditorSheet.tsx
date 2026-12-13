@@ -12,14 +12,19 @@ import * as Dialog from "../../components/ui/Dialog";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { AsyncResult } from "effect/reactivity";
-import { useProjects } from "../../state/entities";
+import { useEnvironmentServerConfig, useProjects } from "../../state/entities";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import { buildModelOptions } from "../../lib/modelOptions";
+import { uuidv4 } from "../../lib/uuid";
+import { appAtomRegistry } from "../../state/atom-registry";
+import { useRemoteConnectionStatus } from "../../state/use-remote-environment-registry";
 import { projectEnvironment } from "../../state/projects";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { BotAvatar } from "./BotAvatar";
 import { BotNotesTab } from "./BotNotesTab";
 import { useBotWorkspace } from "./useBotWorkspace";
+import { botModelPickAtom } from "./BotModelScreen";
 import {
   BOT_AVATARS,
   BOT_COLORS,
@@ -107,6 +112,41 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
     (fileData !== null && fileData.exists !== false ? fileData.contents : null) ??
     existing?.instructions ??
     "";
+  const [session] = useState(uuidv4);
+  const pick = useAtomValue(botModelPickAtom);
+  const chosen = pick?.session === session ? pick : existing;
+  const model = chosen?.model;
+  const runtimeMode = chosen?.runtimeMode;
+  const { connectedEnvironments } = useRemoteConnectionStatus();
+  const modelEnvironmentId =
+    project?.environmentId ?? connectedEnvironments[0]?.environmentId ?? null;
+  const modelProjectId = project?.id ?? null;
+  const config = useEnvironmentServerConfig(modelEnvironmentId);
+  const modelLabel =
+    model === undefined
+      ? gt({ context: "bot model setting" })`Default`
+      : (buildModelOptions(config, model, undefined, modelProjectId).find(
+          (option) =>
+            option.selection.instanceId === model.instanceId &&
+            option.selection.model === model.model,
+        )?.label ?? model.model);
+  const setPick = (next: {
+    readonly model: typeof model;
+    readonly runtimeMode: typeof runtimeMode;
+  }) => {
+    if (modelEnvironmentId === null) return;
+    appAtomRegistry.set(botModelPickAtom, {
+      session,
+      environmentId: modelEnvironmentId,
+      projectId: modelProjectId,
+      ...next,
+    });
+  };
+  const openModelPicker = () => {
+    if (modelEnvironmentId === null) return;
+    setPick({ model, runtimeMode });
+    void navigation.navigate("BotModel");
+  };
   const trimmedName = name.trim();
   const isNew = existing === null;
 
@@ -121,6 +161,8 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
       color,
       instructions: instructions.trim(),
       ...(existing?.workspace ? { workspace: existing.workspace } : {}),
+      ...(model ? { model } : {}),
+      ...(runtimeMode ? { runtimeMode } : {}),
     };
     void savePreferences({
       transform: (current) => ({ bots: upsertBot(current.bots ?? [], saved) }),
@@ -214,6 +256,31 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
                   value={name}
                   onChangeText={setName}
                 />
+              </View>
+
+              <View className="gap-2">
+                <Text className="px-1 text-sm font-t3-medium text-foreground-muted">
+                  {gt({ context: "bot model setting" })`Model`}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={modelEnvironmentId === null}
+                  onPress={openModelPicker}
+                  className="min-h-12 justify-center rounded-2xl bg-grouped-card px-4 py-3 active:bg-subtle"
+                >
+                  <Text className="text-base text-foreground" numberOfLines={1}>
+                    {modelLabel}
+                  </Text>
+                </Pressable>
+                {model || runtimeMode ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setPick({ model: undefined, runtimeMode: undefined })}
+                    className="min-h-10 justify-center px-1"
+                  >
+                    <Text className="text-sm text-primary">{gt`Use default`}</Text>
+                  </Pressable>
+                ) : null}
               </View>
 
               <View className="gap-2">

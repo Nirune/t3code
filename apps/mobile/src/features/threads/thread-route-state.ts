@@ -9,6 +9,8 @@ export type NewTaskDraftRouteParams = {
   readonly draftId?: string | string[];
   readonly incomingShareId?: string | string[];
   readonly seedText?: string | string[];
+  /** The saved bot this draft was opened from, whose model and permissions it starts with. */
+  readonly botId?: string | string[];
 };
 
 export function isDraftThreadRoute(

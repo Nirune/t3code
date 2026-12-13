@@ -14310,5 +14310,7 @@
   "fdb07d6509f37d90": "Bot",
   "0cc52641d1a1a58c": "Bot löschen?",
   "83ca54a112dc7cc3": ["", ["name"], " löschen? Ordner und Dateien bleiben auf dem Server."],
-  "9d64a70a2c118473": "Löschen"
+  "9d64a70a2c118473": "Löschen",
+  "9093e36a47cc806b": "Standard",
+  "84fff6822757e01d": "Modell"
 }

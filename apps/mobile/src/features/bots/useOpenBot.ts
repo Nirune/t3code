@@ -19,6 +19,7 @@ export function useOpenBot() {
           environmentId: workspace.environmentId,
           projectId: workspace.projectId,
           title: bot.name,
+          botId: bot.id,
           // Only the first thread points at BOT.md; later ones find it through AGENTS.md. If BOT.md
           // could not be written, the instructions go in the composer themselves.
           seedText: workspace.botFile

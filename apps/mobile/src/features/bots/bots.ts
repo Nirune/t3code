@@ -1,4 +1,6 @@
 /** A saved chat persona: avatar, color, and the role instructions seeded into a new thread. */
+import { RuntimeMode, type ModelSelection } from "@t3tools/contracts";
+import * as Schema from "effect/Schema";
 
 export const BOT_AVATARS = ["circle", "squircle", "pill", "diamond", "drop", "hexagon"] as const;
 export type BotAvatar = (typeof BOT_AVATARS)[number];
@@ -31,6 +33,9 @@ export interface Bot {
   readonly color: string;
   readonly instructions: string;
   readonly workspace?: BotWorkspace;
+  /** What the bot's new threads start with; unset follows the project's defaults. */
+  readonly model?: ModelSelection;
+  readonly runtimeMode?: RuntimeMode;
 }
 
 export function isBotAvatar(value: unknown): value is BotAvatar {
@@ -64,6 +69,20 @@ export function botWorkspaceRoot(name: string): string {
   return `~/Bots/${slug || "bot"}`;
 }
 
+// Shallow on purpose: a model that is gone falls back at use, and rejecting it would drop every bot.
+function isBotModel(value: unknown): value is ModelSelection {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "instanceId" in value &&
+    typeof value.instanceId === "string" &&
+    "model" in value &&
+    typeof value.model === "string"
+  );
+}
+
+const isRuntimeMode = Schema.is(RuntimeMode);
+
 export function isBot(value: unknown): value is Bot {
   return (
     typeof value === "object" &&
@@ -80,7 +99,11 @@ export function isBot(value: unknown): value is Bot {
     isBotColor(value.color) &&
     "instructions" in value &&
     typeof value.instructions === "string" &&
-    (!("workspace" in value) || value.workspace === undefined || isBotWorkspace(value.workspace))
+    (!("workspace" in value) || value.workspace === undefined || isBotWorkspace(value.workspace)) &&
+    (!("model" in value) || value.model === undefined || isBotModel(value.model)) &&
+    (!("runtimeMode" in value) ||
+      value.runtimeMode === undefined ||
+      isRuntimeMode(value.runtimeMode))
   );
 }
 
