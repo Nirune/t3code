@@ -126,6 +126,18 @@ export function ThreadHeader(props: {
         ),
     });
   }
+  if (hasThread) {
+    actions.push({
+      accessibilityLabel: gt`Export as Markdown`,
+      icon: "square.and.arrow.up",
+      overflowOnly: true,
+      onPress: () =>
+        navigation.navigate("ThreadExport", {
+          environmentId,
+          threadId: ThreadId.make(String(props.gitControls.threadId)),
+        }),
+    });
+  }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
     actions.push({
       accessibilityLabel: gt`Open in ${{ editor: "Devin" }}`,

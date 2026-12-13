@@ -13367,5 +13367,13 @@
   ],
   "0c59ed9d7549eefc": "Notify me",
   "aa19635e937d7b03": "A thread finishes, fails, or needs your input.",
-  "153dca26049e2574": "Finished"
+  "153dca26049e2574": "Finished",
+  "c4ba4957c534ddd1": "Could not export",
+  "4a373ecac533c305": "Export as Markdown",
+  "3976e77122566767": "Range",
+  "9e7efc7aa9e65225": "Assistant",
+  "ba76742a1af89635": ["Share ", ["count"], " selected"],
+  "068f7114e4dfe083": "Tap the first message.",
+  "4c71b9b2d524604c": "Now tap the last one.",
+  "15abd476e037f070": "Loading earlier messages…"
 }

@@ -85,6 +85,15 @@ class T3NativeControlsModule : Module() {
       }
     }
 
+    AsyncFunction("saveToDocuments").Coroutine { uri: String, mimeType: String, name: String ->
+      val context = appContext.reactContext ?: error("The app is not active.")
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        withContext(Dispatchers.IO) { saveToDocuments(context, Uri.parse(uri), mimeType, name) }
+      } else {
+        error("Saving to Documents needs Android 10 or later.")
+      }
+    }
+
     OnActivityResult { _, (requestCode) ->
       if (requestCode == 7343) {
         filePreviewPromise?.resolve(null)
@@ -175,24 +184,56 @@ internal fun isConsumableLaunchIntent(
 private fun saveToMediaLibrary(context: Context, source: Uri, mimeType: String, name: String) {
   val video = mimeType.startsWith("video/")
   val kind = if (video) "video" else "image"
-  val resolver = context.contentResolver
-  val values = ContentValues().apply {
-    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-    put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-    put(
-      MediaStore.MediaColumns.RELATIVE_PATH,
-      "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/T3 Code"
-    )
-    put(MediaStore.MediaColumns.IS_PENDING, 1)
-  }
   val collection = if (video) {
     MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
   } else {
     MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
   }
+  copyIntoMediaStore(
+    context,
+    source,
+    collection,
+    mediaStoreValues(
+      name,
+      mimeType,
+      "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/T3 Code"
+    ),
+    kind
+  )
+}
+
+// Documents and Downloads take any file type from an app without a storage permission, too.
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun saveToDocuments(context: Context, source: Uri, mimeType: String, name: String) {
+  copyIntoMediaStore(
+    context,
+    source,
+    MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+    mediaStoreValues(name, mimeType, "${Environment.DIRECTORY_DOCUMENTS}/T3 Code"),
+    "file"
+  )
+}
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun mediaStoreValues(name: String, mimeType: String, folder: String) =
+  ContentValues().apply {
+    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+    put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+    put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
+    put(MediaStore.MediaColumns.IS_PENDING, 1)
+  }
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun copyIntoMediaStore(
+  context: Context,
+  source: Uri,
+  collection: Uri,
+  values: ContentValues,
+  kind: String
+) {
+  val resolver = context.contentResolver
   val target =
-    resolver.insert(collection, values)
-      ?: error("Could not create the $kind in the gallery.")
+    resolver.insert(collection, values) ?: error("Could not create the $kind.")
   runCatching {
     val input = resolver.openInputStream(source) ?: error("The $kind is no longer available.")
     input.use { from ->
