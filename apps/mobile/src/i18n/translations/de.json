@@ -14153,7 +14153,14 @@
     " % sollten jetzt verbraucht sein"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " läuft"], "other": [["count"], " laufen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " läuft"],
+        "other": [["count"], " laufen"]
+      }
+    ]
   ],
   "ed38905fcb789a13": [
     "Deine Sitzung auf ",
@@ -14277,5 +14284,28 @@
   "ba76742a1af89635": ["Share ", ["count"], " selected"],
   "068f7114e4dfe083": "Tap the first message.",
   "4c71b9b2d524604c": "Now tap the last one.",
-  "15abd476e037f070": "Loading earlier messages…"
+  "15abd476e037f070": "Loading earlier messages…",
+  "4dc931ebdd24c131": "Im Terminal einfügen",
+  "22bce906cfb793b2": "Neuer Bot",
+  "33c1c64b13b7c2ba": "Bot bearbeiten",
+  "9a7e3d8ac287ed6a": "Profil",
+  "41472abe629e396d": "Gedächtnis",
+  "70c6775a7feb7081": "Fähigkeiten",
+  "8b3f2dfbb06508cb": "Name",
+  "70c4276eea57cad1": "Bot-Name",
+  "8c2f71918b57f073": "Wie soll dieser Bot heißen?",
+  "2ffc6e2478c6f9ee": "Avatar",
+  "2a9d78bbd3989f03": "Farbe",
+  "95b1cd71dbdabcfd": "Rollenanweisungen",
+  "c86f2fc748857790": "Rollenanweisungen",
+  "22a89752ffbadb37": "Wobei soll dieser Bot helfen?",
+  "171a69bacaf2020d": "Als BOT.md im Ordner des Bots gespeichert. Neue Threads beginnen damit, sie zu lesen.",
+  "7113d83818d63d48": "Bot löschen",
+  "08f07152f78ddb5f": "Notizinhalt",
+  "317b20e4f30db956": "Noch keine Erinnerungen",
+  "e295489262c5a7be": "Noch keine Fähigkeiten",
+  "a53d0bb031f85d53": "Erstellen",
+  "953a39483d2b1317": "Arbeitsbereich erstellen",
+  "3245c3d5a462059a": ["", ["name"], " bearbeiten"],
+  "fdb07d6509f37d90": "Bot"
 }

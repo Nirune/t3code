@@ -62,6 +62,7 @@ import { makeTurnCommandMetadata } from "../../lib/commandMetadata";
 import {
   clearComposerDraftContent,
   getComposerDraftSnapshot,
+  setComposerDraftText,
   updateComposerDraftSettings,
   scheduleUnusedComposerAttachmentCleanup,
 } from "../../state/use-composer-drafts";
@@ -167,6 +168,7 @@ export function NewTaskDraftScreen(props: {
   };
   readonly draftId?: string;
   readonly incomingShareId?: string;
+  readonly seedText?: string;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -442,6 +444,19 @@ export function NewTaskDraftScreen(props: {
   ]);
 
   const lastInitialProjectRefRef = useRef(props.initialProjectRef);
+  // A bot's role instructions land in the composer once the flow's draft exists, and only once:
+  // the user may clear the text and keep editing the same draft.
+  const seededDraftKeyRef = useRef<string | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- seeds the route's bot prompt into the draft as soon as the flow creates it
+  useEffect(() => {
+    const draftKey = flow.draftKey;
+    if (props.seedText === undefined || draftKey === null) return;
+    if (seededDraftKeyRef.current === draftKey) return;
+    seededDraftKeyRef.current = draftKey;
+    if (getComposerDraftSnapshot(draftKey).text.trim() === "") {
+      setComposerDraftText(draftKey, props.seedText);
+    }
+  }, [props.seedText, flow.draftKey]);
   const initialPickerRef = useRef<"open" | "dismissed" | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- applies the route or catalog project to the draft once projects load, or opens the picker in the navigator

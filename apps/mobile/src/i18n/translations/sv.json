@@ -13961,7 +13961,14 @@
     " % använt vid det här laget"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " körs"], "other": [["count"], " körs"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körs"],
+        "other": [["count"], " körs"]
+      }
+    ]
   ],
   "ed38905fcb789a13": ["Din session på ", ["targetName"], " kan inte skapa parkopplingskoder."],
   "1ea17acfdb86b419": "Använd en parkopplingskod i stället",
@@ -14081,5 +14088,28 @@
   "ba76742a1af89635": ["Share ", ["count"], " selected"],
   "068f7114e4dfe083": "Tap the first message.",
   "4c71b9b2d524604c": "Now tap the last one.",
-  "15abd476e037f070": "Loading earlier messages…"
+  "15abd476e037f070": "Loading earlier messages…",
+  "4dc931ebdd24c131": "Klistra in i terminalen",
+  "22bce906cfb793b2": "Ny bot",
+  "33c1c64b13b7c2ba": "Redigera bot",
+  "9a7e3d8ac287ed6a": "Profil",
+  "41472abe629e396d": "Minne",
+  "70c6775a7feb7081": "Färdigheter",
+  "8b3f2dfbb06508cb": "Namn",
+  "70c4276eea57cad1": "Botnamn",
+  "8c2f71918b57f073": "Vad ska den här boten heta?",
+  "2ffc6e2478c6f9ee": "Avatar",
+  "2a9d78bbd3989f03": "Färg",
+  "95b1cd71dbdabcfd": "Rollinstruktioner",
+  "c86f2fc748857790": "Rollinstruktioner",
+  "22a89752ffbadb37": "Vad ska den här boten hjälpa till med?",
+  "171a69bacaf2020d": "Sparas som BOT.md i botens mapp. Nya trådar börjar med att läsa den.",
+  "7113d83818d63d48": "Ta bort bot",
+  "08f07152f78ddb5f": "Anteckningens innehåll",
+  "317b20e4f30db956": "Inga minnen än",
+  "e295489262c5a7be": "Inga färdigheter än",
+  "a53d0bb031f85d53": "Skapa",
+  "953a39483d2b1317": "Skapa arbetsyta",
+  "3245c3d5a462059a": ["Redigera ", ["name"]],
+  "fdb07d6509f37d90": "Bot"
 }
