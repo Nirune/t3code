@@ -1796,6 +1796,7 @@ function ThreadDetailBody(
           threadId={props.selectedThread.id}
           threadKey={selectedThreadKey}
           top={navigationHeaderHeight + 8}
+          history={props.historyControls}
         />
       ) : null}
 

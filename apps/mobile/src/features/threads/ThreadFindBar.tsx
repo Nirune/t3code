@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useResolveClassNames } from "uniwind";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from "react";
 import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -37,6 +37,14 @@ export function ThreadFindBar(props: {
   readonly threadId: ThreadId;
   readonly threadKey: string;
   readonly top: number;
+  readonly history:
+    | {
+        readonly hasMoreHistory: boolean;
+        readonly loading: boolean;
+        readonly error: string | null;
+        readonly onLoadEarlier: () => void;
+      }
+    | undefined;
 }) {
   const gt = useGT();
   const inputRef = useRef<TextInputInstance | null>(null);
@@ -72,7 +80,16 @@ export function ThreadFindBar(props: {
     void Haptics.selectionAsync();
     goTo(ids[(current + delta + ids.length) % ids.length]);
   };
-  const { threadKey } = props;
+  const { threadKey, history } = props;
+  // Only the loaded part of a long thread can be searched, so a query pages in the older messages.
+  const searchingOlder =
+    query.trim() !== "" && history?.hasMoreHistory === true && history.error === null;
+  const loadNextPage = searchingOlder && history?.loading === false;
+  const loadEarlier = useEffectEvent(() => history?.onLoadEarlier());
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pages in older messages one after another while a query is typed, so the search covers the whole thread
+  useEffect(() => {
+    if (loadNextPage) loadEarlier();
+  }, [loadNextPage]);
   const softColor = typeof soft === "string" ? withAlpha(soft, 0.16) : "";
   const strongColor = typeof strong === "string" ? withAlpha(strong, 0.45) : "";
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the active theme's highlight colors to the markdown views
@@ -124,7 +141,7 @@ export function ThreadFindBar(props: {
           onPress={openList}
         >
           <Text className="text-xs text-foreground-muted">
-            {`${ids.length === 0 ? 0 : current + 1}/${ids.length}`}
+            {`${ids.length === 0 ? 0 : current + 1}/${ids.length}${searchingOlder ? "+" : ""}`}
           </Text>
         </Pressable>
       )}
