@@ -4,7 +4,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import * as Haptics from "expo-haptics";
 import { T, useGT } from "gt-react-native";
-import { useRef, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Pressable, View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -15,6 +15,12 @@ import { SheetHeader } from "../../components/ui/SheetHeader";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { environmentThreadDetails } from "../../state/threads";
+import {
+  setThreadFindQuery,
+  subscribeThreadFindQuery,
+  threadFindQuery,
+} from "../../native/threadFindHighlight";
+import { setThreadFindMatch } from "./threadFind";
 import { requestThreadMessageJump } from "./threadMessageJump";
 import { searchThreadMessages, type ThreadMessageHit } from "./threadMessageSearch";
 
@@ -23,13 +29,16 @@ type ThreadMessageSearchTarget = {
   readonly threadId: ThreadId;
 };
 
-/** Lists a thread's prompts, or the messages matching a query, and jumps the thread to the one tapped. */
+/**
+ * The list behind the find bar: the thread's prompts, or the messages matching the shared query.
+ * The one tapped becomes the bar's current match and the thread scrolls to it.
+ */
 export function ThreadMessageSearchSheet({ route }: StaticScreenProps<ThreadMessageSearchTarget>) {
   const gt = useGT();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const inputRef = useRef<TextInputInstance | null>(null);
-  const [query, setQuery] = useState("");
+  const query = useSyncExternalStore(subscribeThreadFindQuery, threadFindQuery);
   const target = route.params;
   // The live items: the quiet structure drops assistant text.
   const items = useAtomValue(environmentThreadDetails.visibleTurnItemsAtom(target));
@@ -37,6 +46,7 @@ export function ThreadMessageSearchSheet({ route }: StaticScreenProps<ThreadMess
 
   const open = (hit: ThreadMessageHit) => {
     void Haptics.selectionAsync();
+    setThreadFindMatch(hit.messageId);
     requestThreadMessageJump(scopedThreadKey(target.environmentId, target.threadId), hit.messageId);
     navigation.goBack();
   };
@@ -52,7 +62,8 @@ export function ThreadMessageSearchSheet({ route }: StaticScreenProps<ThreadMess
             clearAccessibilityLabel={gt`Clear search`}
             placeholder={gt`Search messages`}
             value={query}
-            onChangeText={setQuery}
+            onChangeText={setThreadFindQuery}
+            autoFocus={query === ""}
           />
         </View>
         <LegendList

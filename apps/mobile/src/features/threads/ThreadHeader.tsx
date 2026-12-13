@@ -125,16 +125,6 @@ export function ThreadHeader(props: {
           scopedThreadKey(environmentId, ThreadId.make(String(props.gitControls.threadId))),
         ),
     });
-    actions.push({
-      accessibilityLabel: gt`Search in thread`,
-      icon: "list.number",
-      overflowOnly: true,
-      onPress: () =>
-        navigation.navigate("ThreadMessageSearch", {
-          environmentId,
-          threadId: ThreadId.make(String(props.gitControls.threadId)),
-        }),
-    });
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
     actions.push({
