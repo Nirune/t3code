@@ -7,9 +7,9 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AppBar } from "../../components/ui/AppBar";
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import { ScreenContent } from "../../components/ui/ScreenContent";
+import { SheetHeader } from "../../components/ui/SheetHeader";
 import { AsyncResult } from "effect/reactivity";
 import { useProjects } from "../../state/entities";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
@@ -138,17 +138,14 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
 
   return (
     <>
-      <AppBar
-        sheet
+      <SheetHeader
         title={isNew ? gt`New bot` : gt`Edit bot`}
-        hideBottomBorder
-        onBack={close}
+        onClose={close}
         confirm={{
           label: gt({ context: "verb, button" })`Save`,
           disabled: trimmedName.length === 0,
           onPress: handleSave,
         }}
-        optionsVersion={[trimmedName.length === 0]}
       />
       <ScreenContent>
         <ScrollView
