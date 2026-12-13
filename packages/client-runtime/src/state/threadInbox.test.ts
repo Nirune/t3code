@@ -97,6 +97,35 @@ describe("createInboxReturnTracker", () => {
     expect(tracker.returnedAt(thread("a", false))).toBe(14_500);
   });
 
+  it("holds a finished thread in Working until its completion is read, when asked to", () => {
+    const finished = (visited: string | null) => ({
+      ...thread("a", false),
+      lastVisitedAt: visited,
+      latestRun: {
+        runId: RunId.make("run-1"),
+        status: "completed" as const,
+        requestedAt: "2026-06-01T00:00:00.000Z",
+        startedAt: "2026-06-01T00:00:01.000Z",
+        completedAt: "2026-06-01T00:01:00.000Z",
+        assistantMessageId: null,
+      },
+    });
+    const tracker = createInboxReturnTracker({ holdUntilSeen: true });
+    tracker.observe([thread("a", true)]);
+    tracker.observe([finished("2026-06-01T00:00:30.000Z")]);
+    vi.advanceTimersByTime(60_000);
+    tracker.observe([finished("2026-06-01T00:00:30.000Z")]);
+    expect(tracker.isWorking(finished(null))).toBe(true);
+    expect(tracker.returnedAt(finished(null))).toBeUndefined();
+
+    // Reading it starts the usual grace, then it leaves.
+    tracker.observe([finished("2026-06-01T00:01:10.000Z")]);
+    expect(tracker.isWorking(finished(null))).toBe(true);
+    vi.advanceTimersByTime(2_000);
+    expect(tracker.isWorking(finished(null))).toBe(false);
+    expect(tracker.returnedAt(finished(null))).toBeDefined();
+  });
+
   it.each([{ hasPendingApprovals: true }, { pinnedAt: "2026-06-01T00:00:01Z" }])(
     "ends a grace immediately for attention or manual placement: %j",
     (change) => {

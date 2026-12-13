@@ -71,7 +71,7 @@ import {
   type PendingThreadOrder,
 } from "./threadOrder";
 
-export const threadListInboxReturns = createInboxReturnTracker();
+export const threadListInboxReturns = createInboxReturnTracker({ holdUntilSeen: true });
 
 export function resolveThreadListV2ProviderStack(
   thread: Pick<EnvironmentThreadShell, "providerInstanceHistory" | "modelSelection" | "runtime">,

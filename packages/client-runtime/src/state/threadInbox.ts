@@ -7,6 +7,7 @@ import {
   toSortableTimestamp,
 } from "./threadSort.ts";
 import { effectiveSnoozed } from "./threadSettled.ts";
+import { hasUnseenCompletion } from "./threadStatus.ts";
 
 type WorkingThreadInput = Pick<
   EnvironmentThreadShell,
@@ -175,6 +176,7 @@ type TrackedInboxThread = WorkingThreadInput &
       | "snoozedAt"
       | "snoozedUntil"
       | "pendingGuestMessageCount"
+      | "lastVisitedAt"
     >
   >;
 
@@ -199,7 +201,12 @@ const STALE_EXIT_MS = 60_000;
  * `observe` when the shells or the snapshot version change, or with null while the beta
  * is off. Its result stays fixed, so a list built from it can be cached.
  */
-export function createInboxReturnTracker() {
+export function createInboxReturnTracker(
+  options: {
+    /** A thread that finished while working stays in Working until its completion has been read. */
+    readonly holdUntilSeen?: boolean;
+  } = {},
+) {
   const keyOf = (thread: ThreadKeyInput) => `${thread.environmentId}:${thread.id}`;
   const states = new Map<
     string,
@@ -309,11 +316,26 @@ export function createInboxReturnTracker() {
         // Background work can return without a new completion, so keep its observed return time.
         const completedAt =
           endedAt !== previous?.endedAt ? endedAt : (previous.pending?.completedAt ?? null);
+        // Held for the reader, not the clock: it leaves once the completion is seen, after the usual grace.
+        const held =
+          options.holdUntilSeen === true &&
+          !actual &&
+          previous?.working === true &&
+          !actionable &&
+          !moved &&
+          !excluded &&
+          hasUnseenCompletion(thread);
         const pending =
-          !actual && previous?.working && !actionable && !moved && !excluded && !endedLongAgo
+          !held &&
+          !actual &&
+          previous?.working &&
+          !actionable &&
+          !moved &&
+          !excluded &&
+          !endedLongAgo
             ? { deadline: previous.pending?.deadline ?? at + WORKING_EXIT_GRACE_MS, completedAt }
             : null;
-        const working = actual || (pending !== null && pending.deadline > at);
+        const working = actual || held || (pending !== null && pending.deadline > at);
         if (previous?.working && !working) returns.set(key, completedAt ?? at);
         // A move seen after the return replaces it, whatever the client and server clocks say.
         const orderedAt = thread.activeOrderAt ?? null;
