@@ -20,6 +20,7 @@ export function ComposerModelControl(props: {
   readonly disabled?: boolean;
   readonly size?: "regular" | "large";
   readonly iconOnly?: boolean;
+  readonly pill?: boolean;
   readonly onPress: () => void;
 }) {
   const gt = useGT();
@@ -63,6 +64,7 @@ export function ComposerModelControl(props: {
         .filter(Boolean)
         .join(", ")}
       size={props.size}
+      pill={props.pill}
       disabled={props.disabled}
       emphasized
       renderIcon={(size) =>
