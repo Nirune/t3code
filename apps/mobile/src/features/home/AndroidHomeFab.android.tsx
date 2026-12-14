@@ -1,10 +1,5 @@
-import { use, useCallback, useRef, useState, type ComponentProps } from "react";
-import {
-  useWindowDimensions,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { use, useCallback, useState, type ComponentProps } from "react";
+import { useWindowDimensions, View } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollComposeButton } from "../../components/ScrollComposeButton.android";
 import {
@@ -12,8 +7,7 @@ import {
   type AndroidHomeFabLayout as SharedAndroidHomeFabLayout,
 } from "./AndroidHomeFab.shared";
 import { useWorkspaceState } from "../../state/workspace";
-import { FabScrollContext, FabSuppressionContext, FabTopContext } from "./FabScrollContext";
-import { updateFabScroll } from "./fab-scroll";
+import { FabSuppressionContext, FabTopContext } from "./FabScrollContext";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import {
   WorkspaceTabsContext,
@@ -39,7 +33,6 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
   const { fontScale } = useWindowDimensions();
   const [layoutWidth, setLayoutWidth] = useState<number | null>(null);
   const { state } = useWorkspaceState();
-  const [expanded, setExpanded] = useState(true);
   const { scale, fabSize } = useAndroidControlSizing();
   const enabledTabs = useEnabledNavigationTabs();
   const floatingWidth = props.paneWidth ?? layoutWidth;
@@ -50,17 +43,6 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
     : fabSize;
   const workspace = useWorkspaceTabControls();
   const keyboardVisible = useSoftKeyboardShowing();
-  const scrollState = useRef({ anchor: 0, expanded: true });
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    const next = updateFabScroll(
-      scrollState.current,
-      contentOffset.y,
-      contentSize.height - layoutMeasurement.height,
-    );
-    if (next.expanded !== scrollState.current.expanded) setExpanded(next.expanded);
-    scrollState.current = next;
-  };
 
   const parentAcquireSuppression = use(FabSuppressionContext);
   const [suppressedCount, setSuppressedCount] = useState(0);
@@ -106,19 +88,17 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
   return (
     <View className="flex-1" onLayout={(event) => setLayoutWidth(event.nativeEvent.layout.width)}>
       <WorkspaceTabsContext value={context}>
-        <FabScrollContext value={onScroll}>
-          <FabTopContext value={fabTop}>
-            <FabSuppressionContext value={suppressionContext}>
-              <SafeAreaInsetsContext value={contentInsets}>{props.children}</SafeAreaInsetsContext>
-            </FabSuppressionContext>
-          </FabTopContext>
-        </FabScrollContext>
+        <FabTopContext value={fabTop}>
+          <FabSuppressionContext value={suppressionContext}>
+            <SafeAreaInsetsContext value={contentInsets}>{props.children}</SafeAreaInsetsContext>
+          </FabSuppressionContext>
+        </FabTopContext>
       </WorkspaceTabsContext>
       {showFab ? (
         <ScrollComposeButton
           key={`${appearance.baseFontSize}:${fontScale}:${floatingWidth}`}
           size={size}
-          expanded={floatingTabsEnabled ? false : expanded}
+          expanded={false}
           onPress={props.onStartNewTask}
           className="absolute"
           style={

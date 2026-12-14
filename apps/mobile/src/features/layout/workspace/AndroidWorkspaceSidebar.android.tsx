@@ -24,6 +24,7 @@ import {
 } from "./WorkspaceTabsContext";
 import { WorkspaceTabPanes } from "./WorkspaceTabPanes";
 import { WorkspaceThreadSidebar } from "./WorkspaceThreadSidebar";
+import { BotsScreen } from "../../bots/BotsScreen";
 import { WorkspaceAppBarScope } from "../../../components/ui/WorkspaceAppBar.android";
 
 /** The Home route in the sidebar column: the selected tab's list. */
@@ -54,6 +55,10 @@ export function AndroidWorkspaceSidebar() {
           renderTab={(tab) =>
             tab === "threads" ? (
               <WorkspaceThreadSidebar />
+            ) : tab === "bots" ? (
+              <WorkspaceTabsContext value={context}>
+                <BotsScreen sidebar />
+              </WorkspaceTabsContext>
             ) : tab === "usage" || tab === "workflows" ? (
               <View className="flex-1 bg-screen" />
             ) : tab === "issues" ? (

@@ -125,6 +125,21 @@ export function removeBot(bots: ReadonlyArray<Bot>, botId: string): ReadonlyArra
   return bots.filter((entry) => entry.id !== botId);
 }
 
+/** Matches `scopedProjectKey` so a bot's workspace can be looked up from projects and threads. */
+export function botWorkspaceKey(environmentId: string, projectId: string): string {
+  return `${environmentId}:${projectId}`;
+}
+
+export function indexBotsByWorkspace(bots: ReadonlyArray<Bot>): ReadonlyMap<string, Bot> {
+  const map = new Map<string, Bot>();
+  for (const bot of bots) {
+    if (bot.workspace) {
+      map.set(botWorkspaceKey(bot.workspace.environmentId, bot.workspace.projectId), bot);
+    }
+  }
+  return map;
+}
+
 /** The file in a bot's workspace that holds its role instructions. */
 export const BOT_FILE = "BOT.md";
 

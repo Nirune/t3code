@@ -35,6 +35,7 @@ import { Button } from "../../components/ui/Button";
 import { useBarInset } from "../../components/ui/useBarInset";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import { useProjects } from "../../state/entities";
+import { useBotWorkspaceKeys } from "../bots/useBotWorkspaceKeys";
 import {
   searchThreadShellsAtom,
   steadyNavigationThreadShellsAtom,
@@ -170,15 +171,35 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const { fabSize } = useAndroidControlSizing();
   const workspace = useWorkspaceTabControls();
   const listRef = useRef<LegendListRef>(null);
-  const projects = useProjects();
+  const botWorkspaceKeys = useBotWorkspaceKeys();
+  const allProjects = useProjects();
+  const projects = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allProjects
+        : allProjects.filter(
+            (project) => !botWorkspaceKeys.has(scopedProjectKey(project.environmentId, project.id)),
+          ),
+    [allProjects, botWorkspaceKeys],
+  );
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
   const searching = props.searchQuery.trim().length > 0;
   // The workspace keeps a hidden sidebar mounted. Search results read live rows, so the held
   // list is off screen and catches up meanwhile.
   useThreadListOnScreen(tabActive && props.visible && !searching);
-  const threads = useAtomValueWhileVisible(
+  const allThreads = useAtomValueWhileVisible(
     searching ? searchThreadShellsAtom : steadyNavigationThreadShellsAtom,
     tabActive,
+  );
+  const threads = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allThreads
+        : allThreads.filter(
+            (thread) =>
+              !botWorkspaceKeys.has(scopedProjectKey(thread.environmentId, thread.projectId)),
+          ),
+    [allThreads, botWorkspaceKeys],
   );
   const selectedThreadKey = useSidebarRowThreadKey(props.selectedThreadKey);
   const { environments: workspaceEnvironments, state: catalogState } = useWorkspaceState();
@@ -201,7 +222,16 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     regenerateThreadTitle,
   } = threadListActions;
   const [selection, setSelection] = useState<ThreadSelectionState>(IDLE_THREAD_SELECTION);
-  const pendingTasks = usePendingNewTasks();
+  const allPendingTasks = usePendingNewTasks();
+  const pendingTasks = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allPendingTasks
+        : allPendingTasks.filter(
+            (task) => !botWorkspaceKeys.has(scopedProjectKey(task.environmentId, task.projectId)),
+          ),
+    [allPendingTasks, botWorkspaceKeys],
+  );
   const launchingThreads = useLaunchingThreads(threads);
   const activeNewTask = useActiveNewTask();
   const queuedThreadKeys = useQueuedThreadKeys();

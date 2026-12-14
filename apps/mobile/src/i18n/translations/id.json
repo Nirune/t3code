@@ -11233,6 +11233,10 @@
   "28c0be74dd5fad3b": "Segarkan thread yang diarsipkan",
   "ef5fd3138f95f318": "Tidak dapat memuat semua arsip",
   "26a8e439cedbce61": "Memuat arsip...",
+  "9093e36a47cc806b": "Bawaan",
+  "0cc52641d1a1a58c": "Hapus bot?",
+  "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
+  "9d64a70a2c118473": "Hapus",
   "22bce906cfb793b2": "Bot baru",
   "33c1c64b13b7c2ba": "Edit bot",
   "6981a79a41fb2188": "Simpan",
@@ -11242,6 +11246,7 @@
   "8b3f2dfbb06508cb": "Nama",
   "70c4276eea57cad1": "Nama bot",
   "8c2f71918b57f073": "Apa nama bot ini?",
+  "84fff6822757e01d": "Model",
   "2ffc6e2478c6f9ee": "Avatar",
   "2a9d78bbd3989f03": "Warna",
   "95b1cd71dbdabcfd": "Instruksi peran",
@@ -11254,8 +11259,34 @@
   "e295489262c5a7be": "Belum ada skill",
   "a53d0bb031f85d53": "Buat",
   "953a39483d2b1317": "Buat workspace",
+  "994985765c9d39a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat"],
+        "other": [["count"], " chat"]
+      }
+    ]
+  ],
+  "2c8a4a6cbbaed585": "Ketuk untuk chat",
   "3245c3d5a462059a": ["Edit ", ["name"]],
-  "fdb07d6509f37d90": "Bot",
+  "2e173236954b6b18": "Bot tersimpan",
+  "1b860f77fd99f982": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktif"],
+        "other": [["count"], " aktif"]
+      }
+    ]
+  ],
+  "c577da426a73e7e7": "Chat bot terbaru",
+  "d54d9fe600367459": "Buat bot pertamamu di atas untuk mulai ngobrol dengan persona tersimpan.",
+  "7c34399c1f5f3539": "Ketuk bot di atas untuk memulai chat baru.",
+  "97979066245a093e": ["Tampilkan ", ["count"], " lagi"],
+  "335b618abe07548f": "T3 Code, Bots",
   "f5e7433b460e2114": "Proyek belum ditambahkan",
   "b95d1b796e53bf8f": "Tutup browser",
   "08155183d8929aa3": "Kembali",
@@ -13958,7 +13989,9 @@
   "32dfb3ede9a2a65f": "Edit tab navigasi",
   "abea4309fea8f0d0": "Navigasi",
   "a7d580b66c9dff55": [["product"], ", ", ["title"]],
+  "698df94cfb830a1c": "Cari bot",
   "d818bb7d6e141dec": "Thread",
+  "d5b921ac2d86a739": "Bots",
   "266afba0a5935799": "Pull",
   "d25bb6870d32fe56": [
     "Dimulai",
@@ -14083,7 +14116,6 @@
   "649cf2b56d20bc6c": "Repository akan muncul di sini setelah thread ini mengubahnya.",
   "712008dc3d24f18f": "Thread ini belum punya worktree repository.",
   "c40dd083ef2241c1": "Tampilkan lebih sedikit",
-  "97979066245a093e": ["Tampilkan ", ["count"], " lagi"],
   "969c326dfa29e816": "Repository lain…",
   "81b1680c7d256484": ["Menambahkan worktree dari ", ["name"], "…"],
   "391e76391af3a049": "Tambahkan repository yang dilacak ke thread ini",
@@ -14107,10 +14139,5 @@
   "be0f04c06406a13d": "Percikan",
   "f325b33360bc51bb": "Cara baris Thinking bergerak saat model bernalar. Lampu, Otak, Bintang, dan Percikan tetap menyala setelah penalaran selesai.",
   "dfaef6a1d180ba7c": "Mengganti Thinking dengan kata yang berubah-ubah.",
-  "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan.",
-  "0cc52641d1a1a58c": "Hapus bot?",
-  "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
-  "9d64a70a2c118473": "Hapus",
-  "9093e36a47cc806b": "Bawaan",
-  "84fff6822757e01d": "Model"
+  "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan."
 }

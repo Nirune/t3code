@@ -4,9 +4,11 @@ import {
   BOT_AVATARS,
   BOT_COLORS,
   botIdentity,
-  createBotId,
-  isBot,
+  botWorkspaceKey,
   botWorkspaceRoot,
+  createBotId,
+  indexBotsByWorkspace,
+  isBot,
   noteNames,
   notePath,
   noteSlug,
@@ -89,6 +91,13 @@ describe("bot workspace", () => {
   test("names the folder after the bot", () => {
     expect(botWorkspaceRoot("Boy Ally")).toBe("~/Bots/boy-ally");
     expect(botWorkspaceRoot("  ")).toBe("~/Bots/bot");
+  });
+
+  test("indexes bots by their workspace key", () => {
+    const linked: Bot = { ...bot, workspace: { environmentId: "env-1", projectId: "proj-1" } };
+    const map = indexBotsByWorkspace([bot, linked]);
+    expect(map.size).toBe(1);
+    expect(map.get(botWorkspaceKey("env-1", "proj-1"))).toBe(linked);
   });
 
   test("tells the agent its name and where its role is", () => {

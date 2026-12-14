@@ -17,6 +17,8 @@ import {
 import { useThreadSearchHistory } from "./useThreadSearchHistory";
 
 import { useProjects } from "../../state/entities";
+import { scopedProjectKey } from "../../lib/scopedEntities";
+import { useBotWorkspaceKeys } from "../bots/useBotWorkspaceKeys";
 import {
   searchThreadShellsAtom,
   steadyNavigationThreadShellsAtom,
@@ -60,7 +62,17 @@ export function HomeRouteScreen() {
   const { layout, setPrimarySidebarSearchQuery, startNewTask } = useAdaptiveWorkspaceLayout();
   const { primarySidebarSearchQuery } = useWorkspacePaneState();
   const selectDetail = useSelectWorkspaceDetail();
-  const projects = useProjects();
+  const botWorkspaceKeys = useBotWorkspaceKeys();
+  const allProjects = useProjects();
+  const projects = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allProjects
+        : allProjects.filter(
+            (project) => !botWorkspaceKeys.has(scopedProjectKey(project.environmentId, project.id)),
+          ),
+    [allProjects, botWorkspaceKeys],
+  );
   // Stop rebuilding the streaming thread list while Thread covers Home.
   const visible = useHomeRouteVisible();
   const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
@@ -73,11 +85,21 @@ export function HomeRouteScreen() {
   useThreadListOnScreen(
     visible && !searching && (!layout.usesSplitView || Boolean(nativePrimaryColumn)),
   );
-  const threads = useLaunchingThreads(
+  const allThreads = useLaunchingThreads(
     useAtomValueWhileVisible(
       searching ? searchThreadShellsAtom : steadyNavigationThreadShellsAtom,
       visible,
     ),
+  );
+  const threads = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allThreads
+        : allThreads.filter(
+            (thread) =>
+              !botWorkspaceKeys.has(scopedProjectKey(thread.environmentId, thread.projectId)),
+          ),
+    [allThreads, botWorkspaceKeys],
   );
   const { environments: workspaceEnvironments, state: catalogState } = useWorkspaceState();
   const navigation = useNavigation();
@@ -129,7 +151,16 @@ export function HomeRouteScreen() {
     regenerateThreadTitle,
     unsettleThread,
   } = threadListActions;
-  const pendingTasks = usePendingNewTasks();
+  const allPendingTasks = usePendingNewTasks();
+  const pendingTasks = useMemo(
+    () =>
+      botWorkspaceKeys.size === 0
+        ? allPendingTasks
+        : allPendingTasks.filter(
+            (task) => !botWorkspaceKeys.has(scopedProjectKey(task.environmentId, task.projectId)),
+          ),
+    [allPendingTasks, botWorkspaceKeys],
+  );
   const { openPendingTask, confirmDeletePendingTask } =
     usePendingTaskListActions(selectThreadRoute);
   const environments = homeListFilterEnvironments(workspaceEnvironments);
