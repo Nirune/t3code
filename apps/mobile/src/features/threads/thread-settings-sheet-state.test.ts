@@ -109,6 +109,23 @@ describe("thread settings sheet state", () => {
     expect(pending?.selection).toEqual(withRememberedModelOptions(pressed.selection));
   });
 
+  it("preserves staged option edits when pressing the already staged model again", () => {
+    const pressed = modelOption("gpt-other");
+    const staged = {
+      ...pressed,
+      selection: { ...pressed.selection, options: [{ id: "effort", value: "high" }] },
+    };
+
+    const next = pendingModelAfterPress({
+      current: staged,
+      pressed,
+      pressedIsApplied: false,
+      restoreSelection: withRememberedModelOptions,
+    });
+
+    expect(next).toBe(staged);
+  });
+
   it("cannot select a model after sign-out removes it from the catalog", () => {
     const pending = modelOption("gemini-native");
     const group = { providerKey: "codex", providerLabel: "Codex", models: [pending] };

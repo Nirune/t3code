@@ -12,8 +12,10 @@ import { InspectorCloseContext } from "../../features/layout/inspector-bar-store
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { AndroidHeaderIconButton, AndroidScreenHeader } from "./AndroidScreenHeader.android";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
+import { AppActivityIndicator } from "./AppActivityIndicator";
 import { SymbolView } from "./AppSymbol";
 import { AppText } from "./AppText";
+import { IconButton } from "./IconButton";
 import { ScreenHeaderButton } from "./ScreenHeaderButton.android";
 import { Button } from "./Button";
 import { SearchField } from "./SearchField";
@@ -200,15 +202,38 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     </AndroidAnchoredMenu>
   ));
   const confirmButton = props.confirm ? (
-    <View className="self-center">
-      <Button
-        label={props.confirm.label}
-        tone="text"
-        loading={props.confirm.loading}
-        disabled={props.confirm.disabled}
-        onPress={props.confirm.onPress}
-      />
-    </View>
+    props.confirm.icon ? (
+      <View className="self-center pl-1 pr-2">
+        {props.confirm.loading ? (
+          <View
+            accessible
+            accessibilityLabel={props.confirm.label}
+            accessibilityState={{ busy: true }}
+            className="size-12 items-center justify-center"
+          >
+            <AppActivityIndicator colorClassName="accent-header-foreground" />
+          </View>
+        ) : (
+          <IconButton
+            accessibilityLabel={props.confirm.label}
+            icon={props.confirm.icon}
+            variant="primary"
+            disabled={props.confirm.disabled}
+            onPress={props.confirm.onPress}
+          />
+        )}
+      </View>
+    ) : (
+      <View className="self-center">
+        <Button
+          label={props.confirm.label}
+          tone="text"
+          loading={props.confirm.loading}
+          disabled={props.confirm.disabled}
+          onPress={props.confirm.onPress}
+        />
+      </View>
+    )
   ) : null;
   const options =
     props.embedded || props.sheet ? null : (

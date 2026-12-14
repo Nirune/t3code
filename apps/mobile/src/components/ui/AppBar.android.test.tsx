@@ -7,15 +7,17 @@ vi.mock("react-native", () => ({
   Keyboard: { dismiss: () => {} },
   BackHandler: { addEventListener: () => ({ remove: () => {} }) },
 }));
-const useIsFocusedMock = vi.fn<() => boolean>(() => {
+const throwMissingNavigation = () => {
   throw new Error("Couldn't find a navigation object.");
-});
+};
+const useIsFocusedMock = vi.fn<() => boolean>(throwMissingNavigation);
 // React Navigation throws this outside a navigator, as for the Arrange threads sheet.
 vi.mock("@react-navigation/native", () => ({
   useIsFocused: () => useIsFocusedMock(),
 }));
 vi.mock("./AndroidScreenHeader.android", () => ({
   AndroidScreenHeader: (props: { readonly title: string }) => <h1>{props.title}</h1>,
+  AndroidHeaderIconButton: () => null,
 }));
 vi.mock("./WorkspaceAppBar.android", () => ({
   useHasWorkspaceAppBar: () => false,
@@ -31,6 +33,24 @@ vi.mock("./ScreenHeaderButton.android", () => ({
     readonly accessibilityLabel: string;
     readonly disabled?: boolean;
   }) => <button aria-label={props.accessibilityLabel} disabled={props.disabled} />,
+}));
+vi.mock("./AppActivityIndicator", () => ({ AppActivityIndicator: () => null }));
+vi.mock("./IconButton", () => ({
+  IconButton: (props: {
+    readonly accessibilityLabel: string;
+    readonly icon: string;
+    readonly variant?: string;
+    readonly disabled?: boolean;
+    readonly onPress?: () => void;
+  }) => (
+    <button
+      aria-label={props.accessibilityLabel}
+      data-icon={props.icon}
+      data-variant={props.variant}
+      disabled={props.disabled}
+      onClick={props.onPress}
+    />
+  ),
 }));
 vi.mock("./SearchField", () => ({ SearchField: () => null }));
 vi.mock("./AppSymbol", () => ({ SymbolView: () => null }));
@@ -65,6 +85,7 @@ function render(node: ReactNode) {
 afterEach(() => {
   for (const root of roots.splice(0)) act(() => root.unmount());
   document.body.innerHTML = "";
+  useIsFocusedMock.mockImplementation(throwMissingNavigation);
 });
 
 it("renders a sheet bar without search outside a navigation container", () => {
@@ -88,4 +109,25 @@ it("keeps the refresh button while searching in a bottom sheet", () => {
 
   const refresh = container.querySelector<HTMLButtonElement>('[aria-label="Refresh branches"]');
   expect(refresh?.disabled).toBe(true);
+});
+
+it("renders a primary icon confirm button beside inline search when confirm.icon is set", () => {
+  useIsFocusedMock.mockReturnValue(true);
+  const onConfirm = vi.fn();
+  const container = render(
+    <AppBar
+      title=""
+      onClose={() => {}}
+      search={{ mode: "inline", placeholder: "Find a model", value: "", onChangeText: () => {} }}
+      confirm={{ label: "Save", icon: "checkmark", onPress: onConfirm }}
+    />,
+  );
+
+  const confirm = container.querySelector<HTMLButtonElement>('[aria-label="Save"]');
+  expect(confirm?.dataset.icon).toBe("checkmark");
+  expect(confirm?.dataset.variant).toBe("primary");
+  act(() => {
+    confirm?.click();
+  });
+  expect(onConfirm).toHaveBeenCalledTimes(1);
 });

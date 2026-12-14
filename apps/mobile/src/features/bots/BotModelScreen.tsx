@@ -35,7 +35,9 @@ export function BotModelScreen() {
   const selected = pick.model ?? null;
   const models = buildModelOptions(config, selected, undefined, pick.projectId);
   const update = (patch: Partial<BotModelPick>) =>
-    appAtomRegistry.set(botModelPickAtom, { ...pick, ...patch });
+    appAtomRegistry.update(botModelPickAtom, (current) =>
+      current ? { ...current, ...patch } : current,
+    );
 
   return (
     <ThreadSettingsPickerScreen

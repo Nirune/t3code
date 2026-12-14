@@ -55,6 +55,8 @@ export interface AppBarConfirm {
   readonly onPress: () => void;
   readonly disabled?: boolean;
   readonly loading?: boolean;
+  /** Android: renders a prominent icon button instead of a text button. */
+  readonly icon?: AppSymbolName;
 }
 
 export interface AppBarSearch {
