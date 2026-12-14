@@ -11,6 +11,19 @@ import {
   sessionGrantsScope,
 } from "@t3tools/contracts";
 import {
+  activeModifiers,
+  createTerminalPasteSession,
+  hostPlatformFromOs,
+  NO_MODIFIERS,
+  resolveModifiedTerminalInput,
+  spendModifiers,
+  tapModifier,
+  terminalBracketedPasteEnabled,
+  type HostPlatform,
+  type PendingModifier,
+  type TerminalModifiers,
+} from "@t3tools/client-runtime/mobile-terminal-input";
+import {
   terminalOutputReplay,
   type KnownTerminalSession,
 } from "@t3tools/client-runtime/state/terminal";
@@ -88,19 +101,6 @@ import {
   resolveTerminalSessionLabel,
   type TerminalMenuSession,
 } from "./terminalMenu";
-import {
-  hostPlatformFromOs,
-  resolveModifiedTerminalInput,
-  terminalBracketedPasteEnabled,
-  type HostPlatform,
-  NO_MODIFIERS,
-  activeModifiers,
-  spendModifiers,
-  tapModifier,
-  type PendingModifier,
-  type TerminalModifiers,
-} from "./terminalInput";
-import { createTerminalPasteSession } from "./terminalPaste";
 import { cacheTerminalGridSize, getCachedTerminalGridSize } from "./terminalUiState";
 import { getKeyboardShowEpoch, subscribeKeyboardShowing } from "./terminalKeyboardShowing";
 

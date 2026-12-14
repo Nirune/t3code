@@ -478,7 +478,7 @@ export function createTerminalSession(
     )
       return;
     if (!promptSeen) {
-      // @effect-diagnostics-next-line globalTimers:off - The session is driven by atoms, with no Effect fiber to sleep in.
+      // oxlint-disable-next-line effecttsgo/global-timers -- The session is driven by atoms, with no Effect fiber to sleep in.
       promptTimer ??= setTimeout(() => {
         promptSeen = true;
         releaseInitialInput();
