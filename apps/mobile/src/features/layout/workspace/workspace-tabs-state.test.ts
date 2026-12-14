@@ -14,6 +14,7 @@ import {
 } from "./floating-workspace-tabs";
 import {
   initialWorkspaceTabsState,
+  workspaceTabOf,
   workspaceTabsReducer,
   type WorkspaceTab,
   type WorkspaceTabsState,
@@ -49,6 +50,14 @@ describe("workspace root navigation", () => {
       scrollOffset: 240,
       searchMode: "active",
     });
+  });
+
+  it("keeps threads opened from the Bots tab on the Bots tab", () => {
+    expect(workspaceTabOf("Thread", "bots")).toBe("bots");
+    expect(workspaceTabOf("Thread", "threads")).toBe("threads");
+    expect(workspaceTabOf("Thread")).toBe("threads");
+    expect(workspaceTabOf("PullRequest", "bots")).toBe("pullRequests");
+    expect(workspaceTabOf("Issue", "bots")).toBe("issues");
   });
 });
 
