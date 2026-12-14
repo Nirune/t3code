@@ -10,7 +10,6 @@ import {
 import { Atom } from "effect/reactivity";
 
 import { buildModelOptions, groupByProvider } from "../../lib/modelOptions";
-import { resolveProviderOptionDescriptors } from "../../lib/providerOptions";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { ThreadSettingsPickerScreen } from "../threads/ThreadSettingsSheet";
@@ -35,11 +34,6 @@ export function BotModelScreen() {
 
   const selected = pick.model ?? null;
   const models = buildModelOptions(config, selected, undefined, pick.projectId);
-  const option = models.find(
-    (entry) =>
-      entry.selection.instanceId === selected?.instanceId &&
-      entry.selection.model === selected.model,
-  );
   const update = (patch: Partial<BotModelPick>) =>
     appAtomRegistry.set(botModelPickAtom, { ...pick, ...patch });
 
@@ -53,10 +47,6 @@ export function BotModelScreen() {
       prompt=""
       onPromptChange={() => {}}
       onSelectModel={(entry) => update({ model: entry.selection })}
-      optionDescriptors={resolveProviderOptionDescriptors({
-        capabilities: option?.capabilities,
-        selections: selected?.options,
-      })}
       onUpdateOptionSelections={(options) => {
         if (pick.model) update({ model: { ...pick.model, options } });
       }}
