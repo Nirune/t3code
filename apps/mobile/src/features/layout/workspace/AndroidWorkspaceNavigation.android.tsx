@@ -45,6 +45,7 @@ export const ANDROID_WORKSPACE_RAIL_WIDTH = 72;
 interface NativeNavigationProps extends ViewProps {
   readonly rail: boolean;
   readonly floating: boolean;
+  readonly profileSettingsIcon: boolean;
   readonly tabs: readonly string[];
   readonly tabTitles: Readonly<Record<string, string>>;
   readonly expandedTabTitles: Readonly<Record<string, string>>;
@@ -148,6 +149,7 @@ export function AndroidWorkspaceNavigation(props: {
       <NativeNavigation
         rail={rail}
         floating={floating}
+        profileSettingsIcon={chatStyle && !rail}
         tabs={tabs}
         tabTitles={Object.fromEntries(tabs.map((tab) => [tab, m(tabTitles[tab])]))}
         expandedTabTitles={{ pullRequests: gt`Pull requests` }}

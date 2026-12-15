@@ -87,6 +87,9 @@ class T3WorkspaceNavigationModule : Module() {
         view.clipChildren = !value
       }
       Prop("rail") { view: T3WorkspaceNavigationView, value: Boolean -> view.rail = value }
+      Prop("profileSettingsIcon") { view: T3WorkspaceNavigationView, value: Boolean ->
+        view.profileSettingsIcon = value
+      }
       Prop("dark") { view: T3WorkspaceNavigationView, value: Boolean -> view.dark = value }
       Prop("textScale") { view: T3WorkspaceNavigationView, value: Float -> view.textScale = value }
       Prop("newEnabled") { view: T3WorkspaceNavigationView, value: Boolean ->
@@ -142,6 +145,7 @@ class T3WorkspaceNavigationView(
   var selectedTab by mutableStateOf("threads")
   var rail by mutableStateOf(false)
   var floating by mutableStateOf(false)
+  var profileSettingsIcon by mutableStateOf(false)
   var dark by mutableStateOf(false)
   var textScale by mutableStateOf(1f)
   var newEnabled by mutableStateOf(false)
@@ -441,7 +445,7 @@ class T3WorkspaceNavigationView(
       "issues" -> R.drawable.t3_issues
       "workflows" -> R.drawable.t3_workflows
       "usage" -> R.drawable.t3_usage
-      else -> R.drawable.t3_settings
+      else -> if (profileSettingsIcon) R.drawable.t3_profile else R.drawable.t3_settings
     }
   )
 
