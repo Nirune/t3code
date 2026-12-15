@@ -83,6 +83,14 @@ import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
 import { showMoreOlderSettled } from "../../state/olderSettledShelf";
 import { useThreadRowLayout, useThreadSwipes } from "../threads/thread-row-layout";
+import { useIsChatStyle } from "../../state/ui-style";
+import {
+  ChatFilterChipsBar,
+  computeChatFilterCounts,
+  computeChatFolderSummaries,
+  filterThreadsForChatFilter,
+  type ChatListFilter,
+} from "../threads/chat-list-helpers";
 import {
   renderThreadListV2ProjectFolderRow,
   ThreadListV2GroupHeader,
@@ -491,6 +499,12 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListV2ShelfPreferences();
+  const isChatStyle = useIsChatStyle();
+  const [chatFilter, setChatFilter] = useState<ChatListFilter>("all");
+  const activeChatFilter: ChatListFilter = isChatStyle && !sidebarSurface ? chatFilter : "all";
+  const showChatFilterBar = isChatStyle && !sidebarSurface && !hasSearchQuery;
+  const projectFoldersEnabled =
+    isChatStyle && !sidebarSurface ? activeChatFilter === "folders" : boringSidebarEnabled;
   const [readListedThreadGroups] = useState(createListedThreadGroupsCache);
   const listedThreadGroups = readListedThreadGroups(props.threads);
   const {
@@ -500,7 +514,7 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleShowAll: toggleProjectFolderShowAll,
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
-    enabled: boringSidebarEnabled,
+    enabled: projectFoldersEnabled,
     projectScopes,
     threads: props.threads,
     filterScope: v2ScopedProjectGroup,
@@ -521,6 +535,44 @@ export function HomeScreen(props: HomeScreenProps) {
     activeReorderEnvironmentIds,
     titleRegenerationEnvironmentIds,
   } = listEnvironments;
+  const chatScopedThreads =
+    props.selectedEnvironmentId === null
+      ? props.threads
+      : props.threads.filter((thread) => thread.environmentId === props.selectedEnvironmentId);
+  const chatFilterCounts = showChatFilterBar
+    ? computeChatFilterCounts({
+        threads: chatScopedThreads,
+        now,
+        snoozeEnvironmentIds,
+        settlementEnvironmentIds,
+      })
+    : { needsYou: 0, working: 0, snoozed: 0 };
+  const chatFolderSummaries =
+    isChatStyle && !sidebarSurface && projectFoldersEnabled
+      ? computeChatFolderSummaries({
+          scopes: projectScopes,
+          threads: chatScopedThreads,
+          now,
+          snoozeEnvironmentIds,
+          settlementEnvironmentIds,
+        })
+      : undefined;
+  const filteredV2Threads =
+    isChatStyle && !sidebarSurface
+      ? filterThreadsForChatFilter({
+          threads: props.threads,
+          filter: activeChatFilter,
+          now,
+          snoozeEnvironmentIds,
+          settlementEnvironmentIds,
+        })
+      : props.threads;
+  const filteredPendingTasks =
+    activeChatFilter === "needsYou" ||
+    activeChatFilter === "working" ||
+    activeChatFilter === "snoozed"
+      ? []
+      : props.pendingTasks;
   const rowPermissionsByEnvironmentId = useAtomValue(threadRowPermissionsAtom);
   const { locale: snoozeMenuLocale, presetsByEnvironment: resolvedSnoozePresets } =
     useThreadListV2SnoozePresets(snoozePresetsByEnvironmentId, now);
@@ -533,8 +585,8 @@ export function HomeScreen(props: HomeScreenProps) {
     olderSettledShelf,
     olderSettledFailed,
   } = useThreadListV2({
-    threads: props.threads,
-    pendingTasks: props.pendingTasks,
+    threads: filteredV2Threads,
+    pendingTasks: filteredPendingTasks,
     environmentId: props.selectedEnvironmentId,
     projectRefs: v2ScopedProjectGroup === null ? null : v2ScopedProjectGroup.projectRefs,
     searchQuery: props.searchQuery,
@@ -556,7 +608,7 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfExpanded,
     workingShelfAtTop,
     projectFolders,
-    snoozedShelfExpanded,
+    snoozedShelfExpanded: activeChatFilter === "snoozed" ? true : snoozedShelfExpanded,
     settledShelfExpanded,
     selectedThreadKey,
     toggledGroupKeys,
@@ -727,6 +779,7 @@ export function HomeScreen(props: HomeScreenProps) {
       return renderThreadListV2ProjectFolderRow({
         item,
         scopeByKey: folderScopeByKey,
+        ...(chatFolderSummaries ? { chatSummaryByKey: chatFolderSummaries } : {}),
         resolveNewThreadProject: (scope) =>
           resolveNewThreadProject(
             scope,
@@ -893,6 +946,9 @@ export function HomeScreen(props: HomeScreenProps) {
     threadSearchMatchByKey,
     rowLayout,
     threadSwipes,
+    isChatStyle,
+    activeChatFilter,
+    chatFolderSummaries,
   };
 
   // A hidden list gets no layout, so it never reports its rows as laid out.
@@ -982,6 +1038,13 @@ export function HomeScreen(props: HomeScreenProps) {
   const v2ListHeader = (
     <>
       {listHeader}
+      {showChatFilterBar ? (
+        <ChatFilterChipsBar
+          selected={activeChatFilter}
+          counts={chatFilterCounts}
+          onSelect={setChatFilter}
+        />
+      ) : null}
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
@@ -1055,6 +1118,16 @@ export function HomeScreen(props: HomeScreenProps) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface="screen">
+          {showChatFilterBar ? (
+            <View>
+              {listHeader}
+              <ChatFilterChipsBar
+                selected={activeChatFilter}
+                counts={chatFilterCounts}
+                onSelect={setChatFilter}
+              />
+            </View>
+          ) : null}
           <View
             className="flex-1 items-center justify-center px-4"
             style={{ paddingBottom: insets.bottom }}

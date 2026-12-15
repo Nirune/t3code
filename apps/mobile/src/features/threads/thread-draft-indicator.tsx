@@ -18,9 +18,29 @@ const threadHasDraftAtom = Atom.family((threadKey: string) =>
   }),
 );
 
+const threadDraftPreviewAtom = Atom.family((threadKey: string) =>
+  Atom.make((get) => {
+    const draft = get(composerDraftsAtom)[threadKey];
+    if (draft === undefined) return null;
+    const firstLine = draft.text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0);
+    return firstLine ?? null;
+  }),
+);
+
 /** Whether the thread's composer holds a message that was never sent. */
 export function useThreadHasDraft(environmentId: EnvironmentId, threadId: ThreadId): boolean {
   return useAtomValue(threadHasDraftAtom(scopedThreadKey({ environmentId, threadId })));
+}
+
+/** First non-empty line of the thread's unsent draft text, or null. */
+export function useThreadDraftPreview(
+  environmentId: EnvironmentId,
+  threadId: ThreadId,
+): string | null {
+  return useAtomValue(threadDraftPreviewAtom(scopedThreadKey({ environmentId, threadId })));
 }
 
 /** A document glyph and "Draft", at the row's muted colors, for a thread with an unsent message. */
