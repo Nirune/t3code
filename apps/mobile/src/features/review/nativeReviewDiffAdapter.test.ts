@@ -281,4 +281,32 @@ describe("buildNativeReviewDiffData word comparison bound", () => {
     expect(data.commentTargetsByRowId.size).toBe(40_000);
     expect(data.commentTargetsByRowId.get(lines.at(-1)!.id)?.lineIndex).toBe(39_999);
   });
+
+  it("caps total serialized rows across many large files while keeping every file header", () => {
+    const patch = Array.from({ length: 12 }, (_, fileIndex) => {
+      const lines = Array.from(
+        { length: 6_000 },
+        (_, lineIndex) => `+  "key_${fileIndex}_${lineIndex}": "value ${lineIndex}",`,
+      );
+      return [
+        `diff --git a/locale_${fileIndex}.json b/locale_${fileIndex}.json`,
+        `--- a/locale_${fileIndex}.json`,
+        `+++ b/locale_${fileIndex}.json`,
+        `@@ -0,0 +1,${lines.length} @@`,
+        ...lines,
+      ].join("\n");
+    }).join("\n");
+
+    const parsedDiff = buildReviewParsedDiff(patch, "multi-file-total-bound");
+    const data = buildNativeReviewDiffData(parsedDiff);
+
+    const fileHeaders = data.rows.filter((row) => row.kind === "file");
+    const lineRows = data.rows.filter((row) => row.kind === "line");
+    const noticeRows = data.rows.filter((row) => row.kind === "notice");
+
+    expect(fileHeaders).toHaveLength(12);
+    expect(lineRows.length).toBeLessThanOrEqual(50_000);
+    expect(lineRows.length).toBeGreaterThan(40_000);
+    expect(noticeRows).toHaveLength(12);
+  });
 });

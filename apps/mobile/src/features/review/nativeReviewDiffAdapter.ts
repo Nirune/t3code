@@ -24,8 +24,10 @@ const NATIVE_REVIEW_MAX_WORD_DIFF_RANGE_COUNT = 4;
 const NATIVE_REVIEW_MAX_WORD_DIFF_COVERAGE = 0.45;
 // Keep eager word matching within the old 2,000-row budget while retaining more rendered rows.
 const NATIVE_REVIEW_MAX_WORD_DIFF_COMPARISONS = 1_000;
-// Bound the rows serialized to the native heap before mapping and word matching.
-const NATIVE_REVIEW_MAX_FILE_ROWS = 100_000;
+// Bound both per-file and total rows serialized to the native heap across multi-file diffs.
+const NATIVE_REVIEW_MAX_FILE_ROWS = 50_000;
+const NATIVE_REVIEW_MAX_TOTAL_ROWS = 50_000;
+const NATIVE_REVIEW_MIN_FAIR_FILE_ROWS = 200;
 const TRUNCATED_FILE_NOTICE = msg("This diff is too large to show in full.");
 const NATIVE_HEX_COLOR = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})([\da-f]{2})?$/i;
 const NATIVE_RGBA_COLOR =
@@ -444,9 +446,15 @@ function mapLineRow(
   };
 }
 
-function prepareFileRows(file: ReviewRenderableFile): PreparedNativeReviewFileRows {
-  const cached = nativeReviewFileRowsCache.get(file);
-  if (cached) return cached;
+function prepareFileRows(
+  file: ReviewRenderableFile,
+  maxRows = NATIVE_REVIEW_MAX_FILE_ROWS,
+): PreparedNativeReviewFileRows {
+  const effectiveMaxRows = Math.max(0, Math.min(maxRows, NATIVE_REVIEW_MAX_FILE_ROWS));
+  if (effectiveMaxRows === NATIVE_REVIEW_MAX_FILE_ROWS) {
+    const cached = nativeReviewFileRowsCache.get(file);
+    if (cached) return cached;
+  }
   const commentTargetsByRowId = new Map<string, NativeReviewDiffCommentTarget>();
   const rowIdByCommentLineId = new Map<string, string>();
   const rows: NativeReviewDiffRow[] = [
@@ -463,9 +471,7 @@ function prepareFileRows(file: ReviewRenderableFile): PreparedNativeReviewFileRo
   ];
 
   const sourceRows =
-    file.rows.length > NATIVE_REVIEW_MAX_FILE_ROWS
-      ? file.rows.slice(0, NATIVE_REVIEW_MAX_FILE_ROWS)
-      : file.rows;
+    file.rows.length > effectiveMaxRows ? file.rows.slice(0, effectiveMaxRows) : file.rows;
   const lineRows = sourceRows.filter((row): row is ReviewRenderableLineRow => row.kind === "line");
   let lineIndex = 0;
   sourceRows.forEach((row, rowIndex) => {
@@ -513,7 +519,9 @@ function prepareFileRows(file: ReviewRenderableFile): PreparedNativeReviewFileRo
     rowIdByCommentLineId,
     commentedRows: null,
   };
-  nativeReviewFileRowsCache.set(file, prepared);
+  if (effectiveMaxRows === NATIVE_REVIEW_MAX_FILE_ROWS) {
+    nativeReviewFileRowsCache.set(file, prepared);
+  }
   return prepared;
 }
 
@@ -587,7 +595,32 @@ function prepareNativeReviewDiffData(parsedDiff: ReviewParsedDiff): PreparedNati
   }));
   const commentTargetsByRowId = new Map<string, NativeReviewDiffCommentTarget>();
   const rowIdByCommentLineId = new Map<string, string>();
-  const fileRows = parsedDiff.files.map(prepareFileRows);
+  let totalSourceRows = 0;
+  let filesWithRows = 0;
+  for (const file of parsedDiff.files) {
+    if (file.rows.length > 0) {
+      totalSourceRows += Math.min(file.rows.length, NATIVE_REVIEW_MAX_FILE_ROWS);
+      filesWithRows += 1;
+    }
+  }
+  const fileRows: PreparedNativeReviewFileRows[] = [];
+  if (totalSourceRows <= NATIVE_REVIEW_MAX_TOTAL_ROWS) {
+    for (const file of parsedDiff.files) {
+      fileRows.push(prepareFileRows(file));
+    }
+  } else {
+    const fairPerFileCap = Math.max(
+      NATIVE_REVIEW_MIN_FAIR_FILE_ROWS,
+      Math.floor(NATIVE_REVIEW_MAX_TOTAL_ROWS / Math.max(1, filesWithRows)),
+    );
+    let remainingBudget = NATIVE_REVIEW_MAX_TOTAL_ROWS;
+    for (const file of parsedDiff.files) {
+      const cap = file.rows.length === 0 ? 0 : Math.min(fairPerFileCap, remainingBudget);
+      const prepared = prepareFileRows(file, cap);
+      fileRows.push(prepared);
+      remainingBudget = Math.max(0, remainingBudget - Math.min(file.rows.length, cap));
+    }
+  }
   for (const file of fileRows) {
     for (const [rowId, target] of file.commentTargetsByRowId) {
       commentTargetsByRowId.set(rowId, target);

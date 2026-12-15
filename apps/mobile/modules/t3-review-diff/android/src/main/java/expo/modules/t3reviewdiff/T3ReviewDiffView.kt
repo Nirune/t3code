@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.util.JsonReader
+import android.util.JsonToken
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -17,6 +19,7 @@ import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.StringReader
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -229,11 +232,7 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
     val contentKey = contentResetKey
     payloadDecodeExecutor.execute {
       try {
-        val payload = JSONObject(value)
-        val resetKey = payload.optString("resetKey")
-        val decodedTokens = parseTokensObject(
-          payload.optJSONObject("tokensByRowId") ?: JSONObject(),
-        )
+        val (resetKey, decodedTokens) = parseTokensPatch(value)
         post {
           if (contentKey != contentResetKey ||
             (resetKey.isNotEmpty() && resetKey != tokensResetKey)
@@ -247,6 +246,8 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
           completion(true)
         }
       } catch (_: Exception) {
+        post { completion(false) }
+      } catch (_: OutOfMemoryError) {
         post { completion(false) }
       }
     }
@@ -1507,73 +1508,248 @@ private fun withAlpha(color: Int, alpha: Int): Int =
 private fun parseRows(value: String): List<DiffRow> = parseRows(value) { false }
 
 private fun parseRows(value: String, isCancelled: () -> Boolean): List<DiffRow> {
+  if (value.isBlank()) return emptyList()
   return try {
-    val array = JSONArray(value)
-    List(array.length()) { index ->
-      if (isCancelled()) return emptyList()
-      val row = array.getJSONObject(index)
-      DiffRow(
-        kind = row.optString("kind"),
-        id = row.optString("id"),
-        fileId = row.optString("fileId"),
-        filePath = row.optString("filePath"),
-        previousPath = row.optNullableString("previousPath"),
-        changeType = row.optString("changeType"),
-        additions = row.optInt("additions"),
-        deletions = row.optInt("deletions"),
-        text = row.optString("text"),
-        content = row.optString("content"),
-        change = row.optString("change", "context"),
-        oldLineNumber = row.optNullableInt("oldLineNumber"),
-        newLineNumber = row.optNullableInt("newLineNumber"),
-        wordDiffRanges = row.optJSONArray("wordDiffRanges")?.let(::parseWordDiffRanges).orEmpty(),
-        commentText = row.optString("commentText"),
-        commentRangeLabel = row.optString("commentRangeLabel"),
-        commentSectionTitle = row.optString("commentSectionTitle"),
-        tone = row.optString("tone"),
-        actionable = row.optBoolean("actionable"),
-        noteStart = row.optNullableInt("noteStart"),
-      )
+    val rows = ArrayList<DiffRow>()
+    JsonReader(StringReader(value)).use { reader ->
+      reader.beginArray()
+      while (reader.hasNext()) {
+        if (isCancelled()) return emptyList()
+        rows.add(readDiffRow(reader))
+      }
+      reader.endArray()
     }
+    rows
   } catch (_: Exception) {
+    emptyList()
+  } catch (_: OutOfMemoryError) {
     emptyList()
   }
 }
 
-private fun parseWordDiffRanges(value: JSONArray): List<DiffWordDiffRange> = buildList {
-  for (index in 0 until value.length()) {
-    val range = value.optJSONObject(index) ?: continue
-    val start = range.optInt("start", -1)
-    val end = range.optInt("end", -1)
+private fun readDiffRow(reader: JsonReader): DiffRow {
+  var kind = ""
+  var id = ""
+  var fileId = ""
+  var filePath = ""
+  var previousPath: String? = null
+  var changeType = ""
+  var additions = 0
+  var deletions = 0
+  var text = ""
+  var content = ""
+  var change = "context"
+  var oldLineNumber: Int? = null
+  var newLineNumber: Int? = null
+  var wordDiffRanges: List<DiffWordDiffRange> = emptyList()
+  var commentText = ""
+  var commentRangeLabel = ""
+  var commentSectionTitle = ""
+  var tone = ""
+  var actionable = false
+  var noteStart: Int? = null
+
+  reader.beginObject()
+  while (reader.hasNext()) {
+    when (reader.nextName()) {
+      "kind" -> kind = reader.nextStringOrEmpty()
+      "id" -> id = reader.nextStringOrEmpty()
+      "fileId" -> fileId = reader.nextStringOrEmpty()
+      "filePath" -> filePath = reader.nextStringOrEmpty()
+      "previousPath" -> previousPath = reader.nextNullableNonEmptyString()
+      "changeType" -> changeType = reader.nextStringOrEmpty()
+      "additions" -> additions = reader.nextIntOrDefault(0)
+      "deletions" -> deletions = reader.nextIntOrDefault(0)
+      "text" -> text = reader.nextStringOrEmpty()
+      "content" -> content = reader.nextStringOrEmpty()
+      "change" -> change = reader.nextNullableNonEmptyString() ?: "context"
+      "oldLineNumber" -> oldLineNumber = reader.nextNullableInt()
+      "newLineNumber" -> newLineNumber = reader.nextNullableInt()
+      "wordDiffRanges" -> wordDiffRanges = readWordDiffRanges(reader)
+      "commentText" -> commentText = reader.nextStringOrEmpty()
+      "commentRangeLabel" -> commentRangeLabel = reader.nextStringOrEmpty()
+      "commentSectionTitle" -> commentSectionTitle = reader.nextStringOrEmpty()
+      "tone" -> tone = reader.nextStringOrEmpty()
+      "actionable" -> actionable = reader.nextBooleanOrFalse()
+      "noteStart" -> noteStart = reader.nextNullableInt()
+      else -> reader.skipValue()
+    }
+  }
+  reader.endObject()
+
+  return DiffRow(
+    kind = kind,
+    id = id,
+    fileId = fileId,
+    filePath = filePath,
+    previousPath = previousPath,
+    changeType = changeType,
+    additions = additions,
+    deletions = deletions,
+    text = text,
+    content = content,
+    change = change,
+    oldLineNumber = oldLineNumber,
+    newLineNumber = newLineNumber,
+    wordDiffRanges = wordDiffRanges,
+    commentText = commentText,
+    commentRangeLabel = commentRangeLabel,
+    commentSectionTitle = commentSectionTitle,
+    tone = tone,
+    actionable = actionable,
+    noteStart = noteStart,
+  )
+}
+
+private fun readWordDiffRanges(reader: JsonReader): List<DiffWordDiffRange> {
+  if (reader.peek() != JsonToken.BEGIN_ARRAY) {
+    reader.skipValue()
+    return emptyList()
+  }
+  val ranges = ArrayList<DiffWordDiffRange>()
+  reader.beginArray()
+  while (reader.hasNext()) {
+    if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+      reader.skipValue()
+      continue
+    }
+    var start = -1
+    var end = -1
+    reader.beginObject()
+    while (reader.hasNext()) {
+      when (reader.nextName()) {
+        "start" -> start = reader.nextIntOrDefault(-1)
+        "end" -> end = reader.nextIntOrDefault(-1)
+        else -> reader.skipValue()
+      }
+    }
+    reader.endObject()
     if (start >= 0 && end > start) {
-      add(DiffWordDiffRange(start = start, end = end))
+      ranges.add(DiffWordDiffRange(start = start, end = end))
     }
+  }
+  reader.endArray()
+  return ranges
+}
+
+private fun parseTokensObject(value: String): Map<String, List<DiffToken>> {
+  if (value.isBlank()) return emptyMap()
+  return try {
+    JsonReader(StringReader(value)).use(::readTokensObject)
+  } catch (_: Exception) {
+    emptyMap()
+  } catch (_: OutOfMemoryError) {
+    emptyMap()
   }
 }
 
-private fun parseTokensObject(value: String): Map<String, List<DiffToken>> = try {
-  parseTokensObject(JSONObject(value))
-} catch (_: Exception) {
-  emptyMap()
+private fun parseTokensPatch(value: String): Pair<String, Map<String, List<DiffToken>>> {
+  if (value.isBlank()) return "" to emptyMap()
+  var resetKey = ""
+  var tokens: Map<String, List<DiffToken>> = emptyMap()
+  JsonReader(StringReader(value)).use { reader ->
+    reader.beginObject()
+    while (reader.hasNext()) {
+      when (reader.nextName()) {
+        "resetKey" -> resetKey = reader.nextStringOrEmpty()
+        "tokensByRowId" -> {
+          tokens = if (reader.peek() == JsonToken.BEGIN_OBJECT) {
+            readTokensObject(reader)
+          } else {
+            reader.skipValue()
+            emptyMap()
+          }
+        }
+        else -> reader.skipValue()
+      }
+    }
+    reader.endObject()
+  }
+  return resetKey to tokens
 }
 
-private fun parseTokensObject(value: JSONObject): Map<String, List<DiffToken>> {
+private fun readTokensObject(reader: JsonReader): Map<String, List<DiffToken>> {
   val result = LinkedHashMap<String, List<DiffToken>>()
-  val keys = value.keys()
-  while (keys.hasNext()) {
-    val rowId = keys.next()
-    val array = value.optJSONArray(rowId) ?: continue
-    result[rowId] = List(array.length()) { index ->
-      val token = array.getJSONObject(index)
-      DiffToken(
-        content = token.optString("content"),
-        color = token.optNullableString("color")?.let(::parseColorOrNull),
-        fontStyle = token.optInt("fontStyle"),
-      )
+  reader.beginObject()
+  while (reader.hasNext()) {
+    val rowId = reader.nextName()
+    if (reader.peek() != JsonToken.BEGIN_ARRAY) {
+      reader.skipValue()
+      continue
     }
+    val rowTokens = ArrayList<DiffToken>()
+    reader.beginArray()
+    while (reader.hasNext()) {
+      if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+        reader.skipValue()
+        continue
+      }
+      var content = ""
+      var color: Int? = null
+      var fontStyle = 0
+      reader.beginObject()
+      while (reader.hasNext()) {
+        when (reader.nextName()) {
+          "content" -> content = reader.nextStringOrEmpty()
+          "color" -> color = reader.nextNullableNonEmptyString()?.let(::parseColorOrNull)
+          "fontStyle" -> fontStyle = reader.nextIntOrDefault(0)
+          else -> reader.skipValue()
+        }
+      }
+      reader.endObject()
+      rowTokens.add(DiffToken(content = content, color = color, fontStyle = fontStyle))
+    }
+    reader.endArray()
+    result[rowId] = rowTokens
   }
+  reader.endObject()
   return result
 }
+
+private fun JsonReader.nextStringOrEmpty(): String =
+  if (peek() == JsonToken.NULL) {
+    nextNull()
+    ""
+  } else {
+    nextString()
+  }
+
+private fun JsonReader.nextNullableNonEmptyString(): String? =
+  nextStringOrEmpty().takeIf { it.isNotEmpty() }
+
+private fun JsonReader.nextIntOrDefault(fallback: Int): Int =
+  if (peek() == JsonToken.NULL) {
+    nextNull()
+    fallback
+  } else {
+    try {
+      nextInt()
+    } catch (_: Exception) {
+      skipValue()
+      fallback
+    }
+  }
+
+private fun JsonReader.nextNullableInt(): Int? =
+  if (peek() == JsonToken.NULL) {
+    nextNull()
+    null
+  } else {
+    try {
+      nextInt()
+    } catch (_: Exception) {
+      skipValue()
+      null
+    }
+  }
+
+private fun JsonReader.nextBooleanOrFalse(): Boolean =
+  if (peek() == JsonToken.NULL) {
+    nextNull()
+    false
+  } else {
+    nextBoolean()
+  }
 
 private fun parseStringSet(value: String): Set<String> = try {
   val array = JSONArray(value)
@@ -1595,12 +1771,6 @@ private fun parseColorOrNull(value: String): Int? = try {
 } catch (_: Exception) {
   null
 }
-
-private fun JSONObject.optNullableString(key: String): String? =
-  if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
-
-private fun JSONObject.optNullableInt(key: String): Int? =
-  if (isNull(key) || !has(key)) null else optInt(key)
 
 private fun JSONObject.floatDp(key: String, fallbackPx: Float, density: Float): Float =
   if (has(key)) optDouble(key).toFloat() * density else fallbackPx
