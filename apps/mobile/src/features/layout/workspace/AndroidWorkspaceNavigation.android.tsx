@@ -1,4 +1,5 @@
 import {
+  CHAT_TAB_CAPACITY,
   NAVIGATION_TAB_LABELS,
   selectedNavigationTab,
   visibleNavigationTabs,
@@ -20,6 +21,7 @@ import { useAndroidControlSizing } from "../../../components/ui/useAndroidContro
 import { useToolbarLayout } from "../../../components/ui/useToolbarLayout";
 import { rootNavigationRef } from "../../../lib/rootNavigation";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
+import { useIsChatStyle } from "../../../state/ui-style";
 import { androidWorkspaceNavigationColors } from "./android-workspace-navigation-colors";
 import {
   androidWorkspaceTabNavigationState,
@@ -73,6 +75,12 @@ const TAB_TITLES = {
   settings: msg("Settings"),
 };
 
+const CHAT_TAB_TITLES = {
+  pullRequests: msg({ context: "navigation tab, pull requests and issues together" })`Work`,
+  issues: msg({ context: "navigation tab, pull requests and issues together" })`Work`,
+  settings: msg({ context: "navigation tab, the user's own settings and usage" })`You`,
+};
+
 const NativeNavigation = requireNativeView<NativeNavigationProps>("T3WorkspaceNavigation");
 
 function nativeColor(value: string) {
@@ -107,7 +115,10 @@ export function AndroidWorkspaceNavigation(props: {
   const window = useWindowDimensions();
   const rail = Boolean(props.rail);
   const floating = !rail && Boolean(props.floating);
-  const tabs = [...visibleNavigationTabs(order, hidden, rail ? 5 : 4), "settings" as const];
+  const chatStyle = useIsChatStyle();
+  const capacity = rail ? 5 : chatStyle ? CHAT_TAB_CAPACITY : 4;
+  const tabTitles = chatStyle && !rail ? { ...TAB_TITLES, ...CHAT_TAB_TITLES } : TAB_TITLES;
+  const tabs = [...visibleNavigationTabs(order, hidden, capacity), "settings" as const];
   const { containerColor, indicatorColor, selectedColor, unselectedColor } =
     androidWorkspaceNavigationColors(colors, rail, floating);
   const selectedTab = selectedNavigationTab(
@@ -115,7 +126,7 @@ export function AndroidWorkspaceNavigation(props: {
     workspace.state.selectedTab,
     root?.settingsOpen ?? false,
     hidden,
-    rail ? 5 : 4,
+    capacity,
   );
   // FloatingWorkspaceTabs starts the bar at the left inset, so a cutout narrows the room.
   const barWidth = floatingTabsBarWidth(props.paneWidth ?? window.width, insets.left);
@@ -138,7 +149,7 @@ export function AndroidWorkspaceNavigation(props: {
         rail={rail}
         floating={floating}
         tabs={tabs}
-        tabTitles={Object.fromEntries(tabs.map((tab) => [tab, m(TAB_TITLES[tab])]))}
+        tabTitles={Object.fromEntries(tabs.map((tab) => [tab, m(tabTitles[tab])]))}
         expandedTabTitles={{ pullRequests: gt`Pull requests` }}
         newThreadTitle={gt`New thread`}
         selectedTab={selectedTab}

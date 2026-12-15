@@ -17,6 +17,7 @@ import { TextAppearanceSection } from "./appearance/sections/TextAppearanceSecti
 import { ThemeAppearanceSection } from "./appearance/sections/ThemeAppearanceSection";
 import { ToolCallsAppearanceSection } from "./appearance/sections/ToolCallsAppearanceSection";
 import { ThinkingAppearanceSection } from "./appearance/sections/ThinkingAppearanceSection";
+import { UiStyleAppearanceSection } from "./appearance/sections/UiStyleAppearanceSection";
 import { useAppearancePreferences } from "./appearance/AppearancePreferencesProvider";
 
 export function SettingsAppearanceRouteScreen() {
@@ -37,6 +38,7 @@ export function SettingsAppearanceRouteScreen() {
           paddingBottom: Math.max(insets.bottom, 18) + 18,
         }}
       >
+        <UiStyleAppearanceSection />
         <ThemeAppearanceSection />
         <SettingsSection>
           <SettingsSwitchRow

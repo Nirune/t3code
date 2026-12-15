@@ -98,9 +98,16 @@ export function visibleNavigationTabs(
   return enabledNavigationTabs(saved, hidden).slice(0, capacity);
 }
 
-export function overflowNavigationTabs(saved?: readonly unknown[], hidden?: readonly unknown[]) {
-  return enabledNavigationTabs(saved, hidden).slice(4);
+export function overflowNavigationTabs(
+  saved?: readonly unknown[],
+  hidden?: readonly unknown[],
+  capacity = 4,
+) {
+  return enabledNavigationTabs(saved, hidden).slice(capacity);
 }
+
+/** Chat style keeps three tabs beside Settings, like a four-tab messaging app. */
+export const CHAT_TAB_CAPACITY = 3;
 
 export function selectedNavigationTab(
   saved: readonly unknown[] | undefined,

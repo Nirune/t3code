@@ -139,6 +139,8 @@ import {
   type ThreadListV2Status,
 } from "./threadListV2";
 import { QueuedMessageIcon } from "./queued-message-icon";
+import { threadRowPreview } from "./thread-row-preview";
+import { useIsChatStyle } from "../../state/ui-style";
 import { ThreadDraftBadge, useThreadHasDraft } from "./thread-draft-indicator";
 import { shouldFadeThreadRow } from "./thread-row-emphasis";
 import { ThreadSearchMatchExcerpt } from "./thread-search-match";
@@ -2212,6 +2214,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     : muteTitle
       ? rowAppearance.mutedForegroundClassName
       : rowAppearance.foregroundClassName;
+  const chatStyle = useIsChatStyle();
+  const chatPreviewMessage =
+    chatStyle && !props.preview ? threadRowPreview(status, isUnread && !syncing) : null;
+  const chatPreview = chatPreviewMessage ? m(chatPreviewMessage) : null;
   const rowItemContent: ThreadRowItemContent = {
     environmentId: thread.environmentId,
     title: thread.title,
@@ -2223,6 +2229,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     ),
     project: props.project,
     projectIconFallbacks,
+    previewText: chatPreview,
     branch: thread.branch,
     isWorktree: Boolean(thread.worktreePath?.trim()),
     issues: thread.issues,
@@ -2794,6 +2801,8 @@ export interface ThreadRowItemContent {
   readonly projectIconFallbacks?: ComponentProps<typeof ProjectFavicon>["fallbackProjects"];
   readonly branch: string | null;
   readonly isWorktree?: boolean;
+  /** Chat style: what the thread is doing, shown where the project name would be. */
+  readonly previewText?: string | null;
   readonly issues: ReadonlyArray<{ readonly displayKey: string }> | undefined;
   /** Makes the linked issue badge a button; the settings preview leaves it inert. */
   readonly issueAction?: { readonly label: string; readonly onPress: () => void } | null;
@@ -2879,12 +2888,14 @@ export function threadRowItemNode(
           fallbackProjects={content.projectIconFallbacks ?? []}
         />
       ) : null;
-    case "projectName":
-      return project ? (
+    case "projectName": {
+      const text = content.previewText ?? project?.title;
+      return text ? (
         <Text className={cn("text-xs", tone.text)} numberOfLines={1}>
-          {project.title}
+          {text}
         </Text>
       ) : null;
+    }
     case "environment":
       return content.environmentLabel ? (
         <View className="min-w-0 flex-row items-center gap-1">

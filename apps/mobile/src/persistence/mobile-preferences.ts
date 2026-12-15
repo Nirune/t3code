@@ -123,6 +123,8 @@ const PullRequestActivityVisibility = Schema.Struct({
 });
 export type PullRequestActivityVisibility = typeof PullRequestActivityVisibility.Type;
 
+export type UiStyle = "t3" | "chat";
+
 const isThreadListFilters = Schema.is(ThreadListFilters);
 const isPullRequestActivityVisibility = Schema.is(PullRequestActivityVisibility);
 const isWorkspaceSelections = Schema.is(WorkspaceSelections);
@@ -198,6 +200,8 @@ export interface Preferences {
   readonly soundEffectsSend?: boolean;
   readonly localAlertsEnabled?: boolean;
   readonly thinkingAnimation?: string;
+  /** Unset means the T3 Code layout; "chat" arranges the thread list like a messaging app. */
+  readonly uiStyle?: UiStyle;
   readonly boringSidebarEnabled?: boolean;
   /** Set once the Labs page's unstable-features warning is accepted. */
   readonly labsWarningAccepted?: boolean;
@@ -321,6 +325,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     soundEffectsSend?: boolean;
     localAlertsEnabled?: boolean;
     thinkingAnimation?: string;
+    uiStyle?: UiStyle;
     boringSidebarEnabled?: boolean;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
@@ -541,6 +546,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.thinkingAnimation === "string") {
     preferences.thinkingAnimation = parsed.thinkingAnimation;
+  }
+  if (parsed.uiStyle === "t3" || parsed.uiStyle === "chat") {
+    preferences.uiStyle = parsed.uiStyle;
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;
