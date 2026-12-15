@@ -555,7 +555,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const { usesLargeControls, paddingVertical: surfacePaddingVertical } = useComposerChrome();
   const [editorContentHeight, setEditorContentHeight] = useState(0);
   const editorInsetVertical = 6;
-  const minEditorHeight = Math.max(36, firstLineHeight + 2 * editorInsetVertical);
+  // Match the 44px send button so single-line placeholder text stays vertically centered.
+  const minEditorHeight = Math.max(44, firstLineHeight + 2 * editorInsetVertical);
   const maxEditorHeight = bodyText.lineHeight * 4 + 2 * editorInsetVertical;
   const editorHeight = Math.max(
     minEditorHeight,
@@ -992,7 +993,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               </Text>
             </View>
           ) : null}
-          <View className="flex-row items-end gap-1.5 pl-3.5 pr-1">
+          <View
+            className={
+              singleLineEditor
+                ? "flex-row items-center gap-1.5 pl-3.5 pr-1"
+                : "flex-row items-end gap-1.5 pl-3.5 pr-1"
+            }
+          >
             <View
               accessible={dictationCoversDraft || undefined}
               // The editor is locked here, so the label names the dictation state, not a typing hint.
