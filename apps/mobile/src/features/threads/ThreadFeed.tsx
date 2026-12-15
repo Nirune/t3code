@@ -208,7 +208,12 @@ import { MARKDOWN_IMAGE_MAX_WIDTH, resolveMarkdownImageDisplaySize } from "./mar
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { inlineFilePreviewKind, isPdfFile } from "../../lib/filePreview";
 import { ThreadInlineFilePreview } from "./ThreadInlineFilePreview";
-import { flattenThemeColor, themeColorWithContrast } from "../../lib/mobileTheme";
+import {
+  flattenThemeColor,
+  themeColorWithAlpha,
+  themeColorWithContrast,
+} from "../../lib/mobileTheme";
+import { useIsChatStyle } from "../../state/ui-style";
 import { PresentationSource } from "../../components/ui/NativePresentation";
 import { NativeScrollViewMarker } from "../../native/NativeScrollViewMarker";
 import Animated, { FadeIn, FadeInDown, type SharedValue } from "react-native-reanimated";
@@ -440,6 +445,7 @@ const FEED_PADDING_TOP = 12;
 const VIEWED_IMAGE_GAP = 8;
 const USER_BUBBLE_HORIZONTAL_PADDING = 3.5 * 3.5;
 const ASSISTANT_ROW_HORIZONTAL_PADDING = 3.5;
+const ASSISTANT_BUBBLE_HORIZONTAL_PADDING = USER_BUBBLE_HORIZONTAL_PADDING;
 // Virtualization remounts old rows; only newly created content should replay an entrance.
 const FRESH_ENTRY_WINDOW_MS = 3_000;
 function isFreshTimestamp(input: string): boolean {
@@ -1708,7 +1714,7 @@ function MarkdownDetailsFold(props: {
   );
 }
 
-function useMarkdownStyles(): MarkdownStyleSets {
+function useMarkdownStyles(userBubbleColor: string): MarkdownStyleSets {
   const { appearance, fontFamilies, monoFontFamily } = useAppearancePreferences();
   const nativeMarkdownTypography = resolveNativeMarkdownTypography(appearance.baseFontSize);
   const theme = useUniwindTheme();
@@ -1721,10 +1727,7 @@ function useMarkdownStyles(): MarkdownStyleSets {
   const markdownInlineCodeText = theme["--color-foreground-secondary"];
   const markdownHrColor = theme["--color-md-hr"];
   // Native chip drawing parses opaque hex only, and this role is translucent.
-  const contextChipBorderColor = flattenThemeColor(
-    theme["--color-border"],
-    theme["--color-user-bubble"],
-  );
+  const contextChipBorderColor = flattenThemeColor(theme["--color-border"], userBubbleColor);
   const markdownUserBodyColor = theme["--color-user-bubble-foreground"];
   const markdownUserCodeBg = theme["--color-md-user-code-bg"];
   const markdownUserCodeText = theme["--color-md-user-code-text"];
@@ -1739,7 +1742,7 @@ function useMarkdownStyles(): MarkdownStyleSets {
         color: markdownUserBodyColor,
         strongColor: markdownUserBodyColor,
         mutedColor: markdownUserBodyColor,
-        linkColor: themeColorWithContrast(markdownLinkColor, theme["--color-user-bubble"]),
+        linkColor: themeColorWithContrast(markdownLinkColor, userBubbleColor),
         inlineCodeColor: markdownUserInlineCodeText,
         codeColor: markdownUserCodeText,
         codeBackgroundColor: markdownUserCodeBg,
@@ -2184,13 +2187,17 @@ function renderFeedEntry(
     readonly iconSubtleColor: string | import("react-native").ColorValue;
     readonly replyActionSize: { readonly button: number; readonly icon: number };
     readonly screenColor: string;
+    readonly isChatStyle: boolean;
     readonly userBubbleColor: string | import("react-native").ColorValue;
+    readonly assistantBubbleColor: string | import("react-native").ColorValue;
     readonly markdownStyles: MarkdownStyleSets;
     readonly reviewCommentColors: ReviewCommentColors;
     readonly reviewCommentBubbleWidth: number;
     readonly themeAppearance: "light" | "dark";
     readonly duoColumns: boolean;
     readonly userBubbleMaxWidth: number;
+    readonly assistantBubbleMaxWidth: number;
+    readonly assistantBubbleContentWidth: number;
     readonly markdownContentWidth: number;
     readonly contentWidth: number;
     readonly threadTitle: string;
@@ -2223,7 +2230,12 @@ function renderFeedEntry(
 
   if (entry.type === "pending-fold") {
     return (
-      <View className="mb-1 flex-row items-center border-b border-border-subtle px-2">
+      <View
+        className={cn(
+          "mb-1 flex-row items-center",
+          props.isChatStyle ? "px-1" : "border-b border-border-subtle px-2",
+        )}
+      >
         <View
           className="min-h-11 min-w-0 flex-1 flex-row items-center"
           style={{
@@ -2257,7 +2269,12 @@ function renderFeedEntry(
               msg`${plural({ count }, { one: part`${{ count }} agent`, other: part`${{ count }} agents` })}`,
             );
     return (
-      <View className="mb-1 flex-row items-center border-b border-border-subtle px-2">
+      <View
+        className={cn(
+          "mb-1 flex-row items-center",
+          props.isChatStyle ? "px-1" : "border-b border-border-subtle px-2",
+        )}
+      >
         {entry.agentsOnly ? null : entry.workingSince && !entry.agents ? (
           <View className="min-h-11 min-w-0 flex-1 flex-row items-center">
             <RunFoldWorking
@@ -2327,6 +2344,36 @@ function renderFeedEntry(
   }
 
   if (entry.type === "sent-message") {
+    if (props.isChatStyle) {
+      const hasWideBlock = hasWideMarkdownBlock(entry.text, WIDE_MARKDOWN_BLOCK_OPTIONS);
+      return (
+        <View className="mb-1.5 items-start">
+          <View
+            className="min-w-0 rounded-[18px] border border-border-subtle px-3.5 py-2.5"
+            style={{
+              backgroundColor: props.assistantBubbleColor,
+              borderBottomLeftRadius: 14,
+              maxWidth: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth,
+              ...(hasWideBlock
+                ? { width: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth }
+                : null),
+            }}
+          >
+            <MarkdownImageAvailableWidthContext value={props.assistantBubbleContentWidth}>
+              <AssistantMarkdownContent
+                markdown={entry.text}
+                environmentId={props.environmentId}
+                markdownStyles={markdownStyles.assistant}
+                linkHandlers={props.markdownLinkHandlers}
+                onUseArtifactTemplate={props.onUseArtifactTemplate}
+                renderImage={props.renderMarkdownImage}
+                skills={props.skills}
+              />
+            </MarkdownImageAvailableWidthContext>
+          </View>
+        </View>
+      );
+    }
     return (
       <View className="mb-1 px-1">
         <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
@@ -2694,9 +2741,14 @@ function renderFeedEntry(
           ) : null}
           {hasBubble ? (
             <View
-              className="min-w-0 rounded-[20px]"
+              className={cn("min-w-0", props.isChatStyle ? "rounded-[18px]" : "rounded-[20px]")}
               style={{
                 backgroundColor: voiceOnly ? undefined : userBubbleColor,
+                ...(props.isChatStyle && !voiceOnly
+                  ? {
+                      borderBottomRightRadius: props.userMessageGrouping.groupedWithNext ? 14 : 5,
+                    }
+                  : null),
                 maxWidth: props.duoColumns ? "85%" : props.userBubbleMaxWidth,
                 ...(!bubbleBodyVisible
                   ? null
@@ -2924,6 +2976,114 @@ function renderFeedEntry(
 
     const readAloudId = `${props.environmentId}:${props.threadId}:${message.id}`;
     const enterAnimated = isFreshTimestamp(message.createdAt);
+    const hasAssistantBody = renderedText.trim().length > 0;
+    const turnChangesNode =
+      showAssistantMeta && message.runId && props.turnChangesByRunId.has(message.runId) ? (
+        <ThreadTurnChanges
+          environmentId={props.environmentId}
+          threadId={props.threadId}
+          checkpoint={props.turnChangesByRunId.get(message.runId)!.checkpoint}
+          summary={props.turnChangesByRunId.get(message.runId)!.summary}
+          expanded={props.expandedWorkRows[`changes:${message.runId}`] ?? false}
+          onToggle={() => props.onToggleWorkRow(`changes:${message.runId}`, entry.id)}
+          iconColor={iconSubtleColor}
+        />
+      ) : null;
+    const assistantActionsNode = showAssistantMeta ? (
+      <View className="mt-1 flex-row items-center gap-1">
+        <CopyTextButton
+          accessibilityLabel={m(msg("Copy message"))}
+          text={renderedText}
+          onBeforeCopy={props.onCancelPendingWorkRowCopy}
+          tintColor={iconSubtleColor}
+          buttonSize={props.replyActionSize.button}
+          iconSize={props.replyActionSize.icon}
+        />
+        <AssistantShareButton
+          text={renderedText}
+          iconColor={iconSubtleColor}
+          buttonSize={props.replyActionSize.button}
+          iconSize={props.replyActionSize.icon}
+        />
+        {message.projectedItem ? (
+          <AssistantForkButton
+            environmentId={props.environmentId}
+            iconColor={iconSubtleColor}
+            buttonSize={props.replyActionSize.button}
+            iconSize={props.replyActionSize.icon}
+            projectedItem={message.projectedItem}
+            sourceTitle={props.threadTitle}
+          />
+        ) : null}
+        <ReadAloudButton
+          id={readAloudId}
+          text={renderedText}
+          buttonSize={props.replyActionSize.button}
+          iconSize={props.replyActionSize.icon}
+        />
+        <Text className="font-t3-medium text-xs tabular-nums text-foreground-secondary">
+          {props.formatMessageTime(message.updatedAt)}
+        </Text>
+      </View>
+    ) : null;
+
+    if (props.isChatStyle) {
+      return (
+        <Animated.View
+          className={cn(
+            "items-start",
+            showAssistantMeta && !(message.runId && props.failedRunIds.has(message.runId))
+              ? "mb-4"
+              : "mb-1.5",
+          )}
+          {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
+        >
+          <View
+            className="min-w-0 rounded-[18px] border border-border-subtle px-3.5 py-2.5"
+            style={{
+              backgroundColor: props.assistantBubbleColor,
+              borderBottomLeftRadius: showAssistantMeta ? 5 : 14,
+              maxWidth: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth,
+              ...(hasWideBlock || attachments.length > 0
+                ? { width: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth }
+                : null),
+            }}
+          >
+            {hasAssistantBody ? (
+              <MarkdownImageAvailableWidthContext value={props.assistantBubbleContentWidth}>
+                <AssistantMarkdownContent
+                  markdown={renderedText}
+                  environmentId={props.environmentId}
+                  citationSource={{ threadId: props.threadId, messageId: message.id }}
+                  onCiteAssistantText={props.onCiteAssistantText}
+                  markdownStyles={styles}
+                  linkHandlers={props.markdownLinkHandlers}
+                  reply={message.projectedItem}
+                  onUseArtifactTemplate={props.onUseArtifactTemplate}
+                  renderImage={props.renderMarkdownImage}
+                  skills={props.skills}
+                  readAloudId={readAloudId}
+                  readAloudReadable={showAssistantMeta}
+                />
+              </MarkdownImageAvailableWidthContext>
+            ) : null}
+            <MessageAttachmentList
+              attachments={attachments}
+              environmentId={props.environmentId}
+              onPressPreview={props.onPressPreview}
+              onPlaybackStart={props.onPlaybackStart}
+            />
+          </View>
+          {turnChangesNode || assistantActionsNode ? (
+            <View className="w-full pl-1">
+              {turnChangesNode}
+              {assistantActionsNode}
+            </View>
+          ) : null}
+        </Animated.View>
+      );
+    }
+
     return (
       <Animated.View
         className={cn(
@@ -2934,7 +3094,7 @@ function renderFeedEntry(
         )}
         {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
       >
-        {renderedText.trim().length > 0 ? (
+        {hasAssistantBody ? (
           <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
             <AssistantMarkdownContent
               markdown={renderedText}
@@ -2958,54 +3118,8 @@ function renderFeedEntry(
           onPressPreview={props.onPressPreview}
           onPlaybackStart={props.onPlaybackStart}
         />
-        {showAssistantMeta && message.runId && props.turnChangesByRunId.has(message.runId) ? (
-          <ThreadTurnChanges
-            environmentId={props.environmentId}
-            threadId={props.threadId}
-            checkpoint={props.turnChangesByRunId.get(message.runId)!.checkpoint}
-            summary={props.turnChangesByRunId.get(message.runId)!.summary}
-            expanded={props.expandedWorkRows[`changes:${message.runId}`] ?? false}
-            onToggle={() => props.onToggleWorkRow(`changes:${message.runId}`, entry.id)}
-            iconColor={iconSubtleColor}
-          />
-        ) : null}
-        {showAssistantMeta ? (
-          <View className="mt-1 flex-row items-center gap-1">
-            <CopyTextButton
-              accessibilityLabel={m(msg("Copy message"))}
-              text={renderedText}
-              onBeforeCopy={props.onCancelPendingWorkRowCopy}
-              tintColor={iconSubtleColor}
-              buttonSize={props.replyActionSize.button}
-              iconSize={props.replyActionSize.icon}
-            />
-            <AssistantShareButton
-              text={renderedText}
-              iconColor={iconSubtleColor}
-              buttonSize={props.replyActionSize.button}
-              iconSize={props.replyActionSize.icon}
-            />
-            {message.projectedItem ? (
-              <AssistantForkButton
-                environmentId={props.environmentId}
-                iconColor={iconSubtleColor}
-                buttonSize={props.replyActionSize.button}
-                iconSize={props.replyActionSize.icon}
-                projectedItem={message.projectedItem}
-                sourceTitle={props.threadTitle}
-              />
-            ) : null}
-            <ReadAloudButton
-              id={readAloudId}
-              text={renderedText}
-              buttonSize={props.replyActionSize.button}
-              iconSize={props.replyActionSize.icon}
-            />
-            <Text className="font-t3-medium text-xs tabular-nums text-foreground-secondary">
-              {props.formatMessageTime(message.updatedAt)}
-            </Text>
-          </View>
-        ) : null}
+        {turnChangesNode}
+        {assistantActionsNode}
       </Animated.View>
     );
   }
@@ -3654,8 +3768,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   });
   const contentWidth = Math.max(0, usableViewportWidth - contentHorizontalPadding * 2);
   const userBubbleMaxWidth = contentWidth * 0.85;
+  const assistantBubbleMaxWidth = Math.round(contentWidth * 0.92);
+  const assistantBubbleContentWidth = Math.max(
+    0,
+    assistantBubbleMaxWidth - ASSISTANT_BUBBLE_HORIZONTAL_PADDING * 2,
+  );
   const markdownContentWidth = Math.max(0, contentWidth - ASSISTANT_ROW_HORIZONTAL_PADDING * 2);
   const reviewCommentBubbleWidth = Math.min(Math.max(280, contentWidth * 0.85), contentWidth);
+  const isChatStyle = useIsChatStyle();
   const barInset = useBarInset();
   const columnTopInset = useContentTopInset();
   const bottomContentInset = props.contentBottomInset ?? 18;
@@ -3677,7 +3797,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     [androidButtonSize, androidIconSize],
   );
   const screenColor = theme["--color-screen"];
-  const userBubbleColor = theme["--color-user-bubble"];
+  const assistantBubbleColor = theme["--color-grouped-card"];
+  // Chat style puts replies on grouped-card, so tint user bubbles so both sides stay distinct on neutral dark themes.
+  const userBubbleColor = isChatStyle
+    ? flattenThemeColor(
+        themeColorWithAlpha(theme["--color-primary"], themeAppearance === "dark" ? 0.24 : 0.14),
+        theme["--color-user-bubble"],
+      )
+    : theme["--color-user-bubble"];
   const openSkillInstructions = (path: string) => {
     void Haptics.selectionAsync();
     navigation.navigate("ThreadFile", {
@@ -4182,7 +4309,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       />
     ) : null;
   };
-  const markdownStyles = useMarkdownStyles();
+  const markdownStyles = useMarkdownStyles(userBubbleColor);
   const renderReasoning: RenderReasoning = (text, options) => (
     <AssistantMarkdownContent
       markdown={text}
@@ -4234,7 +4361,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     markdownStyles,
     reviewCommentColors,
     themeAppearance,
+    isChatStyle,
     userBubbleColor,
+    assistantBubbleColor,
     viewportWidth,
     contentWidth,
     skills: props.skills,
@@ -4968,24 +5097,30 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   // re-caches old sizes.
   const { textSizeKey } = workRowSizing;
   const hasHtmlRenders = presentedFeed.some((entry) => entry.type === "html-render");
-  const previousRowGeometry = useRef({ textSizeKey, contentWidth, gapRowsKey });
+  const previousRowGeometry = useRef({ textSizeKey, contentWidth, gapRowsKey, isChatStyle });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears LegendList size caches after the commit that brings new row geometry
   useLayoutEffect(() => {
     const previous = previousRowGeometry.current;
     if (
       previous.textSizeKey === textSizeKey &&
       previous.contentWidth === contentWidth &&
-      previous.gapRowsKey === gapRowsKey
+      previous.gapRowsKey === gapRowsKey &&
+      previous.isChatStyle === isChatStyle
     )
       return;
-    previousRowGeometry.current = { textSizeKey, contentWidth, gapRowsKey };
+    previousRowGeometry.current = { textSizeKey, contentWidth, gapRowsKey, isChatStyle };
     const list = listRef.current;
     // Rows re-wrap, so MVCP's hold on the first visible row's top would let a long message above
     // the reading line move the passage being read. Take the row under the line while the list
     // still has the old sizes, and put the same part of it back on the line once it re-measures.
     reflowAnchorRef.current = null;
     let reflowAnchor: ThreadFeedReflowAnchor | undefined;
-    if (list && (previous.textSizeKey !== textSizeKey || previous.contentWidth !== contentWidth)) {
+    if (
+      list &&
+      (previous.textSizeKey !== textSizeKey ||
+        previous.contentWidth !== contentWidth ||
+        previous.isChatStyle !== isChatStyle)
+    ) {
       const state = list.getState();
       const first =
         state.isFollowingEnd || state.isAtEnd || state.isAtStart
@@ -5004,6 +5139,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     if (
       previous.textSizeKey !== textSizeKey ||
       previous.gapRowsKey !== gapRowsKey ||
+      previous.isChatStyle !== isChatStyle ||
       hasHtmlRenders
     ) {
       list?.clearCaches({ mode: "sizes" });
@@ -5024,6 +5160,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   }, [
     textSizeKey,
     contentWidth,
+    isChatStyle,
     hasHtmlRenders,
     gapRowsKey,
     listRef,
@@ -5115,13 +5252,17 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             iconSubtleColor,
             replyActionSize,
             screenColor,
+            isChatStyle,
             userBubbleColor,
+            assistantBubbleColor,
             markdownStyles,
             reviewCommentColors,
             reviewCommentBubbleWidth,
             themeAppearance,
             duoColumns,
             userBubbleMaxWidth,
+            assistantBubbleMaxWidth,
+            assistantBubbleContentWidth,
             markdownContentWidth,
             contentWidth,
             threadTitle: props.threadTitle,
