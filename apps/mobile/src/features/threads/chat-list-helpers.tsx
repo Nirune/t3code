@@ -11,7 +11,7 @@ import { scopedProjectKey } from "../../lib/scopedEntities";
 import type { HomeProjectScope } from "../home/homeThreadList";
 import { resolveThreadListV2RowStatus, type ThreadListV2Status } from "./threadListV2";
 
-export type ChatListFilter = "all" | "needsYou" | "working" | "folders" | "snoozed";
+export type ChatListFilter = "all" | "needsYou" | "working" | "folders" | "snoozed" | "settled";
 
 export type ChatThreadTone = "attention" | "failed" | "working" | "ready" | "idle";
 
@@ -19,6 +19,7 @@ export interface ChatFilterCounts {
   readonly needsYou: number;
   readonly working: number;
   readonly snoozed: number;
+  readonly settled: number;
 }
 
 export interface ChatFolderSummary {
@@ -71,12 +72,18 @@ export function computeChatFilterCounts(input: {
   readonly now: string;
   readonly snoozeEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly settlementEnvironmentIds: ReadonlySet<EnvironmentId>;
+  readonly olderSettledCount?: number;
 }): ChatFilterCounts {
   let needsYou = 0;
   let working = 0;
   let snoozed = 0;
+  let settled = 0;
   for (const thread of input.threads) {
-    if (threadIsSettled(thread, input.settlementEnvironmentIds)) continue;
+    if (thread.archivedAt !== null) continue;
+    if (threadIsSettled(thread, input.settlementEnvironmentIds)) {
+      settled += 1;
+      continue;
+    }
     if (threadIsActiveSnoozed(thread, input.now, input.snoozeEnvironmentIds)) {
       snoozed += 1;
       continue;
@@ -90,7 +97,7 @@ export function computeChatFilterCounts(input: {
       working += 1;
     }
   }
-  return { needsYou, working, snoozed };
+  return { needsYou, working, snoozed, settled: settled + (input.olderSettledCount ?? 0) };
 }
 
 export function filterThreadsForChatFilter(input: {
@@ -102,7 +109,10 @@ export function filterThreadsForChatFilter(input: {
 }): ReadonlyArray<EnvironmentThreadShell> {
   if (input.filter === "all" || input.filter === "folders") return input.threads;
   return input.threads.filter((thread) => {
-    if (threadIsSettled(thread, input.settlementEnvironmentIds)) return false;
+    if (thread.archivedAt !== null) return false;
+    const settled = threadIsSettled(thread, input.settlementEnvironmentIds);
+    if (input.filter === "settled") return settled;
+    if (settled) return false;
     const snoozed = threadIsActiveSnoozed(thread, input.now, input.snoozeEnvironmentIds);
     if (input.filter === "snoozed") return snoozed;
     if (snoozed) return false;
@@ -191,10 +201,11 @@ export function ChatFilterChipsBar(props: {
   readonly selected: ChatListFilter;
   readonly counts: ChatFilterCounts;
   readonly onSelect: (filter: ChatListFilter) => void;
+  readonly onOpenArchive: () => void;
 }) {
   const gt = useGT();
   const chips: ReadonlyArray<{
-    readonly key: ChatListFilter;
+    readonly key: ChatListFilter | "archive";
     readonly label: string;
     readonly count?: number;
   }> = [
@@ -203,6 +214,8 @@ export function ChatFilterChipsBar(props: {
     { key: "working", label: gt`Working`, count: props.counts.working },
     { key: "folders", label: gt`Folder` },
     { key: "snoozed", label: gt`Snoozed`, count: props.counts.snoozed },
+    { key: "settled", label: gt`Settled`, count: props.counts.settled },
+    { key: "archive", label: gt`Archive` },
   ];
 
   return (
@@ -212,15 +225,18 @@ export function ChatFilterChipsBar(props: {
       contentContainerClassName="flex-row items-center gap-2 px-4 pb-2 pt-1"
     >
       {chips.map((chip) => {
-        const active = props.selected === chip.key;
+        const active = chip.key !== "archive" && props.selected === chip.key;
         const label =
           chip.count !== undefined && chip.count > 0 ? `${chip.label} ${chip.count}` : chip.label;
         return (
           <Pressable
             key={chip.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => props.onSelect(chip.key)}
+            accessibilityRole={chip.key === "archive" ? "button" : "tab"}
+            accessibilityState={chip.key === "archive" ? undefined : { selected: active }}
+            onPress={() => {
+              if (chip.key === "archive") props.onOpenArchive();
+              else props.onSelect(chip.key);
+            }}
             className={cn(
               "min-h-[32px] flex-row items-center justify-center rounded-full border px-3.5 py-1",
               active ? "border-primary/40 bg-primary/15" : "border-border-subtle bg-grouped-card",

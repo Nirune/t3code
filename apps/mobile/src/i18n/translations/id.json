@@ -14126,5 +14126,14 @@
   "cc61c0e08d01bcfe": "Semua",
   "4b4347a583a51a97": "Butuh kamu",
   "98b28d934fd1a647": "Folder",
-  "0308bab3285da649": "Snooze"
+  "0308bab3285da649": "Snooze",
+  "2a1adc374948a52f": "Belum ada yang butuh kamu",
+  "1e9246d9fd7816a5": "Tidak ada thread yang bekerja",
+  "cf9421aa64c951cd": "Tidak ada thread yang di-snooze",
+  "95247b38b187d4cf": "Belum ada thread selesai",
+  "cbf82e80c7383708": "Persetujuan, pertanyaan, dan balasan selesai muncul di sini.",
+  "ecbac3266641237f": "Thread yang sedang menjalankan agent muncul di sini.",
+  "99edd6357aaeb478": "Thread yang di-snooze muncul di sini sampai waktunya bangun.",
+  "1d1c9cfba462b566": "Thread yang sudah diselesaikan muncul di sini.",
+  "8e4718c779c60cce": "Selesai"
 }

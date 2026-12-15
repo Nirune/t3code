@@ -19,6 +19,7 @@ import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-searc
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
 import { type EnvironmentId, type SidebarProjectGroupingMode } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
+import { useNavigation } from "@react-navigation/native";
 import {
   use,
   useEffect,
@@ -83,6 +84,7 @@ import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
 import { showMoreOlderSettled } from "../../state/olderSettledShelf";
 import { useThreadRowLayout, useThreadSwipes } from "../threads/thread-row-layout";
+import { openSettings } from "../settings/settings-navigation";
 import { useIsChatStyle } from "../../state/ui-style";
 import {
   ChatFilterChipsBar,
@@ -236,6 +238,8 @@ function createListScrollAnchor() {
   };
 }
 
+const EMPTY_ENVIRONMENT_IDS: ReadonlySet<EnvironmentId> = new Set();
+
 function HomeTopContentSpacer() {
   return <View style={{ height: ANDROID_LIST_TOP_SPACER_HEIGHT }} />;
 }
@@ -289,6 +293,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
   const homeScrollGesture = useNativeGesture();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const contentTopInset = useContentTopInset();
   const emptyTopInset = useWorkspaceListEmptyTopInset();
   const fabTop = use(FabTopContext);
@@ -546,7 +551,7 @@ export function HomeScreen(props: HomeScreenProps) {
         snoozeEnvironmentIds,
         settlementEnvironmentIds,
       })
-    : { needsYou: 0, working: 0, snoozed: 0 };
+    : { needsYou: 0, working: 0, snoozed: 0, settled: 0 };
   const chatFolderSummaries =
     isChatStyle && !sidebarSurface && projectFoldersEnabled
       ? computeChatFolderSummaries({
@@ -570,9 +575,27 @@ export function HomeScreen(props: HomeScreenProps) {
   const filteredPendingTasks =
     activeChatFilter === "needsYou" ||
     activeChatFilter === "working" ||
-    activeChatFilter === "snoozed"
+    activeChatFilter === "snoozed" ||
+    activeChatFilter === "settled"
       ? []
       : props.pendingTasks;
+  const isFocusedChatFilter =
+    activeChatFilter === "needsYou" ||
+    activeChatFilter === "working" ||
+    activeChatFilter === "snoozed" ||
+    activeChatFilter === "settled";
+  const v2SettlementEnvironmentIds =
+    activeChatFilter === "needsYou" ||
+    activeChatFilter === "working" ||
+    activeChatFilter === "snoozed"
+      ? EMPTY_ENVIRONMENT_IDS
+      : settlementEnvironmentIds;
+  const v2SnoozeEnvironmentIds =
+    activeChatFilter === "needsYou" ||
+    activeChatFilter === "working" ||
+    activeChatFilter === "settled"
+      ? EMPTY_ENVIRONMENT_IDS
+      : snoozeEnvironmentIds;
   const rowPermissionsByEnvironmentId = useAtomValue(threadRowPermissionsAtom);
   const { locale: snoozeMenuLocale, presetsByEnvironment: resolvedSnoozePresets } =
     useThreadListV2SnoozePresets(snoozePresetsByEnvironmentId, now);
@@ -595,8 +618,8 @@ export function HomeScreen(props: HomeScreenProps) {
     ...(searchEnvironmentLabelById === undefined
       ? {}
       : { environmentLabelById: searchEnvironmentLabelById }),
-    settlementEnvironmentIds,
-    snoozeEnvironmentIds,
+    settlementEnvironmentIds: v2SettlementEnvironmentIds,
+    snoozeEnvironmentIds: v2SnoozeEnvironmentIds,
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
     queuedThreadKeys,
@@ -609,7 +632,7 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfAtTop,
     projectFolders,
     snoozedShelfExpanded: activeChatFilter === "snoozed" ? true : snoozedShelfExpanded,
-    settledShelfExpanded,
+    settledShelfExpanded: activeChatFilter === "settled" ? true : settledShelfExpanded,
     selectedThreadKey,
     toggledGroupKeys,
   });
@@ -657,7 +680,15 @@ export function HomeScreen(props: HomeScreenProps) {
     actions: props.bulkActions,
     onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
   });
-  const homeListItems = insertThreadListShelfSpacer(threadListV2Items);
+  const visibleListV2Items =
+    activeChatFilter === "snoozed"
+      ? threadListV2Items.filter((item) => item.type !== "v2-snoozed-shelf")
+      : activeChatFilter === "settled"
+        ? threadListV2Items.filter((item) => item.type !== "v2-settled-shelf")
+        : threadListV2Items;
+  const homeListItems = isFocusedChatFilter
+    ? visibleListV2Items
+    : insertThreadListShelfSpacer(visibleListV2Items);
   const hasAnyThreads =
     props.threads.some((thread) => thread.archivedAt === null) ||
     props.pendingTasks.length > 0 ||
@@ -1035,6 +1066,7 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const listHeader = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
 
+  const openArchive = () => openSettings(navigation, "SettingsArchive");
   const v2ListHeader = (
     <>
       {listHeader}
@@ -1043,6 +1075,7 @@ export function HomeScreen(props: HomeScreenProps) {
           selected={activeChatFilter}
           counts={chatFilterCounts}
           onSelect={setChatFilter}
+          onOpenArchive={openArchive}
         />
       ) : null}
       {Platform.OS === "ios" && workspace ? (
@@ -1106,6 +1139,28 @@ export function HomeScreen(props: HomeScreenProps) {
         detail={gt`Choose another environment or create a new task.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
+    ) : isFocusedChatFilter ? (
+      <EmptyState
+        title={
+          activeChatFilter === "needsYou"
+            ? gt`Nothing needs you`
+            : activeChatFilter === "working"
+              ? gt`No working threads`
+              : activeChatFilter === "snoozed"
+                ? gt`No snoozed threads`
+                : gt`No settled threads`
+        }
+        detail={
+          activeChatFilter === "needsYou"
+            ? gt`Approvals, questions, and finished replies show up here.`
+            : activeChatFilter === "working"
+              ? gt`Threads currently running an agent show up here.`
+              : activeChatFilter === "snoozed"
+                ? gt`Threads you snooze show up here until they wake.`
+                : gt`Threads you settle show up here.`
+        }
+        variant={Platform.OS === "android" ? "plain" : undefined}
+      />
     ) : (
       <EmptyState
         title={gt`No threads yet`}
@@ -1114,7 +1169,7 @@ export function HomeScreen(props: HomeScreenProps) {
       />
     );
 
-  if (Platform.OS === "android" && threadListV2Items.length === 0) {
+  if (Platform.OS === "android" && visibleListV2Items.length === 0) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface="screen">
@@ -1125,6 +1180,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 selected={activeChatFilter}
                 counts={chatFilterCounts}
                 onSelect={setChatFilter}
+                onOpenArchive={openArchive}
               />
             </View>
           ) : null}

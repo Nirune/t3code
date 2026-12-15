@@ -14060,5 +14060,14 @@
   "cc61c0e08d01bcfe": "All",
   "4b4347a583a51a97": "Needs you",
   "98b28d934fd1a647": "Folder",
-  "0308bab3285da649": "Snoozed"
+  "0308bab3285da649": "Snoozed",
+  "2a1adc374948a52f": "Nothing needs you",
+  "1e9246d9fd7816a5": "No working threads",
+  "cf9421aa64c951cd": "No snoozed threads",
+  "95247b38b187d4cf": "No settled threads",
+  "cbf82e80c7383708": "Approvals, questions, and finished replies show up here.",
+  "ecbac3266641237f": "Threads currently running an agent show up here.",
+  "99edd6357aaeb478": "Threads you snooze show up here until they wake.",
+  "1d1c9cfba462b566": "Threads you settle show up here.",
+  "8e4718c779c60cce": "Settled"
 }
