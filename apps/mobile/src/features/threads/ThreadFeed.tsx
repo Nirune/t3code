@@ -2694,6 +2694,10 @@ function renderFeedEntry(
         !voiceOnly &&
         presentation.attribution !== "guest" &&
         !props.userMessageGrouping.groupedWithPrevious;
+      const userAvatarNode =
+        presentation.attribution === null && !props.userMessageGrouping.groupedWithPrevious
+          ? props.chatAvatars?.user
+          : null;
       return (
         <Animated.View
           // A prompt sits close to its own response; the answer's margin separates turns.
@@ -2705,9 +2709,7 @@ function renderFeedEntry(
           }
           {...(enterAnimated ? { entering: FadeInDown.duration(220) } : {})}
         >
-          {presentation.attribution === null && !props.userMessageGrouping.groupedWithPrevious
-            ? props.chatAvatars?.user
-            : null}
+          {!hasBubble ? userAvatarNode : null}
           {presentation.attribution === "t3code" ? (
             <Text className="mb-1 pr-1 font-t3-medium text-2xs text-foreground-muted opacity-60">
               {m(msg("Sent by T3 Code"))}
@@ -2777,6 +2779,7 @@ function renderFeedEntry(
                       : null),
               }}
             >
+              {userAvatarNode}
               {userBubbleTail ? <ChatBubbleTail side="right" color={userBubbleColor} /> : null}
               {presentation.attribution === "guest" ? <GuestBubbleTint /> : null}
               {foldRowId !== null ? (
