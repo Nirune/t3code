@@ -95,6 +95,7 @@ import { useQuietThreadStructure } from "../../state/use-thread-detail";
 import { activeComposerDraftKey, useQueuedRunEdit } from "../../state/queued-run-edit";
 import { selectThreadModel } from "../../state/thread-model-selection";
 import { useThreadSelection } from "../../state/use-thread-selection";
+import { steadyNavigationThreadShellsAtom } from "../../state/threads";
 import { useSelectedThreadWorktree } from "../../state/use-selected-thread-worktree";
 import { providerWorkspaceSnapshotRefresh } from "../../state/provider-workspace-snapshot-refresh";
 import { threadAllowsProviderSwitch } from "../../state/thread-provider-switching";
@@ -125,6 +126,8 @@ import {
   isCatalogModelVisible,
   modelFavoriteKey,
   pendingModelAfterPress,
+  recentCatalogModels,
+  recentModelKeys,
   searchCatalogModels,
   providerSectionIsCollapsed,
 } from "./thread-settings-sheet-state";
@@ -145,6 +148,7 @@ const EMPTY_MODEL_FAVORITES: ReadonlyArray<{
   readonly model: string;
 }> = [];
 const FAVORITES_SECTION_KEY = "section:favorites";
+const RECENT_SECTION_KEY = "section:recent";
 /** Smaller providers stay flat even when their models name a router. */
 const GROUP_BY_ROUTER_MIN_MODELS = 20;
 // Servers that predate `migrateModelPreferences` drop it and keep reporting null favorites.
@@ -325,6 +329,7 @@ type ThreadSettingsSessionValue = {
   readonly providerInstanceId?: ProviderInstanceId;
   readonly providerGroups: ReadonlyArray<ProviderGroup>;
   readonly favoriteKeys: ReadonlySet<string>;
+  readonly recentModels: ReadonlyArray<ModelOption>;
   readonly favoritesLoaded: boolean;
   readonly toggleFavorite: (option: ModelOption) => void;
   readonly runtimeMode: RuntimeMode;
@@ -426,9 +431,28 @@ function ThreadSettingsSessionProvider(
       modelFavoriteKey(favorite.provider, resolveModelFavoriteSlug(catalogProviders, favorite)),
     ),
   );
+  // Joined into one string so shell updates that keep the same models do not redraw the picker.
+  const recentKeysText = useAtomValue(steadyNavigationThreadShellsAtom, (threads) =>
+    props.environmentId
+      ? recentModelKeys(threads, props.environmentId, (selection) =>
+          modelFavoriteKey(
+            selection.instanceId,
+            resolveModelFavoriteSlug(catalogProviders, {
+              provider: selection.instanceId,
+              model: selection.model,
+            }),
+          ),
+        ).join("\n")
+      : "",
+  );
+  const recentModels = recentCatalogModels(
+    providerGroups,
+    recentKeysText ? recentKeysText.split("\n") : [],
+  );
   const [railChoice, setRailChoice] = useState<string>();
   const rail =
     railChoice === FAVORITES_SECTION_KEY ||
+    (railChoice === RECENT_SECTION_KEY && recentModels.length > 0) ||
     (railChoice !== undefined && providerGroups.some((group) => group.providerKey === railChoice))
       ? railChoice
       : favoriteCatalogModels(providerGroups, favoriteKeys).length > 0
@@ -663,7 +687,9 @@ function ThreadSettingsSessionProvider(
   // Like the web picker's open tab: scanning every provider would spawn a probe per provider.
   const providerInstanceId = displayedModelSelection?.instanceId;
   const scannedInstanceId =
-    rail === FAVORITES_SECTION_KEY ? providerInstanceId : ProviderInstanceId.make(rail);
+    rail === FAVORITES_SECTION_KEY || rail === RECENT_SECTION_KEY
+      ? providerInstanceId
+      : ProviderInstanceId.make(rail);
   const workspaceScan =
     props.cwd && scannedInstanceId ? { instanceId: scannedInstanceId, cwd: props.cwd } : null;
 
@@ -680,6 +706,7 @@ function ThreadSettingsSessionProvider(
     currentModelLabel: displayedModel?.shortName ?? displayedModelSelection?.model,
     reportedModelSelection: props.reportedModelSelection ?? null,
     favoriteKeys,
+    recentModels,
     favoritesLoaded,
     providerExpansionOverrides,
     searchQuery,
@@ -881,6 +908,12 @@ function buildThreadSettingsCatalogItems(
     if (!searching) items.push({ kind: "header", key: FAVORITES_SECTION_KEY });
     items.push(...modelItems(models, true));
   }
+  if (!searching && session.rail === RECENT_SECTION_KEY) {
+    items.push(
+      { kind: "header", key: RECENT_SECTION_KEY },
+      ...modelItems(session.recentModels, true),
+    );
+  }
   for (const group of groups) {
     if (!searching && group.providerKey !== session.rail) continue;
     if (!searching) {
@@ -1077,6 +1110,15 @@ function ModelRail() {
       label: gt({ context: "section heading for favorite models" })`Favorites`,
       model: undefined,
     },
+    ...(session.recentModels.length > 0
+      ? [
+          {
+            key: RECENT_SECTION_KEY,
+            label: gt({ context: "section heading for recently used models" })`Recent`,
+            model: undefined,
+          },
+        ]
+      : []),
     ...session.providerGroups.map((group) => ({
       key: group.providerKey,
       label: group.providerLabel,
@@ -1129,7 +1171,7 @@ function ModelRail() {
                 </View>
               ) : (
                 <SymbolView
-                  name="star.fill"
+                  name={key === RECENT_SECTION_KEY ? "clock" : "star.fill"}
                   size={20}
                   tintColorClassName={selected ? "accent-foreground" : "accent-foreground-muted"}
                   type="monochrome"
@@ -1258,7 +1300,7 @@ function ThreadSettingsMainContent(props: {
             />
           ) : (
             <SymbolView
-              name="star.fill"
+              name={item.key === RECENT_SECTION_KEY ? "clock" : "star.fill"}
               size={13}
               tintColorClassName="accent-foreground-muted"
               type="monochrome"
@@ -1266,7 +1308,9 @@ function ThreadSettingsMainContent(props: {
           )}
           <Text className="shrink text-xs font-t3-semibold text-foreground-muted" numberOfLines={1}>
             {item.group?.providerLabel ??
-              gt({ context: "section heading for favorite models" })`Favorites`}
+              (item.key === RECENT_SECTION_KEY
+                ? gt({ context: "section heading for recently used models" })`Recent`
+                : gt({ context: "section heading for favorite models" })`Favorites`)}
           </Text>
         </View>
       );

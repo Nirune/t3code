@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { vi } from "vite-plus/test";
 
-import { ProviderInstanceId, type ProviderOptionSelection } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  ProviderInstanceId,
+  type ProviderOptionSelection,
+} from "@t3tools/contracts";
 import { getProviderOptionDescriptors } from "@t3tools/shared/model";
 
 import type { ModelOption } from "../../lib/modelOptions";
@@ -15,6 +19,7 @@ import {
   canCommitPendingModel,
   favoriteCatalogModels,
   pendingModelAfterPress,
+  recentModelKeys,
 } from "./thread-settings-sheet-state";
 
 function modelOption(
@@ -74,6 +79,30 @@ afterEach(() => {
 });
 
 describe("thread settings sheet state", () => {
+  it("lists each environment model once, by its threads' latest activity", () => {
+    const here = EnvironmentId.make("here");
+    const thread = (model: string, at: string, environmentId = here) => ({
+      environmentId,
+      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model },
+      latestUserMessageAt: at,
+      latestRun: null,
+      updatedAt: at,
+    });
+    const keys = recentModelKeys(
+      [
+        thread("old", "2026-12-01T00:00:00.000Z"),
+        thread("newest", "2026-12-16T00:00:00.000Z"),
+        thread("elsewhere", "2026-12-17T00:00:00.000Z", EnvironmentId.make("other")),
+        thread("old", "2026-12-10T00:00:00.000Z"),
+        thread("mid", "2026-12-05T00:00:00.000Z"),
+      ],
+      here,
+      (selection) => selection.model,
+      2,
+    );
+    expect(keys).toEqual(["newest", "old"]);
+  });
+
   it("excludes a retired selection from the visible favorites", () => {
     const retired = { ...modelOption("old"), isRetired: true };
     expect(

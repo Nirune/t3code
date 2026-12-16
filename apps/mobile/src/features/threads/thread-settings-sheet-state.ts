@@ -1,6 +1,8 @@
 import { rankModelPickerSearch } from "@t3tools/client-runtime/model-search";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import type { ModelOption, ProviderGroup } from "../../lib/modelOptions";
-import type { ModelSelection, ProviderInstanceId } from "@t3tools/contracts";
+import type { EnvironmentId, ModelSelection, ProviderInstanceId } from "@t3tools/contracts";
 
 export function modelFavoriteKey(provider: ProviderInstanceId, model: string): string {
   return `${provider}:${model}`;
@@ -48,6 +50,47 @@ export function favoriteCatalogModels(
         ),
     ),
   );
+}
+
+/** Keys of the models this environment's most recently active threads use, newest first. */
+export function recentModelKeys(
+  threads: ReadonlyArray<
+    Pick<
+      EnvironmentThreadShell,
+      "environmentId" | "modelSelection" | "latestUserMessageAt" | "latestRun" | "updatedAt"
+    >
+  >,
+  environmentId: EnvironmentId,
+  keyOf: (selection: ModelSelection) => string,
+  limit = 8,
+): ReadonlyArray<string> {
+  const recent = threads
+    .filter((thread) => thread.environmentId === environmentId)
+    .map((thread) => ({
+      thread,
+      at: Date.parse(resolveThreadActivityTimestamp(thread) ?? thread.updatedAt),
+    }))
+    .sort((left, right) => right.at - left.at);
+  const keys: string[] = [];
+  for (const { thread } of recent) {
+    const key = keyOf(thread.modelSelection);
+    if (!keys.includes(key)) keys.push(key);
+    if (keys.length === limit) break;
+  }
+  return keys;
+}
+
+/** The catalog rows behind recent keys, in recency order; models no longer listed drop out. */
+export function recentCatalogModels(
+  providerGroups: ReadonlyArray<ProviderGroup>,
+  keys: ReadonlyArray<string>,
+): ReadonlyArray<ModelOption> {
+  const byKey = new Map(
+    providerGroups.flatMap((group) =>
+      group.models.filter(isCatalogModelVisible).map((model) => [model.key, model] as const),
+    ),
+  );
+  return keys.flatMap((key) => byKey.get(key) ?? []);
 }
 
 export function pendingModelAfterPress(input: {
