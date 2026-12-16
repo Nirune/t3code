@@ -52,6 +52,7 @@ import {
   ThreadHandoffRow,
   ThreadModelSwitchDivider,
 } from "./thread-handoff-row";
+import { CHAT_AVATAR_GUTTER, useChatAvatars, type ChatAvatars } from "./chat-avatar";
 import { CHAT_BUBBLE_TAIL_WIDTH, ChatBubbleTail } from "./chat-bubble-tail";
 import { GuestBubbleTint, GuestMessageName } from "./guestMessageStyle";
 import { ThreadGuestPendingMessage, useThreadGuestShare } from "./ThreadGuestShareBar";
@@ -2189,6 +2190,7 @@ function renderFeedEntry(
     readonly replyActionSize: { readonly button: number; readonly icon: number };
     readonly screenColor: string;
     readonly isChatStyle: boolean;
+    readonly chatAvatars: ChatAvatars | null;
     readonly userBubbleColor: string | import("react-native").ColorValue;
     readonly assistantBubbleColor: string | import("react-native").ColorValue;
     readonly markdownStyles: MarkdownStyleSets;
@@ -2348,7 +2350,11 @@ function renderFeedEntry(
     if (props.isChatStyle) {
       const hasWideBlock = hasWideMarkdownBlock(entry.text, WIDE_MARKDOWN_BLOCK_OPTIONS);
       return (
-        <View className="mb-1.5 items-start" style={{ marginLeft: CHAT_BUBBLE_TAIL_WIDTH }}>
+        <View
+          className="mb-1.5 items-start"
+          style={{ marginLeft: CHAT_AVATAR_GUTTER + CHAT_BUBBLE_TAIL_WIDTH }}
+        >
+          {props.chatAvatars?.agent(entry.runId)}
           <View
             className="min-w-0 rounded-[10px] border border-border-subtle px-3.5 py-2.5"
             style={{
@@ -2692,9 +2698,16 @@ function renderFeedEntry(
         <Animated.View
           // A prompt sits close to its own response; the answer's margin separates turns.
           className={cn("items-end", props.userMessageGrouping.groupedWithNext ? "mb-1" : "mb-2")}
-          style={props.isChatStyle ? { marginRight: CHAT_BUBBLE_TAIL_WIDTH } : undefined}
+          style={
+            props.isChatStyle
+              ? { marginRight: CHAT_AVATAR_GUTTER + CHAT_BUBBLE_TAIL_WIDTH }
+              : undefined
+          }
           {...(enterAnimated ? { entering: FadeInDown.duration(220) } : {})}
         >
+          {presentation.attribution === null && !props.userMessageGrouping.groupedWithPrevious
+            ? props.chatAvatars?.user
+            : null}
           {presentation.attribution === "t3code" ? (
             <Text className="mb-1 pr-1 font-t3-medium text-2xs text-foreground-muted opacity-60">
               {m(msg("Sent by T3 Code"))}
@@ -3042,9 +3055,10 @@ function renderFeedEntry(
               ? "mb-4"
               : "mb-1.5",
           )}
-          style={{ marginLeft: CHAT_BUBBLE_TAIL_WIDTH }}
+          style={{ marginLeft: CHAT_AVATAR_GUTTER + CHAT_BUBBLE_TAIL_WIDTH }}
           {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
         >
+          {props.chatAvatars?.agent(message.runId)}
           <View
             className="min-w-0 rounded-[10px] border border-border-subtle px-3.5 py-2.5"
             style={{
@@ -3775,15 +3789,18 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     minimumPadding: horizontalPadding,
   });
   const contentWidth = Math.max(0, usableViewportWidth - contentHorizontalPadding * 2);
-  const userBubbleMaxWidth = contentWidth * 0.85;
-  const assistantBubbleMaxWidth = Math.round(contentWidth * 0.92);
+  const isChatStyle = useIsChatStyle();
+  const selectedThreadProjection = useSelectedThreadProjection();
+  const chatAvatars = useChatAvatars(props.environmentId, selectedThreadProjection);
+  const bubbleRowWidth = contentWidth - (isChatStyle ? CHAT_AVATAR_GUTTER : 0);
+  const userBubbleMaxWidth = bubbleRowWidth * 0.85;
+  const assistantBubbleMaxWidth = Math.round(bubbleRowWidth * 0.92);
   const assistantBubbleContentWidth = Math.max(
     0,
     assistantBubbleMaxWidth - ASSISTANT_BUBBLE_HORIZONTAL_PADDING * 2,
   );
   const markdownContentWidth = Math.max(0, contentWidth - ASSISTANT_ROW_HORIZONTAL_PADDING * 2);
-  const reviewCommentBubbleWidth = Math.min(Math.max(280, contentWidth * 0.85), contentWidth);
-  const isChatStyle = useIsChatStyle();
+  const reviewCommentBubbleWidth = Math.min(Math.max(280, bubbleRowWidth * 0.85), bubbleRowWidth);
   const barInset = useBarInset();
   const columnTopInset = useContentTopInset();
   const bottomContentInset = props.contentBottomInset ?? 18;
@@ -4372,6 +4389,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     reviewCommentColors,
     themeAppearance,
     isChatStyle,
+    chatAvatars,
     userBubbleColor,
     assistantBubbleColor,
     viewportWidth,
@@ -4777,7 +4795,6 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     historyLoading,
   ]);
   const failedRunIds = failedFeedRunIds(props.feed, props.latestRun);
-  const selectedThreadProjection = useSelectedThreadProjection();
   const turnChangesByRunId = (() => {
     const byRun = new Map<RunId, TurnChangesEntry>();
     if (!selectedThreadProjection) return byRun;
@@ -5263,6 +5280,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             replyActionSize,
             screenColor,
             isChatStyle,
+            chatAvatars: isChatStyle ? chatAvatars : null,
             userBubbleColor,
             assistantBubbleColor,
             markdownStyles,

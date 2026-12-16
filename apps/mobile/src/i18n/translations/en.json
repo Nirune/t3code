@@ -14069,5 +14069,10 @@
   "ecbac3266641237f": "Threads currently running an agent show up here.",
   "99edd6357aaeb478": "Threads you snooze show up here until they wake.",
   "1d1c9cfba462b566": "Threads you settle show up here.",
-  "8e4718c779c60cce": "Settled"
+  "8e4718c779c60cce": "Settled",
+  "21bee9561678bd86": "Profile photo",
+  "15fa2e624bd2a498": "Could not set the photo.",
+  "25e86a68ef5b4b72": "Shown next to your messages in the Chat style.",
+  "77d9e951f0a09737": "Choose photo",
+  "9e86da54179e62b3": "Remove photo"
 }

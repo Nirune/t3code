@@ -13466,5 +13466,10 @@
   "ecbac3266641237f": "Threads currently running an agent show up here.",
   "99edd6357aaeb478": "Threads you snooze show up here until they wake.",
   "1d1c9cfba462b566": "Threads you settle show up here.",
-  "8e4718c779c60cce": "Settled"
+  "8e4718c779c60cce": "Settled",
+  "21bee9561678bd86": "프로필 사진",
+  "15fa2e624bd2a498": "사진을 설정할 수 없습니다.",
+  "25e86a68ef5b4b72": "채팅 스타일에서 내 메시지 옆에 표시됩니다.",
+  "77d9e951f0a09737": "사진 선택",
+  "9e86da54179e62b3": "사진 삭제"
 }

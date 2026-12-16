@@ -15147,5 +15147,10 @@
   "ecbac3266641237f": "Threads currently running an agent show up here.",
   "99edd6357aaeb478": "Threads you snooze show up here until they wake.",
   "1d1c9cfba462b566": "Threads you settle show up here.",
-  "8e4718c779c60cce": "Settled"
+  "8e4718c779c60cce": "Settled",
+  "21bee9561678bd86": "Фото профиля",
+  "15fa2e624bd2a498": "Не удалось установить фото.",
+  "25e86a68ef5b4b72": "Показывается рядом с вашими сообщениями в стиле «Чат».",
+  "77d9e951f0a09737": "Выбрать фото",
+  "9e86da54179e62b3": "Удалить фото"
 }

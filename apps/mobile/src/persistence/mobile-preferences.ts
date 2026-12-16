@@ -202,6 +202,8 @@ export interface Preferences {
   readonly thinkingAnimation?: string;
   /** Unset means the T3 Code layout; "chat" arranges the thread list like a messaging app. */
   readonly uiStyle?: UiStyle;
+  /** File name under the documents directory; its full path can change between app updates. */
+  readonly userAvatarFile?: string;
   readonly boringSidebarEnabled?: boolean;
   /** Set once the Labs page's unstable-features warning is accepted. */
   readonly labsWarningAccepted?: boolean;
@@ -326,6 +328,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     localAlertsEnabled?: boolean;
     thinkingAnimation?: string;
     uiStyle?: UiStyle;
+    userAvatarFile?: string;
     boringSidebarEnabled?: boolean;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
@@ -549,6 +552,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (parsed.uiStyle === "t3" || parsed.uiStyle === "chat") {
     preferences.uiStyle = parsed.uiStyle;
+  }
+  if (typeof parsed.userAvatarFile === "string") {
+    preferences.userAvatarFile = parsed.userAvatarFile;
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;
