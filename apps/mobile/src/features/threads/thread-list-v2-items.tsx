@@ -2363,6 +2363,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const showsError =
     (rawStatus === "failed" || rawStatus === "limited") && Boolean(thread.runtime?.lastError);
   const draftPrefix = gt({ context: "label on a thread row that has an unsent message" })`Draft`;
+  const showsChatDraft = chatPreview === null && !showsError && hasDraft && Boolean(draftPreview);
   const chatPreviewText =
     chatPreview ??
     (showsError
@@ -2520,7 +2521,22 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
               className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
               numberOfLines={1}
             >
-              {chatPreviewText}
+              {showsChatDraft ? (
+                <>
+                  <Text
+                    className={
+                      selected
+                        ? selectedThreadRowColors.foregroundClassName
+                        : "font-t3-medium text-danger-foreground"
+                    }
+                  >
+                    {`${draftPrefix}: `}
+                  </Text>
+                  {draftPreview}
+                </>
+              ) : (
+                chatPreviewText
+              )}
               {chatWorkingStartedAt !== null ? (
                 <ThreadListV2Duration
                   environmentId={thread.environmentId}
@@ -2535,7 +2551,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
                 textClassName={
                   selected
                     ? selectedThreadRowColors.mutedForegroundClassName
-                    : rowAppearance.mutedForegroundClassName
+                    : "font-t3-medium text-danger-foreground"
                 }
               />
             ) : null}
@@ -2892,7 +2908,22 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
                       className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
                       numberOfLines={1}
                     >
-                      {chatPreviewText}
+                      {showsChatDraft ? (
+                        <>
+                          <Text
+                            className={
+                              selected
+                                ? selectedThreadRowColors.foregroundClassName
+                                : "font-t3-medium text-danger-foreground"
+                            }
+                          >
+                            {`${draftPrefix}: `}
+                          </Text>
+                          {draftPreview}
+                        </>
+                      ) : (
+                        chatPreviewText
+                      )}
                       {chatWorkingStartedAt !== null ? (
                         <ThreadListV2Duration
                           environmentId={thread.environmentId}
@@ -2907,7 +2938,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
                         textClassName={
                           selected
                             ? selectedThreadRowColors.mutedForegroundClassName
-                            : rowAppearance.mutedForegroundClassName
+                            : "font-t3-medium text-danger-foreground"
                         }
                       />
                     ) : null}
