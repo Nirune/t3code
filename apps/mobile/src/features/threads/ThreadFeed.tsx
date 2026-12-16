@@ -52,6 +52,7 @@ import {
   ThreadHandoffRow,
   ThreadModelSwitchDivider,
 } from "./thread-handoff-row";
+import { CHAT_BUBBLE_TAIL_WIDTH, ChatBubbleTail } from "./chat-bubble-tail";
 import { GuestBubbleTint, GuestMessageName } from "./guestMessageStyle";
 import { ThreadGuestPendingMessage, useThreadGuestShare } from "./ThreadGuestShareBar";
 import { LinkRequestCard } from "./LinkRequestCard";
@@ -2347,18 +2348,19 @@ function renderFeedEntry(
     if (props.isChatStyle) {
       const hasWideBlock = hasWideMarkdownBlock(entry.text, WIDE_MARKDOWN_BLOCK_OPTIONS);
       return (
-        <View className="mb-1.5 items-start">
+        <View className="mb-1.5 items-start" style={{ marginLeft: CHAT_BUBBLE_TAIL_WIDTH }}>
           <View
-            className="min-w-0 rounded-[18px] border border-border-subtle px-3.5 py-2.5"
+            className="min-w-0 rounded-[10px] border border-border-subtle px-3.5 py-2.5"
             style={{
               backgroundColor: props.assistantBubbleColor,
-              borderBottomLeftRadius: 14,
+              borderTopLeftRadius: 0,
               maxWidth: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth,
               ...(hasWideBlock
                 ? { width: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth }
                 : null),
             }}
           >
+            <ChatBubbleTail side="left" color={props.assistantBubbleColor} borderWidth={1} />
             <MarkdownImageAvailableWidthContext value={props.assistantBubbleContentWidth}>
               <AssistantMarkdownContent
                 markdown={entry.text}
@@ -2680,10 +2682,17 @@ function renderFeedEntry(
         (foldRowId !== null ||
           renderedText.trim().length > 0 ||
           visibleAttachments.length + pendingBubbleAttachments.length > 0);
+      // Like a messaging app, only the first bubble of a run of prompts points at its sender.
+      const userBubbleTail =
+        props.isChatStyle &&
+        !voiceOnly &&
+        presentation.attribution !== "guest" &&
+        !props.userMessageGrouping.groupedWithPrevious;
       return (
         <Animated.View
           // A prompt sits close to its own response; the answer's margin separates turns.
           className={cn("items-end", props.userMessageGrouping.groupedWithNext ? "mb-1" : "mb-2")}
+          style={props.isChatStyle ? { marginRight: CHAT_BUBBLE_TAIL_WIDTH } : undefined}
           {...(enterAnimated ? { entering: FadeInDown.duration(220) } : {})}
         >
           {presentation.attribution === "t3code" ? (
@@ -2741,14 +2750,10 @@ function renderFeedEntry(
           ) : null}
           {hasBubble ? (
             <View
-              className={cn("min-w-0", props.isChatStyle ? "rounded-[18px]" : "rounded-[20px]")}
+              className={cn("min-w-0", props.isChatStyle ? "rounded-[10px]" : "rounded-[20px]")}
               style={{
                 backgroundColor: voiceOnly ? undefined : userBubbleColor,
-                ...(props.isChatStyle && !voiceOnly
-                  ? {
-                      borderBottomRightRadius: props.userMessageGrouping.groupedWithNext ? 14 : 5,
-                    }
-                  : null),
+                ...(userBubbleTail ? { borderTopRightRadius: 0 } : null),
                 maxWidth: props.duoColumns ? "85%" : props.userBubbleMaxWidth,
                 ...(!bubbleBodyVisible
                   ? null
@@ -2759,6 +2764,7 @@ function renderFeedEntry(
                       : null),
               }}
             >
+              {userBubbleTail ? <ChatBubbleTail side="right" color={userBubbleColor} /> : null}
               {presentation.attribution === "guest" ? <GuestBubbleTint /> : null}
               {foldRowId !== null ? (
                 <AgentMessageFoldHeader
@@ -3036,19 +3042,21 @@ function renderFeedEntry(
               ? "mb-4"
               : "mb-1.5",
           )}
+          style={{ marginLeft: CHAT_BUBBLE_TAIL_WIDTH }}
           {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
         >
           <View
-            className="min-w-0 rounded-[18px] border border-border-subtle px-3.5 py-2.5"
+            className="min-w-0 rounded-[10px] border border-border-subtle px-3.5 py-2.5"
             style={{
               backgroundColor: props.assistantBubbleColor,
-              borderBottomLeftRadius: showAssistantMeta ? 5 : 14,
+              borderTopLeftRadius: 0,
               maxWidth: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth,
               ...(hasWideBlock || attachments.length > 0
                 ? { width: props.duoColumns ? "92%" : props.assistantBubbleMaxWidth }
                 : null),
             }}
           >
+            <ChatBubbleTail side="left" color={props.assistantBubbleColor} borderWidth={1} />
             {hasAssistantBody ? (
               <MarkdownImageAvailableWidthContext value={props.assistantBubbleContentWidth}>
                 <AssistantMarkdownContent
@@ -3639,7 +3647,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const [retainedMediaRowId, setRetainedMediaRowId] = useState<string | null>(null);
   const focused = useIsFocused();
   if (!focused && retainedMediaRowId !== null) setRetainedMediaRowId(null);
-  const { themeAppearance } = useAppearancePreferences();
+  const { themeAppearance, themeId } = useAppearancePreferences();
   const copyFeedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const workRowCopyRef = useRef<WorkRowCopyCoordinator | null>(null);
   const headerMaterialVisibleRef = useRef(false);
@@ -3799,12 +3807,14 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const screenColor = theme["--color-screen"];
   const assistantBubbleColor = theme["--color-grouped-card"];
   // Chat style puts replies on grouped-card, so tint user bubbles so both sides stay distinct on neutral dark themes.
-  const userBubbleColor = isChatStyle
-    ? flattenThemeColor(
-        themeColorWithAlpha(theme["--color-primary"], themeAppearance === "dark" ? 0.24 : 0.14),
-        theme["--color-user-bubble"],
-      )
-    : theme["--color-user-bubble"];
+  // WhatsApp already ships its own green bubble, and the tint would shift it off the real color.
+  const userBubbleColor =
+    isChatStyle && themeId !== "whatsapp"
+      ? flattenThemeColor(
+          themeColorWithAlpha(theme["--color-primary"], themeAppearance === "dark" ? 0.24 : 0.14),
+          theme["--color-user-bubble"],
+        )
+      : theme["--color-user-bubble"];
   const openSkillInstructions = (path: string) => {
     void Haptics.selectionAsync();
     navigation.navigate("ThreadFile", {
