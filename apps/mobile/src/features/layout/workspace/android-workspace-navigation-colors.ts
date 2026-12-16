@@ -23,6 +23,7 @@ export function androidWorkspaceNavigationColors(
   colors: MobileThemeVariables,
   rail: boolean,
   floating = false,
+  keepThemeIndicator = false,
 ) {
   const screen = colors["--color-screen"];
   const header = flattenThemeColor(colors["--color-header"], screen);
@@ -31,14 +32,17 @@ export function androidWorkspaceNavigationColors(
     : floating
       ? floatingContainerColor(colors)
       : flattenThemeColor(themeColorWithAlpha(colors["--color-header-foreground"], 0.05), header);
+  const themeIndicator = flattenThemeColor(colors["--color-secondary"], containerColor);
   // The lifted dark pill already took the secondary fill's place, so its indicator lifts further.
-  const indicatorColor = themeColorWithContrast(
-    floating && isDarkThemeColor(screen)
-      ? containerColor
-      : flattenThemeColor(colors["--color-secondary"], containerColor),
-    containerColor,
-    1.5,
-  );
+  // A theme copying a real app's tinted pill keeps it; the selected label still marks the tab.
+  const indicatorColor =
+    keepThemeIndicator && !floating
+      ? themeIndicator
+      : themeColorWithContrast(
+          floating && isDarkThemeColor(screen) ? containerColor : themeIndicator,
+          containerColor,
+          1.5,
+        );
   return {
     containerColor,
     indicatorColor,

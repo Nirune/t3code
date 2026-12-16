@@ -2356,7 +2356,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           ? "font-t3-medium text-warning-foreground"
           : "font-t3-medium text-danger-foreground"
         : chatTone === "working"
-          ? "font-t3-medium text-adaptive-sky-600-400"
+          ? "font-t3-medium text-primary-text"
           : chatTone === "ready"
             ? "font-t3-medium text-adaptive-emerald-600-400"
             : rowAppearance.tertiaryForegroundClassName;

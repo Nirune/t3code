@@ -5,6 +5,7 @@ import {
   T3_CODE_LIGHT_THEME_COLORS,
   T3_CODE_DARK_THEME_COLORS,
   MOBILE_THEME_IDS,
+  WHATSAPP_CHAT_WALLPAPER,
   getThemeColorsForAppearance,
 } from "@t3tools/shared/themePalettes";
 import {
@@ -65,7 +66,9 @@ describe("mobile themes", () => {
           ? readDefaultMobileThemeVariables(appearance)
           : getMobileThemeVariables(themeId, appearance);
       expect(variables["--color-screen"]).toBe(themeColorToNativeColor(colors.canvas));
-      expect(variables["--color-thread-canvas"]).toBe(variables["--color-screen"]);
+      expect(variables["--color-thread-canvas"]).toBe(
+        themeId === "whatsapp" ? WHATSAPP_CHAT_WALLPAPER[appearance] : variables["--color-screen"],
+      );
       expect(variables["--color-drawer"]).toBe(themeColorToNativeColor(colors.sidebar));
       expect(variables["--color-thread-hover"]).toBe(
         themeColorToNativeColor(colors.sidebarRowHover),

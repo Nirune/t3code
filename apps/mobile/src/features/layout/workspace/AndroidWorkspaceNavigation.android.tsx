@@ -111,7 +111,7 @@ export function AndroidWorkspaceNavigation(props: {
   const connectionState = useWorkspaceConnectionState();
   const keyboardVisible = useSoftKeyboardShowing();
   const { layout } = useAdaptiveWorkspaceLayout();
-  const { themeAppearance, themeVariables: colors } = useAppearancePreferences();
+  const { themeAppearance, themeVariables: colors, themeId } = useAppearancePreferences();
   const { scale, fabSize } = useAndroidControlSizing();
   const window = useWindowDimensions();
   const rail = Boolean(props.rail);
@@ -121,7 +121,7 @@ export function AndroidWorkspaceNavigation(props: {
   const tabTitles = chatStyle && !rail ? { ...TAB_TITLES, ...CHAT_TAB_TITLES } : TAB_TITLES;
   const tabs = [...visibleNavigationTabs(order, hidden, capacity), "settings" as const];
   const { containerColor, indicatorColor, selectedColor, unselectedColor } =
-    androidWorkspaceNavigationColors(colors, rail, floating);
+    androidWorkspaceNavigationColors(colors, rail, floating, themeId === "whatsapp");
   const selectedTab = selectedNavigationTab(
     order,
     workspace.state.selectedTab,

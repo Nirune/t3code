@@ -6,6 +6,7 @@ import {
   getThemeColorsForAppearance,
   MOBILE_DEFAULT_THEME_ID,
   MOBILE_THEME_IDS as SHARED_MOBILE_THEME_IDS,
+  WHATSAPP_CHAT_WALLPAPER,
   type MobileThemeId as SharedMobileThemeId,
   type ThemeAppearance,
   type ThemeColors,
@@ -474,7 +475,9 @@ export function getMobileThemeVariables(
         ? appearance === "light"
           ? colors.toolbarControl
           : colors.surface
-        : colors.muted;
+        : themeId === "whatsapp"
+          ? colors.surface
+          : colors.muted;
   const mobileColors =
     themeId === DEFAULT_MOBILE_THEME_ID
       ? {
@@ -499,7 +502,21 @@ export function getMobileThemeVariables(
         : undefined,
   );
 
-  return overrides ? ({ ...baseVariables, ...overrides } as MobileThemeVariables) : baseVariables;
+  const wallpaper = themeId === "whatsapp" ? WHATSAPP_CHAT_WALLPAPER[appearance] : null;
+  const themedVariables = wallpaper
+    ? {
+        ...baseVariables,
+        "--color-thread-canvas": wallpaper,
+        "--color-composer-panel": themeColorWithAlpha(
+          wallpaper,
+          appearance === "dark" ? 0.92 : 0.88,
+        ),
+      }
+    : baseVariables;
+
+  return overrides
+    ? ({ ...themedVariables, ...overrides } as MobileThemeVariables)
+    : themedVariables;
 }
 
 export function getMobileThemePreviewColors(

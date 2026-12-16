@@ -7,6 +7,9 @@ import {
   ROSEPINE_THEME,
   TOKYONIGHT_THEME,
 } from "./themePalettesDesktop.ts";
+import { WHATSAPP_THEME } from "./themePalettesWhatsApp.ts";
+
+export { WHATSAPP_CHAT_WALLPAPER } from "./themePalettesWhatsApp.ts";
 
 export const BUILT_IN_THEME_IDS = [
   "t3-chat",
@@ -21,6 +24,7 @@ export const BUILT_IN_THEME_IDS = [
   "rosepine",
   "github",
   "ayu",
+  "whatsapp",
 ] as const;
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
@@ -954,6 +958,7 @@ export const BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
   ROSEPINE_THEME,
   GITHUB_THEME,
   AYU_THEME,
+  WHATSAPP_THEME,
 ];
 
 export function getThemeColorsForAppearance(

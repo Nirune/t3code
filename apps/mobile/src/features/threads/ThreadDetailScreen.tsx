@@ -173,6 +173,8 @@ import { previewEnvironment, useThreadServerBrowserTabCount } from "../../state/
 import { useHtmlRenderTheme } from "./HtmlRenderWebView";
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
 import { scopedThreadKey } from "../../lib/scopedEntities";
+import { flattenThemeColor, themeColorWithAlpha } from "../../lib/mobileTheme";
+import { ChatWallpaperDoodles } from "./chat-wallpaper-doodles";
 import {
   finishThreadMessageJump,
   pendingThreadMessageJump,
@@ -1566,8 +1568,15 @@ function ThreadDetailBody(
   };
 
   const showScrollToEndButton = !props.draftMode && contentPresentationKind === "ready" && !isAtEnd;
-  const { themeAppearance, themeVariables } = useAppearancePreferences();
+  const { themeAppearance, themeVariables, themeId } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
+  const wallpaperDoodleColor =
+    Platform.OS === "android" && themeId === "whatsapp"
+      ? flattenThemeColor(
+          themeColorWithAlpha(themeVariables["--color-foreground"], 0.06),
+          themeVariables["--color-thread-canvas"],
+        )
+      : null;
 
   const clearFeedLongPress = () => {
     if (feedLongPressTimerRef.current !== null) clearTimeout(feedLongPressTimerRef.current);
@@ -1659,7 +1668,9 @@ function ThreadDetailBody(
                 ? "absolute inset-0 bg-thread-canvas"
                 : "absolute inset-0 bg-screen"
             }
-          />
+          >
+            {wallpaperDoodleColor ? <ChatWallpaperDoodles color={wallpaperDoodleColor} /> : null}
+          </View>
           <RenderErrorBoundary
             key={selectedThreadKey}
             resetKeys={[props.threadCwd]}
