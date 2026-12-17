@@ -58,3 +58,31 @@ export function createMessageTimeFormatter(is24Hour: boolean | undefined, locale
     return formatMessageTimestamp(input, nowMs, cached);
   };
 }
+
+/** The calendar day of a message in the viewer's zone; equal keys are the same day. */
+export function messageDayKey(input: string): string | null {
+  const timestamp = Date.parse(input);
+  return Number.isNaN(timestamp) ? null : currentFormatters().dateWithYear.format(timestamp);
+}
+
+/** A divider's wording for a message's day: today, yesterday, or the date spelled out. */
+export function describeMessageDay(
+  input: string,
+  nowMs: number = Date.now(),
+  locale?: string,
+): { readonly relative: "today" | "yesterday" | null; readonly text: string } {
+  const timestamp = Date.parse(input);
+  const { timeZone, dateWithYear, year } = currentFormatters();
+  const day = dateWithYear.format(timestamp);
+  if (day === dateWithYear.format(nowMs)) return { relative: "today", text: "" };
+  if (day === dateWithYear.format(nowMs - 86_400_000)) return { relative: "yesterday", text: "" };
+  return {
+    relative: null,
+    text: new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      timeZone,
+      ...(year.format(timestamp) === year.format(nowMs) ? {} : { year: "numeric" }),
+    }).format(timestamp),
+  };
+}

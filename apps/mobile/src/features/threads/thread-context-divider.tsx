@@ -1,6 +1,9 @@
+import { describeMessageDay } from "@t3tools/shared/messageTimestamp";
 import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Pressable, View, type ColorValue } from "react-native";
+import { useFormattingLocale } from "../../i18n/formattingLocale";
+import { useNowMinuteMs } from "../../lib/clock";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { ShimmeringWorkContent } from "./thread-work-log";
@@ -137,5 +140,25 @@ export function ThreadStatusLine(props: {
         </>
       ) : null}
     </View>
+  );
+}
+
+/** A date between two days of messages, as a messaging app shows it. */
+export function ThreadDayDivider(props: { createdAt: string; iconColor: ColorValue }) {
+  const gt = useGT();
+  const locale = useFormattingLocale();
+  const nowMs = useNowMinuteMs();
+  const day = describeMessageDay(props.createdAt, nowMs, locale);
+  return (
+    <ThreadContextDivider
+      label={
+        day.relative === "today"
+          ? gt`Today`
+          : day.relative === "yesterday"
+            ? gt`Yesterday`
+            : day.text
+      }
+      iconColor={props.iconColor}
+    />
   );
 }
