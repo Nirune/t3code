@@ -1,7 +1,4 @@
-import {
-  CHAT_TAB_CAPACITY,
-  overflowNavigationTabs,
-} from "../layout/workspace/navigation-tab-order";
+import { overflowNavigationTabs } from "../layout/workspace/navigation-tab-order";
 import {
   NAVIGATION_TAB_ICONS,
   WORKSPACE_TAB_LABELS,
@@ -38,7 +35,6 @@ import { filterSettingsSections } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
 import { useGT, useMessages } from "gt-react-native";
 import { openAccount } from "../layout/account-presentation";
-import { useIsChatStyle } from "../../state/ui-style";
 
 export function SettingsRouteScreen() {
   const list = useSettingsListPlacement();
@@ -317,11 +313,8 @@ function useOverflowRows(): SettingsListRow[] {
   const order = useNavigationTabOrder();
   const hidden = useHiddenNavigationTabs();
   const { layout } = useAdaptiveWorkspaceLayout();
-  const chatStyle = useIsChatStyle();
   const tabs =
-    Platform.OS === "android" && layout.usesSplitView
-      ? []
-      : overflowNavigationTabs(order, hidden, chatStyle ? CHAT_TAB_CAPACITY : 4);
+    Platform.OS === "android" && layout.usesSplitView ? [] : overflowNavigationTabs(order, hidden);
   const selectTab = useSelectWorkspaceTab();
   return tabs.map((tab) => ({
     id: tab,

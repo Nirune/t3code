@@ -1,5 +1,4 @@
 import {
-  CHAT_TAB_CAPACITY,
   NAVIGATION_TAB_LABELS,
   selectedNavigationTab,
   visibleNavigationTabs,
@@ -117,7 +116,7 @@ export function AndroidWorkspaceNavigation(props: {
   const rail = Boolean(props.rail);
   const floating = !rail && Boolean(props.floating);
   const chatStyle = useIsChatStyle();
-  const capacity = rail ? 5 : chatStyle ? CHAT_TAB_CAPACITY : 4;
+  const capacity = rail ? 5 : 4;
   const tabTitles = chatStyle && !rail ? { ...TAB_TITLES, ...CHAT_TAB_TITLES } : TAB_TITLES;
   const tabs = [...visibleNavigationTabs(order, hidden, capacity), "settings" as const];
   const { containerColor, indicatorColor, selectedColor, unselectedColor } =
