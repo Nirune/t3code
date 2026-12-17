@@ -21,6 +21,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -122,6 +124,8 @@ class T3WorkspaceNavigationModule : Module() {
       Prop("actionContentColor") { view: T3WorkspaceNavigationView, value: Int ->
         view.actionContentColor = value
       }
+      Prop("badges") { view: T3WorkspaceNavigationView, value: List<String> -> view.badges = value }
+      Prop("badgeColor") { view: T3WorkspaceNavigationView, value: Int -> view.badgeColor = value }
       Events("onTabSelected", "onNewThread", "onOverlayChange")
     }
   }
@@ -158,6 +162,8 @@ class T3WorkspaceNavigationView(
   var unselectedColor by mutableStateOf(0)
   var actionColor by mutableStateOf(0)
   var actionContentColor by mutableStateOf(0)
+  var badges by mutableStateOf(emptyList<String>())
+  var badgeColor by mutableStateOf(0)
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     // Fabric measures the replacement bar before attaching it on a fold.
@@ -205,7 +211,7 @@ class T3WorkspaceNavigationView(
                   NavigationBarItem(
                     selected = selectedTab == tab,
                     onClick = { onTabSelected(mapOf("tab" to tab)) },
-                    icon = { Icon(tabIconPainter(tab), contentDescription = null) },
+                    icon = { badged(tab) { Icon(tabIconPainter(tab), contentDescription = null) } },
                     label = { Text(tabTitle(tab), fontSize = (12 * textScale).sp) },
                     colors = NavigationBarItemDefaults.colors(
                       selectedIconColor = Color(selectedColor),
@@ -255,12 +261,14 @@ class T3WorkspaceNavigationView(
               .background(if (selected) Color(indicatorColor) else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
           ) {
-            Icon(
-              tabIconPainter(tab),
-              contentDescription = null,
-              modifier = Modifier.size((24 * textScale).dp),
-              tint = tint,
-            )
+            badged(tab) {
+              Icon(
+                tabIconPainter(tab),
+                contentDescription = null,
+                modifier = Modifier.size((24 * textScale).dp),
+                tint = tint,
+              )
+            }
           }
         }
       }
@@ -409,7 +417,7 @@ class T3WorkspaceNavigationView(
         Modifier.fillMaxHeight().padding(start = (ITEM_HEIGHT - ICON_SIZE) / 2).clipToBounds(),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(tabIconPainter(tab), contentDescription = null, tint = tint)
+        badged(tab) { Icon(tabIconPainter(tab), contentDescription = null, tint = tint) }
         Text(
           title,
           Modifier.padding(start = 12.dp).alpha(labelAlpha(fraction)).clearAndSetSemantics {},
@@ -420,6 +428,16 @@ class T3WorkspaceNavigationView(
           softWrap = false,
         )
       }
+    }
+  }
+
+  /** A dot on the icon's corner for a tab with something waiting; the color comes from the theme. */
+  @Composable
+  private fun badged(tab: String, icon: @Composable () -> Unit) {
+    if (tab in badges) {
+      BadgedBox(badge = { Badge(containerColor = Color(badgeColor)) }) { icon() }
+    } else {
+      icon()
     }
   }
 

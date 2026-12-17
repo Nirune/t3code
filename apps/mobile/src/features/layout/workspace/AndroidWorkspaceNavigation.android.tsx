@@ -22,6 +22,7 @@ import { rootNavigationRef } from "../../../lib/rootNavigation";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
 import { useIsChatStyle } from "../../../state/ui-style";
 import { androidWorkspaceNavigationColors } from "./android-workspace-navigation-colors";
+import { useChatTabBadges } from "./useChatTabBadges";
 import {
   androidWorkspaceTabNavigationState,
   type AndroidWorkspaceNavigationTab,
@@ -62,6 +63,8 @@ interface NativeNavigationProps extends ViewProps {
   readonly unselectedColor: number;
   readonly actionColor: number;
   readonly actionContentColor: number;
+  readonly badges: readonly string[];
+  readonly badgeColor: number;
   readonly onTabSelected: (
     event: NativeSyntheticEvent<{ readonly tab: AndroidWorkspaceNavigationTab }>,
   ) => void;
@@ -116,6 +119,7 @@ export function AndroidWorkspaceNavigation(props: {
   const rail = Boolean(props.rail);
   const floating = !rail && Boolean(props.floating);
   const chatStyle = useIsChatStyle();
+  const badges = useChatTabBadges(chatStyle && !rail);
   const capacity = rail ? 5 : 4;
   const tabTitles = chatStyle && !rail ? { ...TAB_TITLES, ...CHAT_TAB_TITLES } : TAB_TITLES;
   const tabs = [...visibleNavigationTabs(order, hidden, capacity), "settings" as const];
@@ -166,6 +170,8 @@ export function AndroidWorkspaceNavigation(props: {
         unselectedColor={nativeColor(unselectedColor)}
         actionColor={nativeColor(colors["--color-primary"])}
         actionContentColor={nativeColor(colors["--color-primary-foreground"])}
+        badges={badges}
+        badgeColor={nativeColor(colors["--color-primary"])}
         onTabSelected={(event) => {
           Keyboard.dismiss();
           const tab = event.nativeEvent.tab;
