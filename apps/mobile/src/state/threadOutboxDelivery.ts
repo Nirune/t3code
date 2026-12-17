@@ -1,5 +1,6 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { trimMessageText } from "@t3tools/shared/model";
+import { withSentStamp } from "@t3tools/client-runtime/user-message";
 import { changeRequestTermKind } from "../lib/changeRequestTerm";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Dialog from "../components/ui/Dialog";
@@ -51,6 +52,7 @@ import {
   forgetAcknowledgedThreadMessage,
 } from "./acknowledged-thread-messages";
 import { appAtomRegistry } from "./atom-registry";
+import { mobilePreferencesAtom } from "./preferences";
 import { restoredNewTaskDraftKey } from "./new-task-draft-key";
 import {
   clearPendingThreadCreationOutcome,
@@ -148,6 +150,18 @@ function logThreadOutboxDeliveryFailure(input: {
     console.warn("[thread-outbox] queued message delivery failed", details);
   }
   return action;
+}
+
+function serializeQueuedMessage(
+  text: string,
+  createdAt: string,
+  context: Parameters<typeof serializeComposerMessageForServer>[1],
+) {
+  const wire = serializeComposerMessageForServer(text, context);
+  const preferences = appAtomRegistry.get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) && preferences.value.stampPromptTime === true
+    ? { ...wire, text: withSentStamp(wire.text, createdAt) }
+    : wire;
 }
 
 function logThreadOutboxUploadFailure(queuedMessage: QueuedThreadMessage, error: unknown): void {
@@ -1028,8 +1042,9 @@ export function createThreadOutboxDelivery(): {
         message: {
           messageId: queuedMessage.messageId,
           role: "user",
-          ...serializeComposerMessageForServer(
+          ...serializeQueuedMessage(
             queuedMessage.text,
+            queuedMessage.createdAt,
             uploadedComposerContext(
               queuedMessage.context,
               queuedMessage.attachments,
@@ -1215,8 +1230,9 @@ export function createThreadOutboxDelivery(): {
         messageId: queuedMessage.messageId,
         createdAt: queuedMessage.createdAt,
         titleText: queuedMessage.text,
-        ...serializeComposerMessageForServer(
+        ...serializeQueuedMessage(
           trimMessageText(queuedMessage.text),
+          queuedMessage.createdAt,
           uploadedComposerContext(
             queuedMessage.context,
             queuedMessage.attachments,

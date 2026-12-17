@@ -18,6 +18,7 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { imageMimeType } from "@t3tools/shared/image";
+import { formatLocalDateTimeWithOffset } from "@t3tools/shared/messageTimestamp";
 import { isFileQuoteReviewComment } from "@t3tools/shared/reviewCommentFormat";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { videoMimeType } from "@t3tools/shared/video";
@@ -36,7 +37,20 @@ export const IDLE_COMPACTION_TITLES = {
 } satisfies Record<OrchestrationV2IdleCompaction, string>;
 
 const LEGACY_AUTOMATION_PREFIX = /^\[Triggered by schedule task: [^\r\n]+\]\r?\n\r?\n/;
+const SENT_STAMP = /\n\n\[Sent \d{4}-\d{2}-\d{2} \d{2}:\d{2} [+-]\d{2}:\d{2}\]$/;
 const LEGACY_AUTOMATION_MESSAGE_ID = /^scheduled-task-message:(.+):\d+:(?:scheduled|manual)$/;
+
+/**
+ * Ends a prompt with its local send time. Models have no clock between turns, so a returning
+ * session otherwise guesses how long ago it was. A suffix keeps leading slash commands intact.
+ */
+export function withSentStamp(text: string, sentAt: string): string {
+  const timestamp = Date.parse(sentAt);
+  if (Number.isNaN(timestamp) || text.startsWith("/") || isAttachmentOnlyBootstrapPrompt(text)) {
+    return text;
+  }
+  return `${text}\n\n[Sent ${formatLocalDateTimeWithOffset(timestamp)}]`;
+}
 
 /** A recording shown as a player already has a visible attachment. Hide its inline file reference. */
 export function withoutVoiceReferences(
@@ -181,9 +195,10 @@ export function resolveUserMessagePresentation(message: {
       scheduledTaskId: legacyTaskId === undefined ? undefined : ScheduledTaskId.make(legacyTaskId),
     };
   }
+  const text = message.text.replace(SENT_STAMP, "");
   return {
     // The agent needs words to start a turn; people sent only the attachments.
-    text: isAttachmentOnlyBootstrapPrompt(message.text) ? "" : message.text,
+    text: isAttachmentOnlyBootstrapPrompt(text) ? "" : text,
     attribution:
       message.createdBy !== "agent"
         ? null

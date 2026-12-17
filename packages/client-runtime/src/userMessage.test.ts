@@ -2,7 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ComposerContextId, GuestMessageId } from "@t3tools/contracts";
 
-import { resolveUserMessageFileCards, resolveUserMessagePresentation } from "./userMessage.ts";
+import {
+  resolveUserMessageFileCards,
+  resolveUserMessagePresentation,
+  withSentStamp,
+} from "./userMessage.ts";
 
 describe("resolveUserMessageFileCards", () => {
   const file = {
@@ -89,5 +93,22 @@ describe("resolveUserMessagePresentation", () => {
         },
       }),
     ).toEqual({ text: "Why?", attribution: "guest", scheduledTaskId: undefined, guestName: "Sam" });
+  });
+});
+
+describe("withSentStamp", () => {
+  it("ends the prompt with the send time and hides it again for people", () => {
+    const stamped = withSentStamp("Cek koneksinya", "2026-12-17T09:30:00.000Z");
+    expect(stamped).toMatch(
+      /^Cek koneksinya\n\n\[Sent \d{4}-\d{2}-\d{2} \d{2}:\d{2} [+-]\d{2}:\d{2}\]$/,
+    );
+    expect(resolveUserMessagePresentation({ role: "user", text: stamped }).text).toBe(
+      "Cek koneksinya",
+    );
+  });
+
+  it("leaves slash commands and invalid times alone", () => {
+    expect(withSentStamp("/goal clear", "2026-12-17T09:30:00.000Z")).toBe("/goal clear");
+    expect(withSentStamp("halo", "not a date")).toBe("halo");
   });
 });

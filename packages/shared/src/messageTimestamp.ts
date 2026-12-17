@@ -59,6 +59,35 @@ export function createMessageTimeFormatter(is24Hour: boolean | undefined, locale
   };
 }
 
+/** `2026-12-17 17:30 +08:00` in the viewer's zone, for text an agent reads. */
+export function formatLocalDateTimeWithOffset(timestamp: number): string {
+  const { timeZone } = currentFormatters();
+  const parts: Record<string, string> = {};
+  for (const part of new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(timestamp)) {
+    parts[part.type] = part.value;
+  }
+  const wallMinutes =
+    Date.UTC(
+      Number(parts.year),
+      Number(parts.month) - 1,
+      Number(parts.day),
+      Number(parts.hour),
+      Number(parts.minute),
+    ) / 60_000;
+  const offset = Math.round(wallMinutes - Math.floor(timestamp / 60_000));
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const zone = `${offset < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${zone}`;
+}
+
 /** The calendar day of a message in the viewer's zone; equal keys are the same day. */
 export function messageDayKey(input: string): string | null {
   const timestamp = Date.parse(input);

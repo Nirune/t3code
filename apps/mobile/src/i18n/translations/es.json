@@ -14306,6 +14306,8 @@
   "77d9e951f0a09737": "Elegir foto",
   "9e86da54179e62b3": "Quitar foto",
   "c676403b3b103f79": "Recientes",
+  "3ea2a8a65357ebce": "Send the time with prompts",
+  "b991c3d0affc7e56": "Adds the date, time and timezone to the end of each prompt, so the agent knows when you wrote it. Hidden in the chat.",
   "449d7c48b8113f6a": "Today",
   "481c4287ed5320ed": "Yesterday"
 }

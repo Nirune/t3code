@@ -1,5 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
-import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
+import { AsyncResult } from "effect/reactivity";
+import {
+  mobilePreferencesAtom,
+  saveMobilePreferences,
+  usageLimitsShowUsedAtom,
+} from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { useGT } from "gt-react-native";
@@ -26,6 +31,10 @@ export function SettingsAppearanceRouteScreen() {
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
   const { pureBlackDark, setPureBlackDark } = useAppearancePreferences();
   const savePreferences = useAtomCommand(saveMobilePreferences);
+  const preferences = useAtomValue(mobilePreferencesAtom);
+  const stampPromptTime = AsyncResult.isSuccess(preferences)
+    ? preferences.value.stampPromptTime === true
+    : null;
 
   return (
     <SettingsScreen title={gt`Appearance`}>
@@ -54,6 +63,15 @@ export function SettingsAppearanceRouteScreen() {
         <CodeAppearanceSection />
         <ToolCallsAppearanceSection />
         <ThinkingAppearanceSection />
+        <SettingsSection>
+          <SettingsSwitchRow
+            label={gt`Send the time with prompts`}
+            subtitle={gt`Adds the date, time and timezone to the end of each prompt, so the agent knows when you wrote it. Hidden in the chat.`}
+            disabled={stampPromptTime === null}
+            value={stampPromptTime === true}
+            onValueChange={(value) => void savePreferences({ stampPromptTime: value })}
+          />
+        </SettingsSection>
         <SettingsSection>
           <SettingsSwitchRow
             label={gt`Show usage consumed`}
