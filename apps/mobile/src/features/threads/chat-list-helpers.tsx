@@ -13,7 +13,7 @@ import { resolveThreadListV2RowStatus, type ThreadListV2Status } from "./threadL
 
 export type ChatListFilter = "all" | "needsYou" | "working" | "folders" | "snoozed" | "settled";
 
-export type ChatThreadTone = "attention" | "failed" | "working" | "ready" | "idle";
+export type ChatThreadTone = "attention" | "failed" | "working" | "waiting" | "ready" | "idle";
 
 export interface ChatFilterCounts {
   readonly needsYou: number;
@@ -45,6 +45,8 @@ export function classifyChatThreadTone(
     case "working":
     case "preparing":
       return "working";
+    case "waiting":
+      return "waiting";
     case "ready":
       return unread ? "ready" : "idle";
     default:
@@ -93,7 +95,7 @@ export function computeChatFilterCounts(input: {
     const tone = classifyChatThreadTone(status, unread);
     if (tone === "attention" || tone === "failed" || tone === "ready") {
       needsYou += 1;
-    } else if (tone === "working") {
+    } else if (tone === "working" || tone === "waiting") {
       working += 1;
     }
   }
@@ -122,7 +124,7 @@ export function filterThreadsForChatFilter(input: {
     if (input.filter === "needsYou") {
       return tone === "attention" || tone === "failed" || tone === "ready";
     }
-    return tone === "working";
+    return tone === "working" || tone === "waiting";
   });
 }
 
@@ -160,7 +162,7 @@ export function computeChatFolderSummaries(input: {
     const unread = status === "ready" && threadHasUnseenCompletion(thread);
     const tone = classifyChatThreadTone(status, unread);
     if (tone === "attention" || tone === "failed") bucket.needsYou += 1;
-    else if (tone === "working") bucket.working += 1;
+    else if (tone === "working" || tone === "waiting") bucket.working += 1;
     else if (tone === "ready") bucket.ready += 1;
   }
   return counts;
@@ -170,7 +172,7 @@ export function ChatStatusCircleBadge(props: {
   readonly tone: ChatThreadTone;
   readonly selected?: boolean;
 }) {
-  if (props.tone === "idle" || props.tone === "working") return null;
+  if (props.tone === "idle" || props.tone === "working" || props.tone === "waiting") return null;
   const symbol = props.tone === "ready" ? "1" : "!";
   const circleClassName =
     props.tone === "attention"

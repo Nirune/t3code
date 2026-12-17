@@ -2346,7 +2346,11 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const chatPreview = chatPreviewMessage ? m(chatPreviewMessage) : null;
   const chatTone = classifyChatThreadTone(status, isUnread && !syncing);
   const chatWorkingStartedAt =
-    status === "preparing" || status === "working" ? resolveThreadWorkingStartedAt(thread) : null;
+    status === "preparing" || status === "working"
+      ? resolveThreadWorkingStartedAt(thread)
+      : status === "waiting"
+        ? (thread.latestRun?.completedAt ?? null)
+        : null;
   const chatPreviewColorClassName = selected
     ? selectedThreadRowColors.mutedForegroundClassName
     : chatTone === "attention"
@@ -2357,9 +2361,11 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           : "font-t3-medium text-danger-foreground"
         : chatTone === "working"
           ? "font-t3-medium text-primary-text"
-          : chatTone === "ready"
-            ? "font-t3-medium text-adaptive-emerald-600-400"
-            : rowAppearance.tertiaryForegroundClassName;
+          : chatTone === "waiting"
+            ? "font-t3-medium text-foreground-muted"
+            : chatTone === "ready"
+              ? "font-t3-medium text-adaptive-emerald-600-400"
+              : rowAppearance.tertiaryForegroundClassName;
   const showsError =
     (rawStatus === "failed" || rawStatus === "limited") && Boolean(thread.runtime?.lastError);
   const draftPrefix = gt({ context: "label on a thread row that has an unsent message" })`Draft`;
@@ -2517,34 +2523,49 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             ) : null}
           </View>
           <View className="flex-row items-center gap-2">
-            <Text
-              className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
-              numberOfLines={1}
-            >
-              {showsChatDraft ? (
-                <>
-                  <Text
-                    className={
-                      selected
-                        ? selectedThreadRowColors.foregroundClassName
-                        : "font-t3-medium text-danger-foreground"
-                    }
-                  >
-                    {`${draftPrefix}: `}
-                  </Text>
-                  {draftPreview}
-                </>
-              ) : (
-                chatPreviewText
-              )}
-              {chatWorkingStartedAt !== null ? (
-                <ThreadListV2Duration
-                  environmentId={thread.environmentId}
-                  startedAt={chatWorkingStartedAt}
-                  leadingSpace={chatPreviewText.length > 0}
+            <View className="min-w-0 flex-1 flex-row items-center gap-1">
+              {chatTone === "waiting" ? (
+                <SymbolView
+                  name="circle.dashed.inset.filled"
+                  size={13}
+                  tintColorClassName={
+                    selected
+                      ? selectedThreadRowColors.mutedIconTintClassName
+                      : "accent-foreground-muted"
+                  }
+                  type="monochrome"
+                  weight="semibold"
                 />
               ) : null}
-            </Text>
+              <Text
+                className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
+                numberOfLines={1}
+              >
+                {showsChatDraft ? (
+                  <>
+                    <Text
+                      className={
+                        selected
+                          ? selectedThreadRowColors.foregroundClassName
+                          : "font-t3-medium text-danger-foreground"
+                      }
+                    >
+                      {`${draftPrefix}: `}
+                    </Text>
+                    {draftPreview}
+                  </>
+                ) : (
+                  chatPreviewText
+                )}
+                {chatWorkingStartedAt !== null ? (
+                  <ThreadListV2Duration
+                    environmentId={thread.environmentId}
+                    startedAt={chatWorkingStartedAt}
+                    leadingSpace={chatPreviewText.length > 0}
+                  />
+                ) : null}
+              </Text>
+            </View>
             {hasDraft && !draftPreview ? (
               <ThreadDraftBadge
                 selected={selected}
@@ -2904,34 +2925,49 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
                 chatTone !== "idle" ||
                 hasDraft ? (
                   <View className="flex-row items-center gap-2">
-                    <Text
-                      className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
-                      numberOfLines={1}
-                    >
-                      {showsChatDraft ? (
-                        <>
-                          <Text
-                            className={
-                              selected
-                                ? selectedThreadRowColors.foregroundClassName
-                                : "font-t3-medium text-danger-foreground"
-                            }
-                          >
-                            {`${draftPrefix}: `}
-                          </Text>
-                          {draftPreview}
-                        </>
-                      ) : (
-                        chatPreviewText
-                      )}
-                      {chatWorkingStartedAt !== null ? (
-                        <ThreadListV2Duration
-                          environmentId={thread.environmentId}
-                          startedAt={chatWorkingStartedAt}
-                          leadingSpace={chatPreviewText.length > 0}
+                    <View className="min-w-0 flex-1 flex-row items-center gap-1">
+                      {chatTone === "waiting" ? (
+                        <SymbolView
+                          name="circle.dashed.inset.filled"
+                          size={13}
+                          tintColorClassName={
+                            selected
+                              ? selectedThreadRowColors.mutedIconTintClassName
+                              : "accent-foreground-muted"
+                          }
+                          type="monochrome"
+                          weight="semibold"
                         />
                       ) : null}
-                    </Text>
+                      <Text
+                        className={cn("min-w-0 flex-1 text-[13px]", chatPreviewColorClassName)}
+                        numberOfLines={1}
+                      >
+                        {showsChatDraft ? (
+                          <>
+                            <Text
+                              className={
+                                selected
+                                  ? selectedThreadRowColors.foregroundClassName
+                                  : "font-t3-medium text-danger-foreground"
+                              }
+                            >
+                              {`${draftPrefix}: `}
+                            </Text>
+                            {draftPreview}
+                          </>
+                        ) : (
+                          chatPreviewText
+                        )}
+                        {chatWorkingStartedAt !== null ? (
+                          <ThreadListV2Duration
+                            environmentId={thread.environmentId}
+                            startedAt={chatWorkingStartedAt}
+                            leadingSpace={chatPreviewText.length > 0}
+                          />
+                        ) : null}
+                      </Text>
+                    </View>
                     {hasDraft && !draftPreview ? (
                       <ThreadDraftBadge
                         selected={selected}

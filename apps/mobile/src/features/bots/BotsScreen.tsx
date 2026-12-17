@@ -343,7 +343,7 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
                   const unread = status === "ready" && threadHasUnseenCompletion(thread);
                   const tone = classifyChatThreadTone(status, unread);
                   if (tone === "attention" || tone === "failed") needsYou += 1;
-                  else if (tone === "working") working += 1;
+                  else if (tone === "working" || tone === "waiting") working += 1;
                   else if (tone === "ready") ready += 1;
                 }
                 const summaryParts: Array<{

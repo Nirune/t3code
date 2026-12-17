@@ -17,6 +17,8 @@ export function threadRowPreview(status: ThreadListV2Status, unread: boolean): s
       return msg({ context: "thread preview line" })`Setting up the workspace…`;
     case "working":
       return msg({ context: "thread preview line" })`Working…`;
+    case "waiting":
+      return msg({ context: "thread preview line" })`Waiting…`;
     case "failed":
       return msg({ context: "thread preview line" })`Something went wrong`;
     case "limited":
