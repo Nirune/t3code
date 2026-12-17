@@ -336,6 +336,7 @@ import {
   WORK_GROUP_TOGGLE_HEIGHT,
 } from "./thread-work-log";
 import { ThreadSubagentGroup } from "./thread-subagent-group";
+import { useSubagentSessionLinks } from "./useSubagentSessionLinks";
 import {
   appendGuestPendingMessages,
   appendPendingThreadMessages,
@@ -1481,14 +1482,21 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
   readonly readAloudId?: string | undefined;
   /** The reply is finished, so a selection in it can be read from. */
   readonly readAloudReadable?: boolean;
+  /** Chat style: subagent session ids in the reply become chips of their threads. */
+  readonly linkSubagentSessions?: boolean;
 }) {
   const gt = useGT();
-  const liveMarkdown = useLiveThreadLinkLabels(
+  const sessions = useSubagentSessionLinks(
     props.markdown,
     props.environmentId,
+    props.linkSubagentSessions ? props.citationSource?.threadId : undefined,
+  );
+  const liveMarkdown = useLiveThreadLinkLabels(
+    sessions.markdown,
+    props.environmentId,
     useLinkedEnvironments(
-      hasThreadLinks(props.markdown) ? props.environmentId : null,
-      linkedThreadEnvironmentIds(props.markdown, props.environmentId),
+      hasThreadLinks(sessions.markdown) ? props.environmentId : null,
+      linkedThreadEnvironmentIds(sessions.markdown, props.environmentId),
     ),
   );
   const [quoteSelection, setQuoteSelection] = useState<{
@@ -1518,6 +1526,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
     onFileContextMenuAction: (href, actionId) =>
       props.linkHandlers.onFileContextMenuAction(href, actionId, props.reply),
     linkCustomization: (href) =>
+      sessions.chip(href) ??
       withChipIcon(props.linkHandlers.linkCustomization?.(href), threadIcons.get(href)),
   };
 
@@ -3089,6 +3098,7 @@ function renderFeedEntry(
                   skills={props.skills}
                   readAloudId={readAloudId}
                   readAloudReadable={showAssistantMeta}
+                  linkSubagentSessions
                 />
               </MarkdownImageAvailableWidthContext>
             ) : null}
