@@ -17,6 +17,7 @@ import { AsyncResult, Atom } from "effect/reactivity";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { mobilePreferencesAtom } from "../../state/preferences";
+import { useIsChatStyle } from "../../state/ui-style";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
 import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
 import {
@@ -580,6 +581,7 @@ function ThreadDetailBody(
     : "showAll";
   const queuedCount = useThreadQueuedCount(props.selectedThreadDetailRef);
   const hasSubagents = useThreadHasSubagents(props.selectedThreadDetailRef);
+  const isChatStyle = useIsChatStyle();
   const defaultComposerEditorRef = useRef<ComposerEditorHandle>(null);
   const composerEditorRef = props.draftMode?.editorRef ?? defaultComposerEditorRef;
   const isProviderSubagent = isProviderNativeSubagentThread(props.selectedThread.source);
@@ -917,6 +919,18 @@ function ThreadDetailBody(
     setGoalSheetThreadKey(null);
   }
   const goalSheetOpen = goalSheetThreadKey === selectedThreadKey && goalPresentation !== null;
+  const openAgents = () => {
+    Keyboard.dismiss();
+    if (props.onOpenAgentsInspector) {
+      props.onOpenAgentsInspector();
+      return;
+    }
+    navigation.navigate("ThreadAgents", {
+      environmentId: props.environmentId,
+      threadId: props.selectedThread.id,
+    });
+  };
+  const runningSubagents = props.selectedThread.runningSubagentCount ?? 0;
   const floatingStatus = ((): FloatingWorkingStatus | null => {
     const connectionStatus = connectionFloatingStatus(
       {
@@ -1014,6 +1028,22 @@ function ThreadDetailBody(
     }
     if (extensionStatus !== null && contentPresentationKind === "ready") {
       return { kind: "extension", ...extensionStatus };
+    }
+    // Chat style, like OpenCode: running subagents float above the composer.
+    if (isChatStyle && runningSubagents > 0 && contentPresentationKind === "ready") {
+      const label = gt`${plural(
+        { count: runningSubagents },
+        {
+          one: part`${{ count: runningSubagents }} subagent`,
+          other: part`${{ count: runningSubagents }} subagents`,
+        },
+      )}`;
+      return {
+        kind: "subagents",
+        label,
+        accessibilityLabel: gt`Open agents, ${{ agents: label }}`,
+        onPress: openAgents,
+      };
     }
     return null;
   })();
@@ -1695,21 +1725,7 @@ function ThreadDetailBody(
                       workspaceRoot={props.threadCwd}
                       feed={props.selectedThreadFeed}
                       childThreadInputs={childThreadInputs}
-                      onOpenAgents={
-                        hasSubagents
-                          ? () => {
-                              Keyboard.dismiss();
-                              if (props.onOpenAgentsInspector) {
-                                props.onOpenAgentsInspector();
-                                return;
-                              }
-                              navigation.navigate("ThreadAgents", {
-                                environmentId: props.environmentId,
-                                threadId: props.selectedThread.id,
-                              });
-                            }
-                          : undefined
-                      }
+                      onOpenAgents={hasSubagents ? openAgents : undefined}
                       pendingHandoff={props.pendingHandoff}
                       statusLines={statusLines}
                       footer={
