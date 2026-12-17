@@ -7,8 +7,7 @@ import { makeTurnCommandMetadata } from "../../lib/commandMetadata";
 import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTurn";
 import { useWorktreeSetup } from "./use-worktree-setup";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
-import { AppBar, type AppBarMenu, type AppBarMenuItem } from "../../components/ui/AppBar";
-import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
+import { AppBar } from "../../components/ui/AppBar";
 import {
   StackActions,
   useIsFocused,
@@ -1475,36 +1474,10 @@ function ThreadRouteContent(
     contentPresentation.kind === "ready" &&
     !syncError;
   const sideChats = useSideChats(selectedThreadDetailRef);
-  const tasks = selectedThread?.pendingBackgroundTasks ?? [];
-  const canShowActivity =
-    contentPresentation.kind === "ready" && !threadHandoffClosesComposer(selectedThread?.handoff);
-  // Work waiting on the user always shows its own line; the toggle is for the rest.
-  const canShowBackground = canShowActivity && tasks.some((task) => task.needsUserAction !== true);
-  const [activity, setActivity] = useState<{ thread: string | null } | null>(null);
-  if (activity && (activity.thread !== routeThreadIdentity || !canShowBackground)) {
-    setActivity(null);
-  }
-  const hideActivity = () => setActivity(null);
-  const toggleActivity = () =>
-    setActivity((current) => (current ? null : { thread: routeThreadIdentity }));
-  const activityItems: AppBarMenuItem[] = [];
-  if (canShowBackground) {
-    activityItems.push({
-      id: "thread-background-work",
-      title: gt`Background work`,
-      icon: "terminal",
-      selected: activity !== null,
-      onPress: toggleActivity,
-    });
-  }
-  const activityMenu: AppBarMenu | null = activityItems.length
-    ? { title: gt`More actions`, icon: "ellipsis", items: activityItems }
-    : null;
   const inspectorHeader = props.inspectorPresentation ? (
     <ThreadInspectorHeader
       title={selectedThread?.title ?? gt`Thread`}
       subtitle={threadStatusLabel ?? undefined}
-      activityMenu={activityMenu}
       {...props.inspectorPresentation}
     />
   ) : null;
@@ -1556,7 +1529,6 @@ function ThreadRouteContent(
               environmentLabel={selectedEnvironmentConnection?.environmentLabel ?? null}
               originLabel={headerOriginLabel}
               gitControls={threadGitControlProps}
-              activityMenu={activityMenu}
               hasThreadCwd={selectedThreadCwd !== null}
               cwd={requiresWorktreePath ? selectedThreadWorktreePath : selectedThreadCwd}
               inspectorMode={inspectorMode}
@@ -1571,7 +1543,6 @@ function ThreadRouteContent(
         selectedThread={selectedThreadWithDraftSettings ?? selectedThread}
         selectedThreadDetailRef={selectedThreadDetailRef}
         sideChats={sideChats}
-        onCloseBackground={activity ? hideActivity : undefined}
         onOpenAgentsInspector={props.inspectorPresentation ? undefined : handleOpenAgentsInspector}
         contentPresentation={contentPresentation}
         syncing={syncingMessages}

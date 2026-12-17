@@ -54,7 +54,6 @@ export function ThreadHeader(props: {
   readonly subtitle: string;
   readonly subtitleAccent?: boolean;
   readonly gitControls: ThreadGitControlsProps;
-  readonly activityMenu?: AppBarMenu | null;
   readonly onReturnToThread?: () => void;
   readonly draft?: boolean;
   readonly hasThreadCwd: boolean;
@@ -215,14 +214,9 @@ export function ThreadHeader(props: {
       },
     });
   }
-  const overflowBase = gitMenu ?? props.activityMenu;
-  const threadMenu = overflowBase && {
-    ...overflowBase,
-    items: [
-      ...(Platform.OS === "android" ? titleMenu : []),
-      ...(props.activityMenu?.items ?? []),
-      ...(gitMenu?.items ?? []),
-    ],
+  const threadMenu = gitMenu && {
+    ...gitMenu,
+    items: [...(Platform.OS === "android" ? titleMenu : []), ...gitMenu.items],
   };
   const menus = [threadMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu != null);
 

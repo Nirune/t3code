@@ -225,7 +225,7 @@ import {
   type FloatingWorkingStatus,
 } from "./floating-working-status";
 import { ThreadGoalSheet } from "./ThreadGoalSheet";
-import { ThreadStatusLine, type ThreadStatusLineModel } from "./thread-context-divider";
+import type { ThreadStatusLineModel } from "./thread-context-divider";
 import {
   derivePendingUserInputMaxHeight,
   ESTIMATED_KEYBOARD_HEIGHT,
@@ -276,7 +276,6 @@ export interface ThreadDetailScreenProps {
   readonly selectedThreadDetailRef: ScopedThreadRef | null;
   readonly sideChats?: ReadonlyArray<EnvironmentThreadShell>;
   readonly onCloseSideChats?: (() => void) | undefined;
-  readonly onCloseBackground?: (() => void) | undefined;
   readonly onOpenAgentsInspector?: () => void;
   readonly contentPresentation: ThreadContentPresentation;
   /** The thread's cached messages are checking in; see `ThreadFeedProps.syncing`. */
@@ -834,7 +833,6 @@ function ThreadDetailBody(
               .join(", ")}`,
       onOpen: () => {
         Keyboard.dismiss();
-        props.onCloseBackground?.();
         navigation.navigate("ThreadBackgroundWork", {
           environmentId: props.environmentId,
           threadId: props.selectedThread.id,
@@ -850,8 +848,7 @@ function ThreadDetailBody(
         : undefined,
     };
   };
-  // The background line shows only while its toggle is on; the user's line always shows.
-  const backgroundLine = props.onCloseBackground ? workLine("background", background, true) : null;
+  const backgroundLine = workLine("background", background, true);
   const userActionLine = workLine("user-action", userAction, backgroundLine === null);
   const lifecycleLine = ((): ThreadStatusLineModel | null => {
     if (contentPresentationKind !== "ready" || !(lifecycleSnoozed || settled || woke)) return null;
@@ -894,7 +891,9 @@ function ThreadDetailBody(
       },
     };
   })();
-  const statusLines = [userActionLine, lifecycleLine].filter((line) => line !== null);
+  const statusLines = [userActionLine, backgroundLine, lifecycleLine].filter(
+    (line) => line !== null,
+  );
   const goalPresentation =
     props.selectedThread.goal !== null && contentPresentationKind === "ready"
       ? presentProviderGoal(props.selectedThread.goal, props.activeThreadBusy, messages)
@@ -1965,13 +1964,6 @@ function ThreadDetailBody(
                       <ThreadSideChatsRow
                         sideChats={props.sideChats}
                         onClose={props.onCloseSideChats}
-                      />
-                    ) : null}
-                    {props.onCloseBackground && backgroundLine ? (
-                      <ThreadStatusLine
-                        line={backgroundLine}
-                        iconColor={themeVariables["--color-icon-subtle"]}
-                        onClose={props.onCloseBackground}
                       />
                     ) : null}
                     {props.feedbackSubmissions.map((submission) => (
