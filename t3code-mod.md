@@ -150,7 +150,7 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 | `8342e1e770` | **Background alerts** di Settings > Notifications (default mati, minta izin notifikasi pas dinyalain): notif sistem per thread kalau run selesai, gagal, atau butuh input selagi app di background. Tap buka thread-nya. Pemicunya sama dengan sound effects.                                                                                                       |
 | `a995f8c4c1` | **Working nahan thread yang baru selesai** sampai hasilnya dibaca (opsi `holdUntilSeen` di `createInboxReturnTracker`, cuma mobile yang nyalain, web tetap). Setelah dibaca, keluar dari Working pakai grace biasa.                                                                                                                                                 |
 | `73b74e38c6` | **Export thread ke Markdown** di menu header: pilih pesan per-turn (Select all/Select none/Range), bagikan `.md` lewat share sheet Android, atau simpan ke `Documents/T3 Code` lewat MediaStore plus toast. Di Android sheet-nya dibuka sebagai card (bukan formSheet) biar scroll list-nya nggak dibajak drag sheet.                                               |
-| `16f2fcd6b6` | **Thread media** dari tap judul thread: tab Media (grid gambar, viewer bisa di-swipe), Files (PDF di preview, file lain di layar attachment), Links (dari prompt dan balasan agent). Cuma history yang udah kemuat, "Load earlier messages" muat maks 5 halaman. Thread info pindah ke menu ⋮. Sudah dicek di HP.                                                   |
+| `16f2fcd6b6` | **Thread media** dari tap judul thread: tab Media (gambar dan video), Files (PDF di preview, lainnya di layar attachment), Links. Cuma history yang kemuat, "Load earlier messages" maks 5 halaman. Thread info pindah ke ⋮. Media dan Links sudah dicek di HP, Files belum. Link biasa ke file video belum masuk.                                                  |
 
 File utama:
 
@@ -208,7 +208,7 @@ File utama:
   `lib/saveToDocuments.ts` (MediaStore ke `Documents/T3 Code`). `ThreadExport` di Android pakai
   `android: "card"` plus `nestedScrollEnabled` di `LegendList`, karena `formSheet` ngebajak gesture
   scroll ke atas buat nge-drag sheet (sudah dicek di HP, scroll-nya normal).
-- Thread media: `features/threads/threadMedia.ts` (gambar, file, dan link dari pesan, ada test),
+- Thread media: `features/threads/threadMedia.ts` (pesan, file, link, ada test), `messageImageGallery.ts`,
   `ThreadMediaSheet.tsx` (route `ThreadMedia` di `Stack.tsx`, card di Android, dibuka dari tap judul
   di `ThreadHeader.tsx`).
 - Warna terminal: `features/terminal/terminalTheme.ts` (turunan palet), `terminalAnsiHues.ts` (hijau,
