@@ -87,6 +87,10 @@ vi.mock("../lib/attachmentUpload", () => ({
 vi.mock("./composer-attachment-uploads", () => ({ uploadComposerAttachmentShared: vi.fn() }));
 
 vi.mock("./projects", () => ({ environmentProjects: {} }));
+vi.mock("./preferences", async () => {
+  const { AsyncResult, Atom } = await import("effect/reactivity");
+  return { mobilePreferencesAtom: Atom.make(AsyncResult.initial()) };
+});
 
 vi.mock("./workspace", () => ({ workspaceConnections: {} }));
 
