@@ -13164,5 +13164,18 @@
   "3ea2a8a65357ebce": "Send the time with prompts",
   "b991c3d0affc7e56": "Adds the date, time and timezone to the end of each prompt, so the agent knows when you wrote it. Hidden in the chat.",
   "449d7c48b8113f6a": "Today",
-  "481c4287ed5320ed": "Yesterday"
+  "481c4287ed5320ed": "Yesterday",
+  "7deae0043c4c6a93": "Thread media",
+  "59d86d98e1f3ade2": "Media",
+  "24a561345cfeb3a3": "Files",
+  "f77dbe6492aebcc9": "Links",
+  "e4ce4b59b899fad5": "No media",
+  "7e55e4d17ef52951": "Images shared in this thread show up here.",
+  "3884aed6452d553c": "No files",
+  "b704ecdfe2129d39": "Files attached in this thread show up here.",
+  "f8466b51a2b17d6d": "No links",
+  "252a852eed538ced": "Web links from your prompts and the agent's replies show up here.",
+  "7e74202c4b84a7a3": "Load earlier messages",
+  "c0ad7bcfaf5963df": "Earlier messages aren't loaded yet.",
+  "f1be15318ca827cd": "Earlier messages could not be loaded."
 }

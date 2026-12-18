@@ -173,6 +173,18 @@ export function ThreadHeader(props: {
   }
   if (hasThread) {
     actions.push({
+      accessibilityLabel: gt`Thread info`,
+      icon: "info.circle",
+      overflowOnly: true,
+      onPress: () =>
+        navigation.navigate("ThreadInfo", {
+          environmentId,
+          threadId: ThreadId.make(String(props.gitControls.threadId)),
+        }),
+    });
+  }
+  if (hasThread) {
+    actions.push({
       accessibilityLabel: gt`Find in thread`,
       icon: "magnifyingglass",
       overflowOnly: true,
@@ -220,14 +232,14 @@ export function ThreadHeader(props: {
   };
   const menus = [threadMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu != null);
 
-  // Android only: the native bar takes the title as content, so a tap on it can open the info sheet.
+  // Android only: the native bar takes the title as content, so a tap on it can open the media page.
   const titleContent =
     props.draft || props.gitControls.hasThread === false ? undefined : (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={gt`Thread info`}
+        accessibilityLabel={gt`Thread media`}
         onPress={() =>
-          navigation.navigate("ThreadInfo", {
+          navigation.navigate("ThreadMedia", {
             environmentId,
             threadId: ThreadId.make(String(props.gitControls.threadId)),
           })

@@ -14146,5 +14146,18 @@
   "3ea2a8a65357ebce": "Kirim waktu bersama prompt",
   "b991c3d0affc7e56": "Menambahkan tanggal, jam, dan zona waktu di akhir tiap prompt supaya agent tahu kapan kamu menulisnya. Disembunyikan di chat.",
   "449d7c48b8113f6a": "Hari ini",
-  "481c4287ed5320ed": "Kemarin"
+  "481c4287ed5320ed": "Kemarin",
+  "7deae0043c4c6a93": "Media thread",
+  "59d86d98e1f3ade2": "Media",
+  "24a561345cfeb3a3": "File",
+  "f77dbe6492aebcc9": "Tautan",
+  "e4ce4b59b899fad5": "Belum ada media",
+  "7e55e4d17ef52951": "Gambar yang dibagikan di thread ini muncul di sini.",
+  "3884aed6452d553c": "Belum ada file",
+  "b704ecdfe2129d39": "File yang dilampirkan di thread ini muncul di sini.",
+  "f8466b51a2b17d6d": "Belum ada tautan",
+  "252a852eed538ced": "Tautan web dari prompt kamu dan balasan agent muncul di sini.",
+  "7e74202c4b84a7a3": "Muat pesan sebelumnya",
+  "c0ad7bcfaf5963df": "Pesan sebelumnya belum dimuat.",
+  "f1be15318ca827cd": "Pesan sebelumnya gagal dimuat."
 }

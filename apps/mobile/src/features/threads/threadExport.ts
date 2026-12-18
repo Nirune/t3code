@@ -21,7 +21,7 @@ type ExportItem = {
   };
 };
 
-function epochMillis(value: unknown): number | null {
+export function epochMillis(value: unknown): number | null {
   if (value === null || value === undefined) return null;
   const millis = DateTime.isDateTime(value)
     ? DateTime.toEpochMillis(value)

@@ -75,6 +75,7 @@ import { ThreadInfoSheet } from "./features/threads/ThreadInfoSheet";
 import { BotEditorSheet } from "./features/bots/BotEditorSheet";
 import { BotModelScreen } from "./features/bots/BotModelScreen";
 import { ThreadExportSheet } from "./features/threads/ThreadExportSheet";
+import { ThreadMediaSheet } from "./features/threads/ThreadMediaSheet";
 import { ThreadMessageSearchSheet } from "./features/threads/ThreadMessageSearchSheet";
 import { LinkedThreadSheet } from "./features/threads/LinkedThreadSheet";
 import { ThreadGuestShareSheet } from "./features/threads/ThreadGuestShareSheet";
@@ -851,6 +852,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     ThreadExport: createNativeStackScreen({
       screen: ThreadExportSheet,
+      options: sheetRoute({ detent: 0.9, android: "card" }),
+    }),
+    ThreadMedia: createNativeStackScreen({
+      screen: ThreadMediaSheet,
       options: sheetRoute({ detent: 0.9, android: "card" }),
     }),
     ThreadMessageSearch: createNativeStackScreen({
