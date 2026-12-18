@@ -151,6 +151,7 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 | `a995f8c4c1` | **Working nahan thread yang baru selesai** sampai hasilnya dibaca (opsi `holdUntilSeen` di `createInboxReturnTracker`, cuma mobile yang nyalain, web tetap). Setelah dibaca, keluar dari Working pakai grace biasa.                                                                                                                                                 |
 | `73b74e38c6` | **Export thread ke Markdown** di menu header: pilih pesan per-turn (Select all/Select none/Range), bagikan `.md` lewat share sheet Android, atau simpan ke `Documents/T3 Code` lewat MediaStore plus toast. Di Android sheet-nya dibuka sebagai card (bukan formSheet) biar scroll list-nya nggak dibajak drag sheet.                                               |
 | `16f2fcd6b6` | **Thread media** dari tap judul thread: tab Media (gambar dan video), Files (PDF di preview, lainnya di layar attachment), Links. Cuma history yang kemuat, "Load earlier messages" maks 5 halaman. Thread info pindah ke ⋮. Media, Files (PDF dan teks), dan Links sudah dicek di HP. Link biasa ke file video belum masuk.                                        |
+| `6d0c13a80b` | **Info tok/s** di bawah balasan akhir tiap run: `model · waktu generate · N tok/s`. Waktu generate = durasi turn dikurangi waktu nunggu tool dan approval. Disembunyiin kalau di bawah 20 token atau 2 detik, work-nya dilipat server, ada subagent, atau usage turn nggak lengkap. Angka belum dicocokkan manual.                                                  |
 
 File utama:
 
@@ -211,6 +212,9 @@ File utama:
 - Thread media: `features/threads/threadMedia.ts` (pesan, file, link, ada test), `messageImageGallery.ts`,
   `ThreadMediaSheet.tsx` (route `ThreadMedia` di `Stack.tsx`, card di Android, dibuka dari tap judul
   di `ThreadHeader.tsx`).
+- Info tok/s: `features/threads/turnSpeed.ts` (rumus per run, ada test), `ThreadTurnSpeed.tsx` (barisnya),
+  dipasang di `ThreadFeed.tsx` di bawah baris aksi balasan. Angka di HP lebih kecil dari OpenCode desktop,
+  karena T3 nggak ngirim waktu token pertama, jadi waktu nunggu token pertama ikut kehitung. Nggak ada toggle.
 - Warna terminal: `features/terminal/terminalTheme.ts` (turunan palet), `terminalAnsiHues.ts` (hijau,
   magenta, cyan per tema, ada test).
 
@@ -240,28 +244,6 @@ Semua di bawah ini baru diusulkan. Belum ada kode dan belum ada yang dipilih.
   (di-skip: mobile belum punya warna per elemen Markdown), import font, gambar inline Sixel di terminal, voice delegator, tab shell di terminal, What's New, connection health. Sound
   effects, gaya animasi Thinking, tema desktop plus Pure Black, dan fitur terminal (zoom, Shift,
   thumb, bracketed paste, warna ANSI) sudah diambil.
-- **Info tok/s (draft, diriset 2026-12-18, belum ada kode):** baris kecil di bawah balasan terakhir
-  tiap run, kayak footer OpenCode desktop (`Model · 30s · 620 tok/s`). Bisa full di HP, server resmi
-  nggak perlu diubah.
-  - Rumus: `turnTokenUsage.outputTokens` dibagi (`completedAt - startedAt` provider turn dikurangi
-    gabungan interval item tool, subagent, dan retry). Output udah termasuk reasoning. Angka cuma
-    muncul setelah turn kelar, karena usage baru datang di akhir turn.
-  - Sumber data: OpenCode (termasuk OmniRoute) pakai timestamp part asli OpenCode. Claude dari
-    `result.usage` SDK, item tool baru dibuat setelah argumen selesai ditulis. Codex ngirim
-    `startedAtMs`/`completedAtMs` asli. Antigravity dari `PromptResponse.usage` ACP, waktunya dicap
-    server.
-  - Sembunyiin kalau: token nol (balasan error atau kosong), turn yang pendek banget, run yang
-    kerjaannya dilipat server (`deferredWork`, item tool-nya nggak dikirim), atau ada subagent
-    background.
-  - Angka di HP bakal lebih kecil dari OpenCode desktop, yang kemungkinan ngitung dari
-    `time.firstToken`. T3 nggak ngirim field itu, jadi angka HP udah termasuk waktu nunggu token
-    pertama. Lewat OmniRoute bedanya 2 sampai 5 kali (data 30 hari: Nirune-Code 24 vs 56 tok/s).
-  - Belum dicek: `startedAt` item tool OpenCode kesimpen dari fase pending atau running, waktu
-    approval di Codex dan Antigravity masuk interval tool atau nggak, token Antigravity ikut
-    subagent atau nggak, dan balasan Antigravity yang bangun sendiri setelah prompt kelar
-    kemungkinan nggak kecatat tokennya.
-  - Dicoret: field baru dari server (`generationDurationMs`, `duration_api_ms` Claude, `firstToken`
-    OpenCode), karena server resmi nggak bakal ngirim.
 
 ## Sudah diputuskan: nggak dikerjain
 
