@@ -225,6 +225,8 @@ import { scopedThreadKey } from "../../lib/scopedEntities";
 import { useSelectedThreadProjection } from "../../state/use-thread-detail";
 import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
 import { ThreadTurnChanges } from "./ThreadTurnChanges";
+import { ThreadTurnSpeed } from "./ThreadTurnSpeed";
+import { runSpeeds, type RunSpeed } from "./turnSpeed";
 import { summarizeTurnChanges, type TurnChangesSummary } from "./turnChangesSummary";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import {
@@ -2181,6 +2183,7 @@ function renderFeedEntry(
     readonly workGroupScrollPositions: Map<string, ThreadWorkGroupScrollPosition>;
     readonly terminalAssistantMessageIds: ReadonlySet<string>;
     readonly turnChangesByRunId: ReadonlyMap<RunId, TurnChangesEntry>;
+    readonly turnSpeedByRunId: ReadonlyMap<string, RunSpeed>;
     readonly unsettledTurnId: RunId | null;
     readonly compactionLabelsByEntryId: ReadonlyMap<string, { title: string; compacting: string }>;
     readonly failedRunIds: ReadonlySet<RunId>;
@@ -3022,6 +3025,9 @@ function renderFeedEntry(
           iconColor={iconSubtleColor}
         />
       ) : null;
+    const turnSpeed =
+      showAssistantMeta && message.runId ? props.turnSpeedByRunId.get(message.runId) : undefined;
+    const turnSpeedNode = turnSpeed ? <ThreadTurnSpeed speed={turnSpeed} /> : null;
     const assistantActionsNode = showAssistantMeta ? (
       <View className="mt-1 flex-row items-center gap-1">
         <CopyTextButton
@@ -3115,6 +3121,7 @@ function renderFeedEntry(
             <View className="w-full pl-1">
               {turnChangesNode}
               {assistantActionsNode}
+              {turnSpeedNode}
             </View>
           ) : null}
         </Animated.View>
@@ -3157,6 +3164,7 @@ function renderFeedEntry(
         />
         {turnChangesNode}
         {assistantActionsNode}
+        {turnSpeedNode}
       </Animated.View>
     );
   }
@@ -4811,6 +4819,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     historyLoading,
   ]);
   const failedRunIds = failedFeedRunIds(props.feed, props.latestRun);
+  const turnSpeedByRunId = selectedThreadProjection
+    ? runSpeeds(selectedThreadProjection.projection)
+    : new Map<string, RunSpeed>();
   const turnChangesByRunId = (() => {
     const byRun = new Map<RunId, TurnChangesEntry>();
     if (!selectedThreadProjection) return byRun;
@@ -5282,6 +5293,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             workGroupScrollPositions,
             terminalAssistantMessageIds,
             turnChangesByRunId,
+            turnSpeedByRunId,
             unsettledTurnId,
             compactionLabelsByEntryId,
             failedRunIds,

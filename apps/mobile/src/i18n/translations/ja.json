@@ -13569,5 +13569,6 @@
   "7e74202c4b84a7a3": "Load earlier messages",
   "c0ad7bcfaf5963df": "Earlier messages aren't loaded yet.",
   "f1be15318ca827cd": "Earlier messages could not be loaded.",
-  "9751028be5a3cf98": "Images and videos shared in this thread show up here."
+  "9751028be5a3cf98": "Images and videos shared in this thread show up here.",
+  "4e93398187ffe236": [["rate"], " tok/s"]
 }
