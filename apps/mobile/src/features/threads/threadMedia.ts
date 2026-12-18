@@ -1,5 +1,6 @@
 import type { ChatAttachment, ChatFileAttachment, MessageId } from "@t3tools/contracts";
 import { imageMimeType } from "@t3tools/shared/image";
+import { videoMimeType } from "@t3tools/shared/video";
 
 import { epochMillis } from "./threadExport";
 
@@ -59,11 +60,11 @@ export function threadMediaMessages(
   return messages.reverse();
 }
 
-function isFileAttachment(attachment: ChatAttachment): attachment is ChatFileAttachment {
+export function isFileAttachment(attachment: ChatAttachment): attachment is ChatFileAttachment {
   return attachment.type === "file";
 }
 
-/** File attachments, newest first. Image files are left to the media grid. */
+/** File attachments, newest first. Image and video files are left to the media grid. */
 export function threadFiles(
   messages: ReadonlyArray<ThreadMediaMessage>,
 ): ReadonlyArray<ThreadFileEntry> {
@@ -71,7 +72,8 @@ export function threadFiles(
   const files: ThreadFileEntry[] = [];
   for (const message of messages) {
     for (const attachment of message.attachments) {
-      if (!isFileAttachment(attachment) || imageMimeType(attachment) !== null) continue;
+      if (!isFileAttachment(attachment)) continue;
+      if (imageMimeType(attachment) !== null || videoMimeType(attachment) !== null) continue;
       if (seen.has(attachment.id)) continue;
       seen.add(attachment.id);
       files.push({ attachment, at: message.at });

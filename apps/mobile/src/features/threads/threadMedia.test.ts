@@ -45,10 +45,15 @@ describe("threadLinks", () => {
 });
 
 describe("threadFiles", () => {
-  it("lists file attachments once, newest first, without image files", () => {
+  it("lists file attachments once, newest first, without image or video files", () => {
     const pdf = file("f1", "spec.pdf", "application/pdf");
     const messages = threadMediaMessages([
-      message("user_message", "u1", "", [pdf, file("f2", "shot.png", "image/png")]),
+      message("user_message", "u1", "", [
+        pdf,
+        file("f2", "shot.png", "image/png"),
+        file("f4", "clip.mp4", "video/mp4"),
+        file("f5", "clip2.mov", "application/octet-stream"),
+      ]),
       message("user_message", "u2", "again", [pdf, file("f3", "notes.txt", "text/plain")]),
     ]);
 

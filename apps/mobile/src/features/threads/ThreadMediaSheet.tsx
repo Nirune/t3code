@@ -9,6 +9,7 @@ import { T, useGT, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
 
+import { VideoAttachmentTile } from "../../components/VideoAttachmentTile";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -20,11 +21,17 @@ import type {
 } from "../../components/ui/FilePreviewModal.types";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { SheetHeader } from "../../components/ui/SheetHeader";
+import { VideoPreviewModal } from "../../components/ui/VideoPreviewModal";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { assetImageSource } from "../../lib/assetImageSource";
 import { isPdfFile } from "../../lib/filePreview";
 import { filePreviewKey } from "../../lib/filePreviewGallery";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+import {
+  mediaVideoPreviewUri,
+  mediaVideoThumbnailKey,
+  type MediaVideoPreviewSource,
+} from "../../lib/videoPreviewSource";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useAssetUrl, useRefreshAssetUrl } from "../../state/assets";
 import {
@@ -34,7 +41,7 @@ import {
 } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSelectedThreadWorktree } from "../../state/use-selected-thread-worktree";
-import { messageImageGallery } from "./messageImageGallery";
+import { messageImageGallery, messageVideoSources } from "./messageImageGallery";
 import {
   threadFiles,
   threadLinks,
@@ -49,6 +56,10 @@ type ThreadMediaTarget = {
 };
 
 type MediaTab = "media" | "files" | "links";
+
+type MediaEntry =
+  | { readonly kind: "image"; readonly key: string; readonly image: FilePreviewItem }
+  | { readonly kind: "video"; readonly key: string; readonly video: MediaVideoPreviewSource };
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = 2;
@@ -104,6 +115,29 @@ function MediaTile(props: {
   );
 }
 
+function VideoTile(props: {
+  readonly source: MediaVideoPreviewSource;
+  readonly size: number;
+  readonly onPress: () => void;
+}) {
+  const { source } = props;
+  const assetUrl = useAssetUrl(
+    "environmentId" in source ? source.environmentId : null,
+    "resource" in source ? source.resource : null,
+  );
+  return (
+    <VideoAttachmentTile
+      name={source.name}
+      sourceIdentifier={mediaVideoThumbnailKey(source)}
+      thumbnailSource={mediaVideoPreviewUri(source, assetUrl)}
+      {...(source.actionsSource === undefined ? {} : { actionsSource: source.actionsSource })}
+      compact
+      style={{ width: props.size, height: props.size }}
+      onPress={props.onPress}
+    />
+  );
+}
+
 function MediaRow(props: {
   readonly icon: "doc.text" | "link";
   readonly title: string;
@@ -130,7 +164,7 @@ function MediaRow(props: {
 }
 
 /**
- * The images, files and web links shared in a thread, like a chat app's media page. It lists
+ * The images, videos, files and web links shared in a thread, like a chat app's media page. It lists
  * what has loaded; Load Earlier pages in older history on request instead of fetching it all.
  */
 export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>) {
@@ -149,30 +183,39 @@ export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>
   const { selectedThreadCwd } = useSelectedThreadWorktree();
   const [tab, setTab] = useState<MediaTab>("media");
   const [preview, setPreview] = useState<FilePreviewSource | null>(null);
+  const [video, setVideo] = useState<MediaVideoPreviewSource | null>(null);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [pagesLoaded, setPagesLoaded] = useState(0);
   const loadRunRef = useRef<{ tab: MediaTab; count: number; pagesLeft: number } | null>(null);
 
   const messages = threadMediaMessages(items);
-  const imageContext = {
+  const mediaContext = {
     environmentId: target.environmentId,
     threadId: target.threadId,
     workspaceRoot: selectedThreadCwd,
   };
-  const seenImages = new Set<string>();
+  const seenMedia = new Set<string>();
   const images: FilePreviewItem[] = [];
+  const entries: MediaEntry[] = [];
   for (const message of messages) {
-    for (const image of messageImageGallery(message, imageContext)) {
+    for (const image of messageImageGallery(message, mediaContext)) {
       const key = filePreviewKey(image);
-      if (seenImages.has(key)) continue;
-      seenImages.add(key);
+      if (seenMedia.has(key)) continue;
+      seenMedia.add(key);
       images.push(image);
+      entries.push({ kind: "image", key, image });
+    }
+    for (const source of messageVideoSources(message, mediaContext)) {
+      const key = mediaVideoThumbnailKey(source);
+      if (seenMedia.has(key)) continue;
+      seenMedia.add(key);
+      entries.push({ kind: "video", key, video: source });
     }
   }
   const files = threadFiles(messages);
   const links = threadLinks(messages);
   const counts: Record<MediaTab, number> = {
-    media: images.length,
+    media: entries.length,
     files: files.length,
     links: links.length,
   };
@@ -257,7 +300,7 @@ export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>
   ];
   const empty =
     tab === "media"
-      ? { title: gt`No media`, detail: gt`Images shared in this thread show up here.` }
+      ? { title: gt`No media`, detail: gt`Images and videos shared in this thread show up here.` }
       : tab === "files"
         ? { title: gt`No files`, detail: gt`Files attached in this thread show up here.` }
         : {
@@ -265,9 +308,9 @@ export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>
             detail: gt`Web links from your prompts and the agent's replies show up here.`,
           };
   const tileSize = Math.floor((width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
-  const rows: FilePreviewItem[][] = [];
-  for (let index = 0; index < images.length; index += GRID_COLUMNS) {
-    rows.push(images.slice(index, index + GRID_COLUMNS));
+  const rows: MediaEntry[][] = [];
+  for (let index = 0; index < entries.length; index += GRID_COLUMNS) {
+    rows.push(entries.slice(index, index + GRID_COLUMNS));
   }
 
   const emptyState = (
@@ -336,20 +379,29 @@ export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>
             className="flex-1"
             data={rows}
             estimatedItemSize={tileSize + GRID_GAP}
-            keyExtractor={(row) => row.map(filePreviewKey).join("|")}
+            keyExtractor={(row) => row.map((entry) => entry.key).join("|")}
             nestedScrollEnabled
             ListEmptyComponent={emptyState}
             ListFooterComponent={loadEarlierFooter}
             renderItem={({ item: row }) => (
               <View className="flex-row" style={{ gap: GRID_GAP, marginBottom: GRID_GAP }}>
-                {row.map((image) => (
-                  <MediaTile
-                    key={filePreviewKey(image)}
-                    item={image}
-                    size={tileSize}
-                    onPress={() => setPreview({ ...image, gallery: images })}
-                  />
-                ))}
+                {row.map((entry) =>
+                  entry.kind === "image" ? (
+                    <MediaTile
+                      key={entry.key}
+                      item={entry.image}
+                      size={tileSize}
+                      onPress={() => setPreview({ ...entry.image, gallery: images })}
+                    />
+                  ) : (
+                    <VideoTile
+                      key={entry.key}
+                      source={entry.video}
+                      size={tileSize}
+                      onPress={() => setVideo(entry.video)}
+                    />
+                  ),
+                )}
               </View>
             )}
           />
@@ -403,6 +455,7 @@ export function ThreadMediaSheet({ route }: StaticScreenProps<ThreadMediaTarget>
         )}
       </ScreenContent>
       <FilePreviewModal source={preview} onRequestClose={() => setPreview(null)} />
+      <VideoPreviewModal source={video} onRequestClose={() => setVideo(null)} />
     </View>
   );
 }
