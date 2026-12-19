@@ -138,6 +138,7 @@ import {
   thinkingAnimationShowsIcon,
   useThinkingWord,
 } from "./ThinkingAnimationIcon";
+import { reasoningBody, reasoningTitle } from "./reasoningTitle";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
 const SHIMMER_WIDTH = 72;
@@ -1316,8 +1317,15 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     : null;
   const answerPreview = history?.preview;
   const accessiblePreview = [previewText, answerPreview].filter(Boolean).join(": ");
+  const thoughtInProgress = row.lifecycleStatus === "inProgress";
+  const thoughtTitle = reasoningText?.trim()
+    ? reasoningTitle(reasoningText, thoughtInProgress)
+    : null;
   const displayText =
-    readTitle ?? row.groupStandIn?.label ?? workEntryRowLabel(workEntry, expanded, messages);
+    readTitle ??
+    row.groupStandIn?.label ??
+    thoughtTitle ??
+    workEntryRowLabel(workEntry, expanded, messages);
   const commandNotice =
     notice.type === "notification" && notice.summary === displayText
       ? commandNotificationLabel(notice)
@@ -1614,7 +1622,11 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
           >
             {reasoningText !== null ? (
               <>
-                {reasoningText ? props.renderReasoning(reasoningText) : null}
+                {reasoningBody(reasoningText, thoughtInProgress) ? (
+                  <View className="rounded-xl border border-border-subtle bg-subtle px-3 py-1">
+                    {props.renderReasoning(reasoningBody(reasoningText, thoughtInProgress))}
+                  </View>
+                ) : null}
                 {reasoningStatus ? (
                   <Text className="mt-1 font-mono text-2xs leading-normal text-foreground-muted">
                     {reasoningStatus}
