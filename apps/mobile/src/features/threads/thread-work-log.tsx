@@ -138,7 +138,7 @@ import {
   thinkingAnimationShowsIcon,
   useThinkingWord,
 } from "./ThinkingAnimationIcon";
-import { reasoningBody, reasoningTitle } from "./reasoningTitle";
+import { reasoningBody, reasoningSummaryTitle, reasoningTitle } from "./reasoningTitle";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
 const SHIMMER_WIDTH = 72;
@@ -644,9 +644,19 @@ function ThreadReasoningGroupEntry(props: {
         : fetchedDetail.data
           ? gt`Output is no longer available.`
           : gt`Loading output…`;
+  const inProgress = props.row.lifecycleStatus === "inProgress";
+  const title = reasoningSummaryTitle(text);
+  const body = reasoningBody(text, inProgress);
   return (
     <View>
-      {text ? props.renderReasoning(text, { copyThought: status === null }) : null}
+      {body ? (
+        <View className="my-0.5 rounded-xl border border-border-subtle bg-subtle px-3 py-1">
+          {title !== null && body !== text.trim() ? (
+            <Text className="pb-0.5 pt-1 text-xs font-t3-bold text-foreground-muted">{title}</Text>
+          ) : null}
+          {props.renderReasoning(body, { copyThought: status === null })}
+        </View>
+      ) : null}
       {status ? (
         <Text className="mt-1 font-mono text-2xs leading-normal text-foreground-muted">
           {status}
