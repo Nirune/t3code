@@ -6,10 +6,9 @@ import {
 } from "@t3tools/client-runtime/operations/projects";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
-import { msg } from "gt-react-native";
+import { msg, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { useProjects, waitForProject } from "../../state/entities";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
@@ -41,6 +40,7 @@ export interface ResolvedBotWorkspace {
  * BOT.md exists in it. The project is remembered on the bot.
  */
 export function useBotWorkspace() {
+  const m = useMessages();
   const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
   const writeFile = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
   const savePreferences = useAtomCommand(saveMobilePreferences);

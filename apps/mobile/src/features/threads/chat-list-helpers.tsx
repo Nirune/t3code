@@ -9,7 +9,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import type { HomeProjectScope } from "../home/homeThreadList";
-import { resolveThreadListV2RowStatus, type ThreadListV2Status } from "./threadListV2";
+import { resolveThreadListRowStatus, type ThreadListStatus } from "./threadList";
 
 export type ChatListFilter = "all" | "needsYou" | "working" | "folders" | "snoozed" | "settled";
 
@@ -29,10 +29,7 @@ export interface ChatFolderSummary {
   readonly ready: number;
 }
 
-export function classifyChatThreadTone(
-  status: ThreadListV2Status,
-  unread: boolean,
-): ChatThreadTone {
+export function classifyChatThreadTone(status: ThreadListStatus, unread: boolean): ChatThreadTone {
   switch (status) {
     case "approval":
     case "input":
@@ -90,7 +87,7 @@ export function computeChatFilterCounts(input: {
       snoozed += 1;
       continue;
     }
-    const status = resolveThreadListV2RowStatus(thread);
+    const status = resolveThreadListRowStatus(thread);
     const unread = status === "ready" && threadHasUnseenCompletion(thread);
     const tone = classifyChatThreadTone(status, unread);
     if (tone === "attention" || tone === "failed" || tone === "ready") {
@@ -118,7 +115,7 @@ export function filterThreadsForChatFilter(input: {
     const snoozed = threadIsActiveSnoozed(thread, input.now, input.snoozeEnvironmentIds);
     if (input.filter === "snoozed") return snoozed;
     if (snoozed) return false;
-    const status = resolveThreadListV2RowStatus(thread);
+    const status = resolveThreadListRowStatus(thread);
     const unread = status === "ready" && threadHasUnseenCompletion(thread);
     const tone = classifyChatThreadTone(status, unread);
     if (input.filter === "needsYou") {
@@ -158,7 +155,7 @@ export function computeChatFolderSummaries(input: {
       counts.set(folderKey, bucket);
     }
     bucket.total += 1;
-    const status = resolveThreadListV2RowStatus(thread);
+    const status = resolveThreadListRowStatus(thread);
     const unread = status === "ready" && threadHasUnseenCompletion(thread);
     const tone = classifyChatThreadTone(status, unread);
     if (tone === "attention" || tone === "failed") bucket.needsYou += 1;

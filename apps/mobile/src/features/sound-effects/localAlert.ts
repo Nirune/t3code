@@ -1,6 +1,6 @@
 import { msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { ThreadAlert } from "./soundEffects";
 
 const BODIES = {
@@ -10,7 +10,7 @@ const BODIES = {
 };
 
 /** The relay's alert fields for a thread that needs you, in the shape the native module posts. */
-export function localAlertData(alert: ThreadAlert): Record<string, string> {
+export function localAlertData(alert: ThreadAlert, m: MessageResolver): Record<string, string> {
   const { shell, effect } = alert;
   const thread = `${shell.environmentId}:${shell.id}`;
   return {

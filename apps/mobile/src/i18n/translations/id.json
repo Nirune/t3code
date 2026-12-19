@@ -1,4 +1,10 @@
 {
+  "50b334d6f70f8d11": "Audio mentah",
+  "e5b62c3f63ffccc9": "Lampirkan rekaman alih-alih mentranskripnya kalau model mendukung audio.",
+  "a412efdadf33bfca": "Model ini menerima audio. Audio mentah bisa dinyalakan di pengaturan Suara.",
+  "86e2b95d33827ca8": "Pengaturan suara",
+  "20bcb51b72f81d18": "Tetap muat",
+  "ff043b6f11a3c75e": "File ini terlalu besar untuk dipratinjau.",
   "1cddd78588e82fc5": "Chat",
   "b6bcd5a674924f68": "Pull request",
   "fa6d4078ba835d1f": "Issue",
@@ -64,6 +70,7 @@
   "a2b6a9bf7a33afb7": "Ganti folder project",
   "e7bd97e7e42f893c": "Pilih folder workspace",
   "84b2622c626d0b01": "Pekerjaan subagent",
+  "8e13d7c081a05ceb": "Edit grup",
   "b66171431b1948db": "Atur thread",
   "39727ba5f67a4a40": ["Thread di ", ["label"]],
   "92e0c20d16914811": "Label",
@@ -79,15 +86,15 @@
   "35325225704f953e": "Coba lagi atau hapus lampiran yang gagal",
   "3b7e9f240a52a34f": "Server ini tidak mendukung unggah gambar.",
   "e2255e49d1938b75": "Server ini tidak mendukung lampiran file.",
+  "f18e7c514079a1a3": "Ketuk untuk foto, tahan untuk merekam video dengan suara",
   "a8f24103897e078c": ["Kamu bisa melampirkan maksimal ", ["max"], " lampiran per pesan."],
   "646d46d0975c2a7b": "Gagal menempel gambar",
   "988da29897defaed": "Coba lagi.",
   "29a31520331dd309": "Beberapa gambar tidak bisa dibaca.",
   "97275f1e88685cc7": "Gagal melampirkan teks yang ditempel",
-  "150c59747cd2f473": "Gagal melampirkan file",
   "6c268814a463830b": "Gagal melampirkan foto atau video",
+  "150c59747cd2f473": "Gagal melampirkan file",
   "669bcd01847bdf30": "Gagal membuka galeri foto.",
-  "b3e9819921187846": "Tidak bisa membuka kamera.",
   "4e711a1f314ce9de": "Gagal membuka pemilih file.",
   "dc7e5a6180d4c3c2": ["Gagal membaca '", ["name"], "'."],
   "ae8491fba28c9fc7": "Lampiran video tidak tersedia di sini.",
@@ -101,7 +108,6 @@
   "a2a632e48a4cb54c": "Project ini belum dimuat.",
   "8ad88d03b55218b9": "Tidak ada model yang tersedia di environment ini.",
   "adfbaeb670de7c00": "Draf disimpan di sesi ini, tapi tidak bisa disimpan di perangkat ini.",
-  "170a65c89426fe11": "Gagal memulai thread",
   "fc1c573f44c6329b": "Thread tidak bisa dimulai.",
   "09c44e6aaef78c23": "Pull request tidak bisa di-checkout.",
   "370aa14a5261f671": "Worktree PR punya perubahan lokal dan tidak bisa diperbarui ke head PR. Selesaikan perubahan itu dulu, lalu coba lagi.",
@@ -132,13 +138,6 @@
   "231ebd12f91c2ba1": "Coba lagi sekarang",
   "10da7d087cc8511f": "Tutup",
   "90affb45e8855742": ["Buka di ", ["host"]],
-  "ee904ce2d9eb12e8": "Gambar ini tidak bisa dimuat.",
-  "0b069aa27d11360d": "Coba lagi",
-  "e5d6452f7cc33d19": "Simpan gambar",
-  "206e7ded56e57bd0": "Tersimpan ke Foto",
-  "5d9ec13a4496fad2": "Gagal menyimpan gambar",
-  "3b4425712658dc07": "Izinkan T3 Code menambahkan foto di Pengaturan.",
-  "2d73953823ca7484": [["position"], " dari ", ["total"]],
   "222febaf80bd2401": "Tidak mutakhir",
   "8f29268b15b0a3c9": "Gagal",
   "23690dc2752c51ab": "Selesai",
@@ -446,14 +445,11 @@
   "e415d3fa370ee1ca": "Buka di Browser",
   "67e986f069cdaa44": "Buka di Safari",
   "6a46665bf291e113": "Bagikan",
+  "aaa8d2ef5b9ce1ab": "Simpan video",
+  "e5d6452f7cc33d19": "Simpan gambar",
   "803b8be95bc84f86": ["Disimpan ke ", ["folder"]],
   "adf5b34fa8c2558e": "Gagal menyimpan video",
-  "3ddbe29369a0f958": "Video terlalu besar untuk dibagikan sebagai file",
-  "83eb023509d8d7e6": "Video di atas 50 MB tidak bisa dibagikan langsung. Simpan ke Foto, atau bagikan tautan sementara (penerima harus bisa mengakses server ini).",
-  "9c628cb3fde9da73": "Video di atas 50 MB tidak bisa dibagikan langsung. Simpan ke perangkat kamu, atau bagikan tautan sementara (penerima harus bisa mengakses server ini).",
-  "fac006738a9bb6b1": "Bagikan tautan",
-  "155b5572ac312150": "Tidak dapat membagikan file",
-  "aaa8d2ef5b9ce1ab": "Simpan video",
+  "5d9ec13a4496fad2": "Gagal menyimpan gambar",
   "02a856cd05be1a3a": "Bagikan",
   "a2abf7c762846f68": "Gambar",
   "0b303b3ba7026e1f": "File",
@@ -465,6 +461,20 @@
   "3ca50086601d8df1": "Salin path",
   "d3fb0919525e849b": "File ini berisi data biner dan tidak bisa ditampilkan sebagai teks.",
   "aba618e6a2fb5f83": "Pratinjau dibatasi pada 1 MB pertama dari file yang terpotong.",
+  "2f88c222a37f8bb1": "Ketuk baris lain untuk memilih rentang",
+  "96d0a9d0e6ec43e4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " baris"],
+        "other": [["count"], " baris"]
+      }
+    ]
+  ],
+  "1d693f240f41851d": "Kutip",
+  "742ebcf8df19d4d8": "Komentar",
+  "33e4f8947262aec9": "Dikutip di draf",
   "403fdca2e97382a8": "File tidak tersedia",
   "647d0f1fcd176e83": "Memuat file…",
   "51b91978b22fe2c8": "Mencari file…",
@@ -477,20 +487,15 @@
   "54b1dcb4f1e09e57": "Memuat PDF...",
   "78f92f77b25e0470": "Gagal memuat PDF",
   "64419c6b039ed4f0": "PDF tidak bisa dimuat.",
-  "3d7f0127e2fee356": "Menyimpan…",
-  "c8e72948aaef7156": "Tersimpan",
-  "d7607321ec3bd1a8": "Simpan",
-  "4a9289e77a1b2b26": "Membuka menu bagikan…",
   "0510d67033913b3f": "Tidak bisa menelusuri ZIP ini",
   "af8f2a96e9672196": [["error"], " Simpan ZIP untuk membukanya di aplikasi lain."],
   "7fcd2323ff2d0db8": "Mungkin tidak lengkap atau rusak. Simpan ZIP untuk membukanya di aplikasi lain.",
-  "ff043b6f11a3c75e": "File ini terlalu besar untuk dipratinjau.",
+  "c93f1b3dfbe58a92": "Terlalu besar untuk ditelusuri di sini",
   "b401dc3c2f7e61bb": "Gagal mengunduh ZIP ini",
   "8c18fd07bd45995d": "Periksa koneksi ke environment ini lalu coba lagi.",
   "da7046455e7d4ecb": "Membuka ZIP...",
   "ea130b171ebcb8cd": "Unduhan dibatalkan",
   "bde787813659d239": "ZIP belum diunduh. Coba lagi untuk menampilkan daftar file-nya.",
-  "20bcb51b72f81d18": "Tetap muat",
   "fecb660d5f347ef9": "Simpan ZIP",
   "1b3dad9b33723237": [
     [
@@ -517,7 +522,6 @@
     ]
   ],
   "dacf5e91681c0bf1": "Kembali",
-  "c93f1b3dfbe58a92": "Terlalu besar untuk ditelusuri di sini",
   "e484739922d1e141": [
     "Pratinjau dibatasi sampai ",
     ["size"],
@@ -593,7 +597,6 @@
   "51bac5d7ec223674": "Semua environment",
   "e5680bbaf9f83c44": "Project",
   "b80b9f86f2172c46": "Semua project",
-  "48be2e3b88eaa9d1": "Pilih",
   "265b5694c307f960": "Mencari pesan thread…",
   "0a92a01bc45dbf9e": ["Mencari \"", ["query"], "\" di pesan."],
   "4fb8f22ba6bb3b31": "Pencarian gagal",
@@ -611,8 +614,6 @@
   "2451a27fb2dd15e8": "Belum ada thread",
   "d9f2653c30769c69": "Buat tugas untuk memulai sesi coding baru.",
   "8b479a8cc85ec5d8": "Cari thread",
-  "3d7bbc303ccd2dd1": "Aksi lainnya",
-  "eef86042b35e9374": "Pilih thread",
   "151bdbc3fd1566aa": "Tambah environment",
   "48fd5559566d388a": "Tutup pemberitahuan",
   "0f504cbe523e5f00": "Sampai ini hilang",
@@ -621,11 +622,14 @@
   "c153f5c952ec25fd": [["count"], " mesin perlu perhatian"],
   "dbf65348c52b51c2": [["count"], " mesin kekurangan memori"],
   "a7bebb258ce00a08": [["count"], " mesin hampir kehabisan ruang disk"],
+  "5941295d99a5750d": [["count"], " mesin mengalami I/O wait disk"],
   "363c45212a7c270b": [["count"], " mesin kelebihan beban"],
   "a5f1381358ff85c4": "Memori hampir habis",
   "17cd422cc04c96ad": [["name"], " kekurangan memori"],
   "73c1c19ec2b2398d": "Ruang disk hampir habis",
   "ac73cf5a2fe2e009": [["name"], " hampir kehabisan ruang disk"],
+  "761dcc4ab9495a43": "I/O wait disk",
+  "7a223883fd320bba": ["I/O wait disk di ", ["name"]],
   "d931ea4a823c5243": "Mesin kelebihan beban",
   "20de429f218cecde": [["name"], " kelebihan beban"],
   "cc68f10e6c5a1150": "Agent akan terus menunggu selagi sistem membebaskan memori, jadi mereka mungkin berhenti merespons. Menghentikan agent terbesar akan membantu yang lain.",
@@ -634,8 +638,8 @@
     ["free"],
     " tersisa di tempat T3 Code menyimpan data dan worktree-nya. Agent akan gagal saat penuh. Hapus worktree yang sudah tidak dibutuhkan."
   ],
-  "79c1175191d93fb9": "Pekerjaan sering menunggu CPU kosong, jadi agent dan build berjalan lambat.",
-  "a6932d527b6e3772": "Pekerjaan sering menunggu baca dan tulis disk, jadi agent berjalan lambat.",
+  "a2ef71d438eccb33": "Beberapa tugas menunggu CPU yang bebas.",
+  "17fa2f20e4ca5c3f": "Beberapa tugas menunggu proses baca atau tulis disk.",
   "8331636ba4228be0": [["agent"], " (bersama)"],
   "c1063e828b48acfd": "Gagal menghentikan paksa agent",
   "64fc680292b5ee66": "Hentikan paksa agent?",
@@ -651,11 +655,13 @@
   "4aaff4a18bbcecf1": "Hapus",
   "05c448e34ad034e3": "Gagal menghapus tugas tertunda",
   "83a3930d77ed6c30": "Tugas sedang dikirim.",
+  "170a65c89426fe11": "Gagal memulai thread",
   "ee0820e62d23424b": "Akan terkirim saat environment tersambung ulang.",
   "0664e8245ff87941": ["Akan terkirim saat ", ["environment"], " tersambung ulang."],
   "70989c70aca57392": "Belum terkirim",
   "52bae2226f9ab016": "Hapus",
   "f2c2d92538d121a6": "Gagal",
+  "0f5b427987aa98b9": "Draf",
   "886e14ffa9ebceea": "Terkirim saat tersambung ulang",
   "a71dbfe78544267d": ["Hapus ", ["title"]],
   "f633934087f0e639": "Disematkan",
@@ -688,7 +694,6 @@
       }
     ]
   ],
-  "a23adc330fb9a3a3": "Tampilkan lebih sedikit",
   "9b51a3499fc09585": "Kustom…",
   "9f6b439458af058c": "Menghubungkan",
   "6709f3d2bb833134": "Menyambung ulang",
@@ -710,8 +715,6 @@
   "ac0e7f48d9a9bd7e": "Tunda",
   "b457763e63509c34": ["Pilih kapan menunda ", ["title"]],
   "ec4f6e28432c3506": "Tunda sampai",
-  "e881e0167d419c25": [["title"], " (dipilih)"],
-  "d94129ffe0e9924e": [["title"], " (tidak dipilih)"],
   "d49a2e7210b8429e": "Arsipkan",
   "b824dc7196e552ef": ["Arsipkan ", ["title"]],
   "9a51a5f0242574c1": "Bangunkan",
@@ -735,30 +738,6 @@
   "9d28d58651b90271": "Tandai belum dibaca",
   "be9c6f9e4e9bd781": "Jadikan project",
   "b4ed06cfd051c3f4": "Bangunkan thread",
-  "4155b76a259950e4": ["Selesaikan (", ["count"], ")"],
-  "6b3182e820b112bf": ["Batalkan selesai (", ["count"], ")"],
-  "9880288bddc83b5a": ["Arsipkan (", ["count"], ")"],
-  "09c559484f1464e3": ["Tunda (", ["count"], ")"],
-  "28fac855eaafbc19": ["Bangunkan (", ["count"], ")"],
-  "cf2eb95127c7b368": ["Pin (", ["count"], ")"],
-  "b94750dcbef2bb4d": ["Lepas pin (", ["count"], ")"],
-  "d5c00487eb087c4c": ["Buat ulang judul (", ["count"], ")"],
-  "d16419640330f989": "Buat ulang judul",
-  "0dd9c50df357f591": ["Tandai belum dibaca (", ["count"], ")"],
-  "fc5b2a4b55f5fcc0": ["Hapus (", ["count"], ")"],
-  "8738fbeb3a1cf5db": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dipilih"],
-        "other": [["count"], " dipilih"]
-      }
-    ]
-  ],
-  "6f083128b9828423": "Batalkan semua pilihan",
-  "9dd213c5175c8eca": "Pilih semua",
-  "80573729671bc914": "Batalkan pilihan",
   "3bcac46e6636e88c": [
     [
       "count",
@@ -780,9 +759,9 @@
   "e45dcf348dd8213e": "Koneksi ini tidak bisa mengubah thread.",
   "00fd39155f15d018": "Server environment ini belum mendukung penyelesaian. Perbarui server untuk memakai Selesaikan.",
   "1bc98082547bea7b": "Thread ini sedang bekerja. Hentikan dulu, lalu coba lagi.",
-  "d1d4186f433d5161": "Gagal memulihkan penundaan",
   "62665fcc9d0035d5": "Gagal membatalkan sematan",
   "462b43405ff77a6b": "Gagal membatalkan penyelesaian",
+  "d1d4186f433d5161": "Gagal memulihkan penundaan",
   "94a3b12ed12fc440": "Thread tidak bisa ditunda.",
   "094a9abda77d1989": "Gagal membatalkan aksi thread",
   "c81f48a1488d2e78": "Hapus thread?",
@@ -826,128 +805,6 @@
   "97be0bc26acbaf9b": "Tidak bisa memindahkan thread",
   "81e765a9d8205e0d": "Server environment ini belum mendukung pengurutan thread ini. Perbarui server untuk mengaturnya.",
   "a43197fc01c3931b": "Thread tidak bisa dipindahkan.",
-  "f47d10ffa0b3695e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa menyelesaikan ", ["count"], " thread"],
-        "other": ["Tidak bisa menyelesaikan ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "039627a71a320b43": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa membatalkan selesai ", ["count"], " thread"],
-        "other": ["Tidak bisa membatalkan selesai ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "0d201fedf15c35be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa menunda ", ["count"], " thread"],
-        "other": ["Tidak bisa menunda ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "767a48d6d8f93ee5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa membangunkan ", ["count"], " thread"],
-        "other": ["Tidak bisa membangunkan ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "589c51f650ba0b4d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa pin ", ["count"], " thread"],
-        "other": ["Tidak bisa pin ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "0ed2ab439be022b6": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa lepas pin ", ["count"], " thread"],
-        "other": ["Tidak bisa lepas pin ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "a7d31a790bc73175": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa membuat ulang ", ["count"], " judul"],
-        "other": ["Tidak bisa membuat ulang ", ["count"], " judul"]
-      }
-    ]
-  ],
-  "892bb98d33e1ccf2": "Thread tidak bisa ditandai belum dibaca.",
-  "4c0c891c91aca1dd": "Tidak bisa menandai thread belum dibaca",
-  "a34a4a636f193311": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa menandai ", ["count"], " thread belum dibaca"],
-        "other": ["Tidak bisa menandai ", ["count"], " thread belum dibaca"]
-      }
-    ]
-  ],
-  "34967004640915a5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa mengarsipkan ", ["count"], " thread"],
-        "other": ["Tidak bisa mengarsipkan ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "67b15904fced4288": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Hapus ", ["count"], " thread?"],
-        "other": ["Hapus ", ["count"], " thread?"]
-      }
-    ]
-  ],
-  "46d17a7af9b7dd41": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread akan dihapus permanen, termasuk riwayat terminalnya."],
-        "other": [["count"], " thread akan dihapus permanen, termasuk riwayat terminalnya."]
-      }
-    ]
-  ],
-  "5fb8231d1d42c797": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tidak bisa menghapus ", ["count"], " thread"],
-        "other": ["Tidak bisa menghapus ", ["count"], " thread"]
-      }
-    ]
-  ],
   "2c48d0c6ee3cc9ec": "sekarang",
   "be0b1613de92e6ea": [["count"], "mnt"],
   "2623428ac6566efa": [["count"], "j"],
@@ -956,36 +813,6 @@
   "b4ccae094c938f64": "Thread yang sudah diselesaikan",
   "a8fc51f0b2663813": "Thread yang ditunda",
   "01d4c303ea0528cd": "Thread yang dilepas sematannya",
-  "2e7823c3a1ea0564": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Diselesaikan ", ["count"], " thread"],
-        "other": ["Diselesaikan ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "665b0fefb5dad10b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Ditunda ", ["count"], " thread"],
-        "other": ["Ditunda ", ["count"], " thread"]
-      }
-    ]
-  ],
-  "30592e2c1fb19357": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Pin dilepas dari ", ["count"], " thread"],
-        "other": ["Pin dilepas dari ", ["count"], " thread"]
-      }
-    ]
-  ],
   "c9d86f68f5e2e61f": "Batalkan",
   "dd633616606eb095": "Cari label",
   "fc859072a76ba3d6": "Cari orang",
@@ -1002,6 +829,7 @@
   "a08dc15d5a75f0af": "Judul",
   "9c14882e16c9eef8": "Tulis dalam Markdown…",
   "08e6731c7e71f01a": "Kamu tidak bisa mengedit issue ini.",
+  "3d7f0127e2fee356": "Menyimpan…",
   "f014b8c4f111a8d0": "Tidak bisa mengubah label",
   "ceb04aa7bec4922a": "Mengubah label butuh akses triage di tracker ini.",
   "bc34dd4771eb7472": "Tidak bisa mengubah penerima tugas",
@@ -1103,8 +931,9 @@
   "12f9d264060c664a": "Di pesan",
   "97d101d919c70e1e": "Mencari pesan…",
   "6e8122bde65de7f1": "Cari perintah, project, dan thread…",
+  "80cd3498537b75c5": "Palet perintah",
   "a480b18658a30b68": "Buka tautan",
-  "f0f10661820bdfea": "Disalin",
+  "fac006738a9bb6b1": "Bagikan tautan",
   "1d6d1bc6b624d711": "Salin sebagai Markdown",
   "83d282f3430621a8": "Salin URL gambar",
   "63be85f17b77b3ff": "Salin URL gambar",
@@ -1143,8 +972,6 @@
   "63017a5a1c6eb4e8": "Offline",
   "55393098bd856131": ["Sambung ulang berikutnya pukul ", ["time"]],
   "25182e5ca205e3b4": "Sambung ulang sekarang",
-  "ef49c6f22f633457": "Di-pin",
-  "aeb972e11dbabcdc": "Environment lain",
   "d485924edc843cf7": "Tidak bisa mulai tanpa project",
   "e899c19bd86a5f78": "Folder untuk thread tanpa project tidak bisa dibuat.",
   "985e9f1dac7c604e": "Cari project",
@@ -1168,6 +995,7 @@
   "93d59b8f1587be26": "Project ini tidak melacak repository",
   "327bba2f0381e93b": "Pilih repository yang dikerjakan thread ini.",
   "d8a076d180a42eeb": "Setiap repository mendapat worktree sendiri di branch thread.",
+  "9dd213c5175c8eca": "Pilih semua",
   "7a06c344a44a1337": "Kosongkan pilihan",
   "92be104537cb5f65": "Memulai thread…",
   "7787148f1b8bc2dd": "Tunggu clone project selesai.",
@@ -1316,6 +1144,8 @@
   "f4cb675704a7484e": "Muat ulang perubahan sebelum menambah komentar baris.",
   "f54278ce75bb9ab5": "Lompat ke file",
   "0ad6e26fba455611": "File yang berubah",
+  "21143872c444ccc5": "Tidak bisa memuat artefak",
+  "3a72b1fe5eb40903": "Tidak ada artefak untuk revisi ini",
   "61ae015856b50086": "Perubahan tidak bisa dimuat",
   "7bd4bc60d5154717": "Memuat perubahan",
   "0a0fade1731c8f3d": "Tidak ada perubahan teks",
@@ -1469,6 +1299,7 @@
   "f1a92226021b1db2": "Privat",
   "635cf59a04929016": ["Diperbarui ", ["time"], " lalu"],
   "d87f14c8d9a1e099": "Ringkasan",
+  "bbb056dfb2f5537f": "Artefak",
   "1fbb9b3b758e0d32": "Panduan",
   "abe99a26b344810d": "Setujui workflow",
   "b0476c8482e006fa": [
@@ -1688,6 +1519,7 @@
   "1aa5cbd1d8ce8285": "Opsi merge",
   "17f5121169a348db": "Coba lagi pencarian stack",
   "33bc2aeaf6694cf8": "Stack",
+  "2d73953823ca7484": [["position"], " dari ", ["total"]],
   "aef142f9fb3c59c7": [["position"], " dari ", ["total"], " · tersimpan"],
   "2966a0d97a92dcbe": "Saat ini",
   "0c3d9c3a59106e4d": [
@@ -1696,6 +1528,7 @@
     ". Buka layer untuk meninjaunya atau gabungkan stack lewat layer itu."
   ],
   "aab252b6f21fd9e3": "Edit",
+  "a23adc330fb9a3a3": "Tampilkan lebih sedikit",
   "c269e209043238c5": "Tampilkan lebih banyak",
   "9ff8fea51677383d": "Check selesai",
   "157fff4c984665e4": "Check gagal",
@@ -1805,6 +1638,8 @@
   "cbe632ee7db74b5b": "Aktivitas lainnya tersedia di provider.",
   "9cafaac53d033b63": "Izinkan edit dari maintainer",
   "30eb15110eddb5cc": ["Buka di ", ["provider"]],
+  "8a1f9bbe21d7c3c8": "Sebelumnya",
+  "5eb8c8980296dbfb": "Berikutnya",
   "78b926809086135f": "Menghapus…",
   "7d0b5223ec4c79e0": "Hubungkan ulang untuk menghapus branch ini.",
   "6c9068d271f17f91": [
@@ -2355,6 +2190,7 @@
   "e2b627ac127b8f23": ["Server mengembalikan status ", ["status"], "."],
   "f1717c61ed32a017": "Halaman tidak bisa dimuat.",
   "c6b699978e3dfc11": "Tidak bisa memuat dokumen legal",
+  "0b069aa27d11360d": "Coba lagi",
   "ca49803f0ea85df9": "Diagnostik koneksi",
   "529a904149d3529b": [
     "Saat app terhubung ke komputer lewat ",
@@ -2368,6 +2204,7 @@
   "551565c1486bab13": "Tidak ada yang membuat app mati saat launch dalam 7 hari terakhir.",
   "21909c9df33e218b": "Aksi",
   "45ec6d84fb794278": "Tempel atau bagikan laporan ke issue GitHub. Laporan berisi versi app, pesan error JavaScript, dan component stack. Pesan error bisa mengutip nilai dari app, jadi baca dulu sebelum membagikannya.",
+  "f0f10661820bdfea": "Disalin",
   "b2f86b4d505ef0ab": "Salin laporan crash",
   "6aadf8f63ee2f29a": "Bagikan laporan crash",
   "99f461386ef60b26": "Menyiapkan laporan…",
@@ -2381,11 +2218,19 @@
   "3ec5fb24a1d31358": "Bersihkan",
   "2175b734b4bd7172": "Laporan",
   "8250168b4848d840": "Butuh akses kamera",
+  "48a6fa34da982072": "Izinkan akses mikrofon di Pengaturan untuk merekam video dengan suara.",
   "9d66c6d090b00f0d": "Akses kamera ditolak untuk app ini. Buka Pengaturan untuk mengaktifkannya.",
   "82d9625338708d43": "Buka Pengaturan",
   "01b45ad6a6f25940": "Kode QR tidak valid",
   "67fd501fd7aa6a46": "Kode QR yang dipindai tidak dikenali.",
   "43f4881f5172b3f8": "Ketuk untuk memindai",
+  "c7cdc09400dfe9c4": ["Selamat datang di ", ["product"]],
+  "c6dc5a0c83a29571": "Masuk sekali untuk terhubung ke semua komputermu.",
+  "7359ca37864018a9": "Hubungkan secara lokal saja",
+  "099277a4acd415fa": "Pasangkan dengan kode QR atau alamat",
+  "51152091b17b1cf2": "Terhubung ke semua komputermu secara otomatis.",
+  "f98291ef4a631feb": ["Di desktop, buka Sharing & access atau jalankan ", ["command"], "."],
+  "be83fe1c42b81898": "Atau masukkan alamat dan kode",
   "85a52700c61c0ced": "Alamat",
   "0c883e0c85fa0dc2": "Kode",
   "1beaf4a85c14844b": "Kode pairing",
@@ -2426,8 +2271,6 @@
   "ba5546045af86fc2": "Ukuran font",
   "65ff4c2423e824b4": "Pemutusan kata",
   "47918b4364fd4f57": "Terminal",
-  "c3a48b9bbe9004ae": "Tampilkan penggunaan yang terpakai",
-  "9fb5b0ab2b41bf4d": "Isi batas penggunaan dari 0% sampai 100% terpakai, bukan menguras sisa kuota.",
   "7ce1b1a6af4ca98c": "Thread tidak bisa dibatalkan pengarsipannya.",
   "042e6c3043feea7e": "Tidak bisa membatalkan pengarsipan thread",
   "10cef7320fb0d0e9": "Batalkan arsip",
@@ -2527,17 +2370,11 @@
   "7f5cfe1a85fac4f2": "Hubungkan environment ini untuk mengelolanya.",
   "3506f333d9e42368": "Koneksi ini tidak punya izin untuk mengelola environment.",
   "4b600395ccdec9fc": "Koneksi",
-  "58781dc210c29b9b": "Pin",
-  "7e5ae6b7615b70f6": "Environment yang di-pin tampil paling atas di pemilih environment.",
   "3bc87e304318762a": "Aksi tidak bisa diselesaikan. Coba lagi.",
   "7f209eb6bb209579": "Rute",
   "f162c234def3ab67": "Dicoba sesuai urutan ini. Tambahkan rute dengan memasangkan environment ini lagi memakai tautan dari jaringan lain.",
   "d6d44db75e57322b": "Dipakai",
   "40f2237f3d34185f": "Sign-in ditolak",
-  "e0714695efb14842": "ditemukan otomatis",
-  "7277ba8fdbec9bf4": "dipasangkan langsung",
-  "ef47854ab3206640": "Memasangkan…",
-  "38d7dab5d4d934bd": "Pasangkan langsung",
   "56a8ce1ec65b9995": ["Diperbarui ke ", ["version"], "."],
   "33568e1ec527ca9b": "Memulai ulang dan menyambung lagi…",
   "b87311431b699e09": "Memasang update…",
@@ -2576,13 +2413,10 @@
   "0c642bfe7530bfda": "Saat kamu minta, kamu melihat laporan singkat dan bisa mengirimnya jika disetujui.",
   "7649181bd2173f19": "Otomatis",
   "1c3550ca6f3e631a": "Agent juga melaporkan masalah T3 Code yang mereka temui sendiri.",
-  "6274c9c302ffafc6": "Sidebar",
-  "305873990baf4738": "Kelompokkan thread di sidebar ke folder project. Thread yang di-pin tetap di atas, dan Snoozed serta Settled tetap di bawah folder.",
-  "ccc1e5c173b087a2": "Sidebar membosankan (kelompokkan per project)",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
-  "2f50aa20dc2b1bf0": "Grup thread",
   "eaa192350a5a77de": "Checkout worktree cepat",
   "852caba091be79ab": "Di Mac, clone worktree baru dari checkout yang disimpan di folder home T3 alih-alih menulis setiap file. Memakai checkout Git biasa jika tidak memungkinkan. Mematikannya akan menghapus cache.",
+  "bfe8496c33b2169d": "Compaction di latar belakang",
   "6bcab932555ed08c": "Laporan dikirim ke tim T3. Laporan yang kamu minta akan ditampilkan dulu dalam kartu, dengan garis besar giliran terbaru. Aktifkan Sertakan percakapan di sana untuk menambahkan pesan dari giliran yang dilaporkan.",
   "e16a9dad2a2b646f": "Hubungkan environment untuk mencoba fitur beta-nya.",
   "115808deb6cce3ae": "Beta: Feedback dari agent",
@@ -2640,6 +2474,7 @@
   ],
   "63b1d0d5fac389c6": "Live Activity tidak tersedia",
   "afe11ecd36dac56f": "Tidak bisa mengaktifkan update aktivitas agent.",
+  "d54834c9ff78cc32": "Tidak bisa mematikan update aktivitas agent.",
   "8550992440d452e9": "Live Update Agent",
   "6d63f6013a39f986": "Aktivitas Agent Berjalan",
   "776b65760a83bf16": "Update Live Activity",
@@ -2675,7 +2510,6 @@
   "de336a36ed3702e1": "Berlaku di kotak tulis saat keyboard hardware terhubung.",
   "6fd8b0f580e69288": "Shortcut",
   "3dd3065dbcc29dd1": "Buka command palette",
-  "80cd3498537b75c5": "Palet perintah",
   "3c5d787d0d7f483a": "Lompat ke thread",
   "20651692094c6a10": "Mesin berikutnya",
   "e98b74aba820f414": "Kelompokkan berdasarkan repositori",
@@ -2688,6 +2522,7 @@
   "2d305326dda2e5da": "Default sistem",
   "dc07aa37cbf0c321": "Pengelompokan project",
   "8350874538c8d96b": "Dipakai oleh Pengaturan → Projects.",
+  "6274c9c302ffafc6": "Sidebar",
   "b7b0662e634f2b0f": "Lipat thread yang sedang dikerjakan dan dipantau ke bagian Working. Thread tersebut kembali ke atas daftar saat butuh perhatian kamu. Selama ini aktif, thread aktif diurutkan berdasarkan waktu dan tidak bisa dipindah.",
   "557a6e22489fb58d": "Bagian Working",
   "bd96d1be6b0a3e4e": "Thread baru",
@@ -2699,9 +2534,6 @@
   "4f45df35356752d3": "Pesan kamu langsung sampai ke agent dan mengubah apa yang sedang dikerjakannya.",
   "c6b68b5251170cac": "Saat agent sedang berjalan",
   "d0d51de28c6c1199": "Tekan lama tombol kirim, yang memakai opsi lainnya sekali, belum tersedia.",
-  "5963543c7c6a2c47": "Umpan balik",
-  "b5db608b982cf547": "Haptik streaming",
-  "83b0225b2d79b155": "Getarkan saat balasan masuk.",
   "b752d257b98e76e8": "Repositori Git",
   "bf3283f05a785a2d": "Folder",
   "e9e59cea46148bff": "Hilang",
@@ -2863,8 +2695,6 @@
   "098016eeb5240d42": "Template coalesce key",
   "5984e018661f9cab": "Coalesce window (detik, 10 sampai 3600)",
   "b98c377bedb0388e": "Coalescing menjalankan payload terbaru saat window dari pengiriman pertama selesai. Key kosong dijalankan seperti biasa.",
-  "c582e63ceef6b938": "Skrip gate (opsional)",
-  "88ce790ab2ad728f": "Dijalankan sebelum setiap run terjadwal. Agent hanya mulai jika keluar dengan kode 0.",
   "c1f15438a2629bc7": "Aktif",
   "732147fca729ea83": "Buat tugas",
   "bfea440b9c1f4c9d": "Simpan perubahan",
@@ -2989,6 +2819,9 @@
   "330452831840724c": "Di semua environment",
   "3a974b8cdd5bd597": "Default auto-settle berbeda",
   "5c596848e31e0797": "Terapkan default auto-settle",
+  "c3634a39f8c033a6": "Cabut",
+  "fffe0c4762768026": "Reset semua",
+  "87fb3f6be3f8e816": ["Cabut persetujuan untuk ", ["tool"]],
   "e2c145d54ad3df58": "Hapus kredit agent saat merge",
   "a3fb8ed4e97fd182": "Hapus kredit agent yang dikenali dari pesan merge dan squash di host yang mendukungnya, dan tetap pertahankan co-author manusia. Termasuk auto-merge. Tidak berlaku untuk merge queue, stack merge, dan commit yang sudah ada.",
   "35aeafc51ae40ad1": "Branch default",
@@ -3039,14 +2872,6 @@
   "fd51645cde0e6cce": "bagian working",
   "92d59673ade785d3": "pakai proyek terakhir",
   "f5de81fe9637381f": "thread baru",
-  "1eeeba74738311e6": "tampilkan penggunaan yang terpakai",
-  "c574c9ec59fa6145": "batas penggunaan",
-  "772245fdd12318ab": "bilah penggunaan",
-  "71c594e13438765f": "arah bilah",
-  "24c14f913d529100": "terpakai",
-  "5850f79d2878dffd": "tersisa",
-  "60c30249e2f08911": "kuota",
-  "d3763974939986f2": "persen",
   "188778c40233720d": "tema",
   "43d902dbe42420e5": "mode gelap",
   "5f26aef235acd5f7": "mode terang",
@@ -3089,10 +2914,6 @@
   "b20b211e83d282ce": "antrean",
   "70e10e8240b25752": "steer",
   "29af836a9813fd87": "saat agent berjalan",
-  "d10ff70f121a7296": "haptik",
-  "b81bb062c27f461b": "haptik streaming",
-  "a1c25237e923958d": "getaran",
-  "0a118e17be80ac33": "getar",
   "fabf341453338782": "Keyboard",
   "962bf4b27886035b": "tombol enter",
   "2820e65c890f459c": "kirim pesan",
@@ -3138,9 +2959,6 @@
   "1c6dd8b2bd4bc368": "tetap aktif",
   "65be55ab7a5695a0": "Labs",
   "6200e29a6517a89e": "beta",
-  "d8869422c5aa73ba": "sidebar membosankan",
-  "389e6062b31e2e28": "kelompokkan per project",
-  "d9de4536f5f3e2f0": "folder project",
   "90e1ef609e516583": "environment terhubung",
   "ff10e831e3611536": "checkout worktree cepat",
   "fcac476519a8afec": "feedback agent",
@@ -3163,7 +2981,6 @@
   "776b57ff6b80a04d": "Cari pengaturan",
   "a2e7c3bdcb180f43": ["Tidak ada pengaturan yang cocok dengan “", ["query"], "”."],
   "92d06a062c5b5236": "Tambah Environment",
-  "caba0d2991f8a230": "Lanjutan",
   "fe315230bfb476ef": "Model transkripsi",
   "5dcbe777fa8e5518": "Provider cloud",
   "0fbd3d602ac34d33": "Provider",
@@ -3251,26 +3068,6 @@
   "94faa9bf76c95da8": ["Tertaut ", ["date"]],
   "d72c13c30407b66f": "Tunnel terkelola",
   "e05efae41456075d": "Hanya publikasi aktivitas",
-  "f86e7e678621647e": "Tidak bisa menambahkan mesin",
-  "8b883c038d6b98a6": "Tidak bisa menolak mesin",
-  "c8b8bfa02ce2575d": "Mesin menunggu untuk bergabung",
-  "9a4c4e1a10272353": [
-    "Dilaporkan: ",
-    ["platform"],
-    " ",
-    ["arch"],
-    ", ",
-    ["product"],
-    " ",
-    ["version"]
-  ],
-  "e126665a344fb619": ["Terlihat dari ", ["observed"]],
-  "ae12614ead202764": ["Diminta ", ["time"]],
-  "7edc09b5a4d33940": "Tambahkan hanya jika mesin menampilkan kode ini.",
-  "e302302d2510a1fc": "Menunggu mesin terhubung",
-  "b62ac288a6997417": "Kunci permintaan ini tidak cocok. Tolak.",
-  "f574e91662aef3a8": "Tolak",
-  "01a419e11bbdf6df": "Tambahkan mesin",
   "899d14ca4313cbfc": "Tidak bisa mencabut registrasi server.",
   "c99e8d1021a90ea8": "Tidak bisa mencabut server",
   "6f56ff5d7cff7b06": [["message"], "\n\nTrace ID: ", ["traceId"]],
@@ -3359,15 +3156,9 @@
   "a30f97d7f85ecb99": "Dipilih",
   "de8c535b20542f32": "Lupakan",
   "c067130b3f0daf9d": ["Lupakan ", ["title"]],
-  "44efb3045fac788d": "Batalkan unduhan",
-  "9915f362476c5c3d": ["Siap di ", ["environment"]],
-  "44393bcb4395f090": ["Direkomendasikan untuk ", ["language"], " · ", ["size"]],
-  "fe5ad1d5661bd858": "Unduh",
-  "fafccd7fbcb05edd": ["Unduh ", ["size"], " dan pakai untuk transkripsi?"],
-  "f48e45a740513248": ["Audio dikirim lewat ", ["environment"], " memakai API key-nya."],
-  "245c4473a9c5c88f": "Model",
   "7fd64dbb5d3ef423": "Provider cloud",
   "bd9f90b23eb90dc2": "Pakai API key sendiri",
+  "3d73d849ff490318": "Aktifkan dikte",
   "f524249a7d244eac": "Transkripsi di",
   "d794ec1b0592d85a": "Perangkat ini",
   "b9ae8ebd3b9b0fa2": "Audio tetap di perangkat ini dan ditranskripsi di sini.",
@@ -3375,9 +3166,6 @@
   "cf7b299d62d7e728": "Tidak lagi dipasangkan",
   "98bc1a76b6820fb6": "Transkripsi di perangkat tidak tersedia di perangkat ini. Pilih environment terhubung di atas untuk transkripsi dengan model lokal server atau provider cloud.",
   "c02995cbae1365a0": "Dikte di perangkat ini butuh iOS 26 atau lebih baru, perangkat yang didukung, dan bahasa yang didukung. Pilih environment terhubung di atas untuk transkripsi di server atau provider cloud.",
-  "bc80ec6e30170e5f": "Transkripsi di perangkat",
-  "5d91deb6e6c5cb88": "Siap",
-  "b4239818d2052662": "Tidak tersedia di perangkat ini",
   "52b49895273b823e": "Akses mikrofon",
   "73e8f5b4ef64f915": "Izinkan akses mikrofon untuk merekam dan melihat daftar mikrofon.",
   "1af77ca9175754fc": [
@@ -3386,9 +3174,18 @@
     " di Pengaturan untuk memakai input suara."
   ],
   "71ed2e273170fb9a": "Izinkan akses mikrofon",
+  "caba0d2991f8a230": "Lanjutan",
+  "9915f362476c5c3d": ["Siap di ", ["environment"]],
+  "44393bcb4395f090": ["Direkomendasikan untuk ", ["language"], " · ", ["size"]],
+  "245c4473a9c5c88f": "Model",
+  "bc80ec6e30170e5f": "Transkripsi di perangkat",
+  "5d91deb6e6c5cb88": "Siap",
+  "b4239818d2052662": "Tidak tersedia di perangkat ini",
   "e88db7d860006478": "Model, provider cloud, dan mikrofon",
   "514df1d43762b1f4": "Pilih environment di bagian Transkripsi di untuk mengelola model dan provider cloud-nya.",
   "5e35e364facce359": "Mikrofon",
+  "19263db00cd9f2e1": "Model, provider cloud, mikrofon, dan baca keras",
+  "488fc9e2bd5323f0": ["Unduh ", ["model"]],
   "62f9788402a6a6eb": "Input suara memakai mikrofon terhubung pertama di daftar ini. Ketuk baris untuk mengurutkannya. Mikrofon kabel atau Bluetooth ditambahkan dengan namanya saat terdeteksi atau dipakai; geser ke kiri pada mikrofon bernama untuk melupakannya.",
   "4e85a11ace639888": "Deteksi mikrofon terhubung",
   "9eb02ae37e08e478": [
@@ -3416,6 +3213,7 @@
   "6584426816280685": "Environment tidak terhubung",
   "70db8b135e278033": "Tidak bisa memuat key · Coba lagi",
   "6c91097864a2f81e": "Memeriksa API key…",
+  "f48e45a740513248": ["Audio dikirim lewat ", ["environment"], " memakai API key-nya."],
   "e4b437458f47d6e7": "Perbarui environment untuk memakai provider ini",
   "48f6766374016e4a": [["model"], " · Ketuk untuk mengganti model atau key"],
   "1923e86125bf5ba8": [["model"], " · Ketuk untuk mengganti model"],
@@ -3475,7 +3273,30 @@
   "3c6e3d936701c4ca": [["model"], " (sedang dipakai)"],
   "703685bb1916cc7e": "Memverifikasi…",
   "ec53e7669c2028c5": ["Mengunduh ", ["percent"], "%"],
+  "fe5ad1d5661bd858": "Unduh",
+  "fafccd7fbcb05edd": ["Unduh ", ["size"], " dan pakai untuk transkripsi?"],
+  "44efb3045fac788d": "Batalkan unduhan",
   "ebaeeffa8f5c215f": "Pakai model ini",
+  "bb69bfede12c1c8b": "Hapus",
+  "52326d7a70b668ee": ["Hapus ", ["model"], "?"],
+  "601c3677eaed3bf5": [
+    "Ini menghapus model dari ",
+    ["environment"],
+    ". Kalau ditautkan, file aslinya tetap di disk."
+  ],
+  "2d3af88fb4399ee0": [
+    ["environment"],
+    " akan berhenti memakai ",
+    ["path"],
+    ". File-nya tetap di disk."
+  ],
+  "17fa7b92208c0ff6": [
+    ["environment"],
+    " akan membebaskan ",
+    ["size"],
+    " dan perlu mengunduhnya lagi untuk memakainya."
+  ],
+  "3a77f85dc1edd82f": ["Hapus ", ["model"]],
   "1fb72ef67210fc7b": "Masukkan nama untuk akun ini.",
   "a51bc05af73b61af": ["Masukkan folder config ", ["provider"], " tempat akun ini masuk."],
   "5b811fe10c8da6b8": "Belum tersedia",
@@ -3663,10 +3484,10 @@
   "a8073ccc0a20aa58": "Pilih bagian teks untuk dikutip di balasanmu.",
   "3f4b0e3156bf9719": "Tidak ada teks yang bisa dikutip di pesan ini.",
   "dd49d96a064a7fc3": "Kutip dalam balasan",
-  "56ef974c72b05473": "Ambil foto",
   "9291d0f6e8eeb956": "Pustaka Foto",
   "bff221736dc3a885": "Pilih file",
   "cfa7bb72203c70a8": "Tambah lampiran",
+  "d6515e16e908a762": "Ambil Foto atau Video",
   "a1aa5adb2216d8b8": ["Persetujuan dari ", ["title"]],
   "fe3bfcfb45f5b2b3": "Pilih cara mengirim pesan ini",
   "58340a699c9ec941": "Side chat",
@@ -3677,7 +3498,6 @@
   "63fb55da2b0d1aa9": "Mengedit pesan dalam antrean",
   "13f7bdd4cffdd47c": "Model tidak tersedia. Buka pengaturan model.",
   "d718fdf33b5ef28a": "Pesan berikutnya memulai sesi baru. Agent tidak akan melihat pesan sebelumnya di thread ini.",
-  "4fd2650e76e97386": "Mentranskripsi",
   "771962ef67527f6f": "Spasi untuk memakai",
   "59d08d0655f9c685": "Koneksi ini tidak bisa mengendalikan tugas ini. Kamu tetap bisa mengedit draf.",
   "0fd616f271df36e3": "terbuka",
@@ -3686,6 +3506,7 @@
   "4dd0ee6dfdf759be": "Ganti model",
   "7622fc5f36567f48": "Ajukan pertanyaan sampingan di side chat baru",
   "fc03ea4f0b8998b7": "Sama dengan /side",
+  "18617c48ad63b6fb": "Fork dari balasan terakhir",
   "1569c234ac53787a": "Mulai sesi baru",
   "a1959ad320a84f28": "Perintah",
   "3625049ca3119da9": "Skill",
@@ -3698,7 +3519,6 @@
   "6cd96f5df77bdddd": "di bawah laju",
   "0d005f86cce397b6": "Provider ini saat ini tidak melaporkan batas.",
   "809a44f7d19a7a67": "Kelola penggunaan",
-  "0f31682a17c49180": [["used"], "% terpakai"],
   "6742616f8bdf1698": [["title"], " fork"],
   "df92dd799e6892c1": "Tidak bisa mengonfirmasi fork",
   "56ecc44609d48e5f": "Sambungkan ulang dan periksa daftar thread sebelum mencoba lagi.",
@@ -3757,7 +3577,6 @@
     ". Agent bisa memakai tautan itu apa adanya; ubah aksesnya di Pengaturan → Environments."
   ],
   "d2a1bf41151c3ed6": "Tempel kodenya",
-  "ed38905fcb789a13": ["Sesi kamu di ", ["targetName"], " tidak bisa membuat kode pairing."],
   "3fe4e2693d596ef8": "Buat tautan di mesin: Pengaturan → Sharing & access → Authorized clients → Create link, lalu tempel kodenya di sini.",
   "5ae70b7170d030dc": [
     "Buat tautan di ",
@@ -3768,8 +3587,6 @@
   "39b198b273068df8": "Menghubungkan…",
   "27c5912abdd81aef": "Pakai tautan ini",
   "b99a1372e730f8ce": "Hubungkan",
-  "3736b4f57bef5d72": "Nyalakan",
-  "1ea17acfdb86b419": "Gunakan kode pairing saja",
   "f5416717675d12c3": "Terhubung",
   "5d012fd36123ffc3": "Menampilkan yang dibaca sebelumnya.",
   "91dd9851247de1ac": "environment ini",
@@ -3806,16 +3623,11 @@
   "46537f0d9f731ba8": "Tidak bisa membuka halaman masuk.",
   "26b95e1b582381ed": "Setujui akses di browser kamu. Setelah itu terbuka halaman yang mungkin tidak termuat: salin alamat halaman itu dan tempel di sini.",
   "08ace06c89b1257e": "Selesaikan masuk",
-  "688280f8a1e75025": "Matikan",
   "702686f194689cec": "Jangan tanya lagi",
-  "da64789fe051c23a": "File",
-  "59663bc2895bd020": "Thread tidak ditemukan",
-  "c7e754bdace59255": ["Mungkin sudah dihapus atau tidak ada di ", ["environment"], "."],
-  "9950fe1527269349": "Environment belum ditambahkan",
-  "1ff116090cdf42cb": "Tambahkan untuk membuka thread ini.",
-  "3751256d2cd6d469": "Salin path lengkap",
-  "a8d56811af708de0": "Salin path relatif",
-  "dc739255cb39d311": "Buka di penampil file",
+  "688280f8a1e75025": "Matikan",
+  "6a8ce5846e51d3bd": ["Matikan ", ["server"], " untuk agent di T3 Code"],
+  "2f534072153fe558": "Sudah dimatikan",
+  "a10f79215faceff5": [["preview"], ", sudah dimatikan"],
   "9fe86c1eda93d28b": ["Gambar tidak tersedia. ", ["detail"]],
   "b0869ddd3f0cf8c2": "Koneksi ini tidak bisa membaca file host. Pasangkan ulang dengan tautan baru untuk melihatnya.",
   "bd07c6957afd1119": "Tidak bisa memuat pekerjaan subagent.",
@@ -3825,6 +3637,7 @@
   "c2c58c0234355f79": "Subagent",
   "19706e06b349f9c3": "Langkah sebelumnya tidak ditampilkan.",
   "31534e5a9b2104e4": "Belum ada transkrip.",
+  "80495e728ff94d05": [["statusLabel"], ". Berjalan sendiri dan tidak bisa menerima pesan."],
   "5de8bd442d1af980": "Pekerjaan",
   "43d4ed1d0f0b2b36": "Buka induk",
   "79439ef13d052933": "Antrean dijeda",
@@ -3876,25 +3689,19 @@
       }
     ]
   ],
+  "65ad422d24f5314e": "Pilih semua yang sesuai",
   "ae12c2b2be63ee1b": "Atau ketik jawaban sendiri",
   "3e6dabf84db3ba18": "Kirim jawaban",
   "fab1b6c87b210073": "Tutup tanpa menjawab",
   "c6fddc4b4b84daae": "Koneksi ini tidak bisa mengirim jawaban.",
-  "d842d00ea0b81447": "Branch",
-  "7a101aceb8045610": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " berjalan"],
-        "other": [["count"], " berjalan"]
-      }
-    ]
-  ],
-  "20102b1884591f73": "Belum ada agent",
+  "2cbc00fbd0a5f4eb": "Hentikan workflow?",
+  "db2eeccf47a34fa3": "Hentikan agent?",
+  "70bba14fec24ad1c": ["Setiap agent yang berjalan di ", ["label"], " akan berhenti."],
+  "fac83bd7643624dd": ["Hentikan ", ["label"], "?"],
+  "dbdf2bf688ab29ef": "Hentikan",
+  "82da957e7e4f0b27": "Tidak bisa menghentikan workflow",
+  "00dc6c25d399e444": "Tidak bisa menghentikan agent",
   "c0ba1ec68e4e3faf": "Perintah",
-  "56a4f42d7088ad75": "Monitor",
-  "51501c6c2d5a471e": "Tugas latar belakang",
   "d5fc26bc0e251a53": "Tidak ada yang berjalan di latar belakang.",
   "52dc93a40982a2a0": "Tidak bisa memperbarui thread",
   "2ac326714c36ea39": "Hentikan",
@@ -4045,9 +3852,6 @@
     ]
   ],
   "62f99ca5873199c0": [["open"], " terbuka · ", ["linked"], " tertaut"],
-  "db2eeccf47a34fa3": "Hentikan agent?",
-  "fac83bd7643624dd": ["Hentikan ", ["label"], "?"],
-  "dbdf2bf688ab29ef": "Hentikan",
   "e24e37b097fc521a": ["Buka di ", ["editor"]],
   "6e1ce29c65b7790b": [
     [
@@ -4079,7 +3883,6 @@
     ]
   ],
   "46215f972e430c49": "Tamu",
-  "31bba4f1e8eedc76": "Menyinkronkan pesan…",
   "6852a074969dc277": "Belum ada percakapan",
   "6b6c65f2ed1d5b86": "Minta agent memeriksa repo, menjalankan perintah, atau melanjutkan thread aktif.",
   "f3867dc4375508d8": "Side chat",
@@ -4092,16 +3895,14 @@
   "c2998382ff71411f": "Percakapan tetap bersama thread. File tetap di folder saat ini.",
   "e9500a8df9584e76": "Folder saat ini",
   "6984eaf8ef935d1e": "Pindahkan thread",
-  "bb39394924cd6ba0": "Gagal memuat pekerjaan. Ketuk untuk mencoba lagi.",
   "db44555e00604086": ["Bekerja selama ", ["duration"]],
   "946012c2d263ccd3": "Berpikir",
+  "98766e54ad2d4470": "Tidak ada output.",
   "e49f3905197ce71b": "Tidak bisa memuat output.",
   "cebc83d08a9ca1ac": "Output sudah tidak tersedia.",
   "2a114c4f5385d50d": "Memuat output…",
-  "98766e54ad2d4470": "Tidak ada output.",
   "6c7a46304d5a10a9": ["Batas penggunaan tercapai. Coba lagi setelah ", ["resetTime"], "."],
   "1879b8ed43369156": "Batas penggunaan tercapai.",
-  "8657b4fbc05cc08e": "Verifikasi akun Google",
   "6000c9d9d237a5f1": "Masukkan path workspace",
   "0cd7bc65f49511c7": "Rencana disimpan ke workspace",
   "63dd1b5421a581ed": "Tidak bisa menyimpan rencana",
@@ -4142,6 +3943,7 @@
   "a6fa2e924e9b2ab2": "Lanjutkan saat reset",
   "f10b3c4292c41962": "Bangunkan sekarang",
   "ed41217140d59b44": "Tunda sampai reset",
+  "d168aa43f84324d6": "Cek project dan branch dasar",
   "246f4ced8ab2303e": "Ambil base branch",
   "3086508951da85a5": "Checkout file",
   "fcf990eb937638a9": "Init submodule",
@@ -4198,12 +4000,7 @@
   "9740d4ee4eb5763d": "Dibatalkan",
   "efb476970bebe324": "Diinterupsi",
   "9e54267112d61252": "Lainnya",
-  "47405be6479f2642": "Thread",
   "4c363d865e9f082e": "Pilih project",
-  "2cbc00fbd0a5f4eb": "Hentikan workflow?",
-  "70bba14fec24ad1c": ["Setiap agent yang berjalan di ", ["label"], " akan berhenti."],
-  "82da957e7e4f0b27": "Tidak bisa menghentikan workflow",
-  "00dc6c25d399e444": "Tidak bisa menghentikan agent",
   "5d3ec9d6b326fe06": "Tidak bisa memulai triage",
   "38f9abb166d8185b": [
     ["message"],
@@ -4218,13 +4015,36 @@
   "4a026afae5f2ff86": "Tidak ada yang perlu direset sekarang.",
   "31f9b9adac633168": "Tidak ada kredit reset tersisa.",
   "24b652dda26e8062": "Kredit itu sudah dipakai.",
+  "fb8d1b27c581abb5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["formatted"], " sesi"],
+        "other": [["formatted"], " sesi"]
+      }
+    ]
+  ],
+  "b8edb943bfbbf168": [["share"], " dari biaya"],
+  "c7450e8d6a3fcc4a": [["share"], " dari token"],
+  "d818fe0e2e529c56": "Perkiraan API",
+  "caba8b8c1ca63a47": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["tokens"], " token"],
+        "other": [["tokens"], " token"]
+      }
+    ]
+  ],
+  "95937b8d260b6a03": [["timeLeft"], "% periode tersisa"],
   "5994784ab1680709": "Memakai…",
   "490557ab1227b83b": "Pakai kredit reset?",
   "29178d667d6088bb": "Pakai kredit",
   "b7a969be583e9bde": "Koneksi ini tidak bisa mengelola akun provider.",
   "f4371ee0a9c00c07": "Akun ini tidak lagi melaporkan batas di environment yang dipilih.",
   "48ccf4190b671dc7": ["Reset ", ["time"]],
-  "c7f781342da64658": ["Laju merata: ", ["elapsed"], "% terpakai sejauh ini"],
   "5b31351313f09d8a": ["Laju stabil: ", ["evenPace"], "% tersisa sekarang"],
   "2de85d59e0eebe92": ["Memulihkan ", ["percent"], "% dari pool"],
   "fb2fe827fc0ce688": "Sudah masuk",
@@ -4279,6 +4099,7 @@
   "5012753505e77a68": "Input",
   "28b61d66af6934a2": "Baca cache",
   "8a51da6d48b38844": "Tulis cache",
+  "df402692553d8fd4": "Output lain",
   "06a7fffc198abffc": "Lainnya",
   "3c3cbf29e6cffcaa": "Menurut kecepatan",
   "482bf515e244b65c": [["cost"], " premium"],
@@ -4296,6 +4117,7 @@
   "acceb71163899fef": "Draf",
   "3c3a60f7ed588826": "Rekaman ini tidak bisa dibaca. Coba rekam lagi.",
   "392ddd7038b5cc2b": "Menyiapkan",
+  "b40f317a248dc666": "Merekam",
   "ab3942bf93ba68fc": "Mentranskrip",
   "14818869352bed1b": "Transkripsi suara tidak bisa menyiapkan bahasa ini.",
   "cc49f30722bb861a": "Transkripsi suara tidak mendukung bahasa yang digunakan.",
@@ -4467,6 +4289,7 @@
     " −",
     ["deletions"]
   ],
+  "6f083128b9828423": "Batalkan semua pilihan",
   "cfcc3d020c77e1bb": "Pilih semua",
   "04312581589c000a": "Tidak ada file berubah untuk di-commit.",
   "17ba2250d62892e7": "Commit di branch baru",
@@ -4684,6 +4507,13 @@
     ["organization"],
     " tidak mengizinkan perintah tata letak worktree proyek."
   ],
+  "b13dfb8a465528df": [
+    "Siapkan konteks selagi agent bekerja dengan ",
+    ["providers"],
+    ". Untuk ",
+    ["openCode"],
+    ", perubahan berlaku saat T3 Code memulai server berikutnya. Di pengujian Codex, jeda turun dari 7-8 detik menjadi sekitar 20 md. Codex membutuhkan remote compaction v2 dan menerapkan perubahan pada giliran berikutnya."
+  ],
   "5d32a2f2dc3fa825": "Pakai default",
   "9166fb07e13f1ba7": "Saat kembali",
   "6df173423afc9e8e": "Sebelum cache kedaluwarsa (beta)",
@@ -4843,6 +4673,12 @@
   "883d489d2c10e9c0": ["Diterima untuk ", ["machine"]],
   "9438f05ee269d191": "Ditolak",
   "d507ee6caf81d7fd": "Ditutup",
+  "127f416f5b8ac336": "macOS bisa memasukkan agen lokal dan tool-nya ke total memori T3 Code.",
+  "0720c6a62e83b5b4": [
+    "Agen lokal dan tool-nya memakai sekitar ",
+    ["usage"],
+    ". macOS bisa memasukkannya ke total memori T3 Code."
+  ],
   "cd1f04ec5213bc69": ["menutup ini sebagai ", ["reason"]],
   "37e7b53aa3d58048": "menutup ini",
   "1dde5015333c008e": "membuka lagi ini",
@@ -4893,14 +4729,6 @@
   "8e4409d2062d8f3d": "Kode pairing tidak bisa didapat di sana",
   "123b603bb41f3798": "Tidak bisa menautkan",
   "778771cda9fabf61": "sebuah mesin",
-  "0f383e3376d7de0b": ["Memeriksa akses di ", ["target"], "…"],
-  "375a5129f8602c27": [["target"], " dinonaktifkan di aplikasi ini."],
-  "99cddd640ca89e9f": "Aktifkan untuk menautkan tanpa kode pairing.",
-  "36f90da0385c22bf": ["Menghubungkan ke ", ["target"], "…"],
-  "a225a064cdcfc41a": [["target"], " belum menyetujui perangkat ini."],
-  "9a0dec0467a9d35e": ["Tidak bisa terhubung ke ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " tidak online di T3 Code."],
-  "8b02d3cdb4d6ac64": "Jalankan T3 Code di sana, lalu hubungkan ulang untuk menautkan tanpa kode pairing.",
   "3286abe604774ebb": "Menunggu jawaban di thread asli",
   "c2214771bde36125": "Menautkan mesin",
   "2cf067643b7be5e5": ["Tertaut ", ["target"]],
@@ -5070,8 +4898,6 @@
     ]
   ],
   "fdd298e5952bda51": "Jawab pertanyaannya untuk mengedit pesan antrean",
-  "efe351f7ec99eea8": "Tidak bisa membaca respons ini.",
-  "15dd6ee655517763": "Tidak bisa melanjutkan suara.",
   "84207cfdd492fd97": "Konteks, tanpa kode",
   "ea21c65daf87e2cb": "Masukkan nama untuk tampilan ini.",
   "e904762129dd1de6": ["Gunakan ", ["max"], " karakter."],
@@ -5094,6 +4920,8 @@
     " butuh path di bawah body, headers, atau query, dan sebuah nilai."
   ],
   "56bee13ecd65205d": "Disimpan dengan aman, tidak pernah ditampilkan ke agent",
+  "ae5217891f33d8de": "Akses agen selama 24 jam",
+  "e2e8254c030c566c": "Disembunyikan dari agen",
   "8e204ff0a93b163a": "Tidak ditampilkan di chat, disimpan di file privat yang bisa dibaca perintah agent ini selama 24 jam",
   "a378af4be3c2c500": "Tidak ditampilkan di chat, disimpan di file privat yang bisa dibaca perintah agent ini selama 24 jam",
   "a5d0450a81e31cfa": "Tempel secret-nya",
@@ -7256,6 +7084,25 @@
       }
     ]
   ],
+  "9f218771174cc38d": "Monogram",
+  "e6923dd37872e51a": "Abu-abu",
+  "f49d6ba6c406a5f7": "Merah",
+  "0785d19a6f4077ec": "Oranye",
+  "a00d971844a867cc": "Ambar",
+  "8c80d344438840fa": "Kuning",
+  "8eb77e1d870796b9": "Lime",
+  "dc615616e350315f": "Hijau",
+  "07002b88ac8fb6b8": "Zamrud",
+  "262b629fedc268a3": "Tosca",
+  "40a5dc7485c8277f": "Sian",
+  "57e9fd618c72e663": "Langit",
+  "6e7978865df6e703": "Biru",
+  "7994d267536a0f7b": "Nila",
+  "f673f3346658d88e": "Violet",
+  "36e77667a9ed5c1a": "Ungu",
+  "9bd3a944bac22f40": "Fuksia",
+  "4650289399883fd1": "Merah muda",
+  "24ad1d8afab5ea75": "Mawar",
   "5887433c45d03e78": "Thread disalin",
   "f8dd92a3549f906f": "Gagal menyalin thread",
   "86dc00963b0c0848": "Link PR disalin",
@@ -7305,7 +7152,16 @@
   "fa8574804caba656": ["Tidur di ", ["step"]],
   "2f83677044ff3a39": ["Antre untuk ", ["pool"]],
   "9857884318f5d36c": ["Menjalankan ", ["run"]],
-  "b587ba15d20394a8": [["count"], " run sedang berjalan"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " run sedang berjalan"],
+        "other": [["count"], " run sedang berjalan"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Menunggu",
   "3f4c4394275ba960": ["Menunggu ", ["step"]],
   "96e261ec462ae465": "Selesai",
@@ -7339,11 +7195,6 @@
   "bc1e9f13486ec3a5": [["host"], " menunggu seseorang menyetujui perangkat ini"],
   "48914c27b7c236c1": [["host"], " menjalankan T3 Code versi lama"],
   "1264a8595d7f54c0": "Jam perangkat ini tidak sesuai",
-  "4b3c32488aeb6888": ["Sesi perangkat ini di ", ["host"], " kedaluwarsa"],
-  "4f999b756625e3c9": ["Akses perangkat ini ke ", ["host"], " dicabut"],
-  "2c0262f6931c8c4d": ["T3 Code di ", ["host"], " tidak menerima sign-in perangkat ini"],
-  "96b19540d3b0d48b": "T3 Connect menolak bukti sign-in perangkat ini",
-  "133b5b6c6db541b9": ["T3 Code di ", ["host"], " menolak bukti sign-in perangkat ini"],
   "7f1fbbeca06af652": [["host"], " tidak tertaut ke akun T3 Connect yang sama"],
   "a74cb03733de05dd": "T3 Connect mengembalikan error",
   "9cb566bb725d2984": ["Tunnel di ", ["host"], " masih disiapkan"],
@@ -7360,7 +7211,6 @@
   "c987a6d0235cc6c4": "Perangkat ini tidak bisa menjangkau T3 Connect",
   "8f820ec6dbabefd2": ["Perangkat ini tidak bisa menjangkau tunnel di ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect tidak bisa menjangkau tunnel di ", ["host"]],
-  "99764ff16fb386f2": ["Perangkat ini tidak punya izin untuk mengakses ", ["host"]],
   "51ae508ed80acee6": ["T3 Code di ", ["host"], " tidak menerima perangkat ini"],
   "0bdc021cb93821d7": ["T3 Code di ", ["host"], " tidak merespons"],
   "bb54c41bcdcd711b": [
@@ -7396,45 +7246,6 @@
     ["host"],
     ", lalu coba lagi."
   ],
-  "f121312ffb55e385": [
-    "Sesi perangkat ini di ",
-    ["host"],
-    " kedaluwarsa. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
-  ],
-  "296de0abdaad2844": [
-    "Sesi perangkat ini di ",
-    ["host"],
-    " kedaluwarsa. Pasangkan lagi dengan tautan pairing baru dari ",
-    ["host"],
-    "."
-  ],
-  "055014fc8f5555d6": [
-    "Akses perangkat ini ke ",
-    ["host"],
-    " dicabut. Coba lagi, atau setujui perangkat ini lagi di ",
-    ["host"],
-    "."
-  ],
-  "f74bda2f439dc17e": [
-    "Akses perangkat ini ke ",
-    ["host"],
-    " dicabut. Pasangkan lagi dengan tautan pairing baru dari ",
-    ["host"],
-    "."
-  ],
-  "2e7dc4607c528a79": "Coba lagi. Jika masih gagal, keluar dari T3 Connect lalu masuk lagi.",
-  "16c7db717f07a9cc": [
-    "Periksa apakah reverse proxy di depan ",
-    ["host"],
-    " menghapus header Authorization, atau pasangkan perangkat ini lagi dengan tautan pairing baru dari ",
-    ["host"],
-    "."
-  ],
-  "f6b8265f592c9ff9": [
-    "Coba lagi. Jika masih gagal, periksa proxy di antara perangkat ini dan ",
-    ["host"],
-    ", atau pasangkan perangkat ini lagi."
-  ],
   "959db46811a67482": "Pastikan perangkat ini masuk ke akun T3 Connect yang sama dengan host.",
   "08623649139481e8": [
     "Di ",
@@ -7463,23 +7274,6 @@
   "886730f4461ac81a": "VPN, firewall, atau ad blocker di perangkat ini bisa memblokir T3 Connect.",
   "78e71c35396e1200": "VPN, firewall, atau DNS filter di perangkat ini bisa memblokir tunnel.",
   "1a91e028fcc66d25": "Coba jaringan lain, atau tambahkan rute langsung seperti alamat Tailscale.",
-  "cfce15ec99663778": [
-    "Sign-in perangkat ini ke ",
-    ["host"],
-    " tidak memberikan akses yang dibutuhkan. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
-  ],
-  "be9c037310085460": [
-    "Sign-in perangkat ini ke ",
-    ["host"],
-    " tidak memberikan akses yang dibutuhkan. Pasangkan lagi dengan tautan pairing dari ",
-    ["host"],
-    " yang memberikan izin yang dibutuhkan."
-  ],
-  "a424fe10a4cfed9d": [
-    "T3 Code di ",
-    ["host"],
-    " tidak menerima sign-in perangkat ini. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
-  ],
   "a13e24621d73dee1": [
     "Sign-in perangkat ini ke ",
     ["host"],
@@ -7511,9 +7305,6 @@
     ["expected"],
     "). Hapus koneksi ini lalu tambahkan lagi."
   ],
-  "57b997ea239b01eb": "Environment tidak menerima kredensial untuk permintaan ini.",
-  "4e35f20768655e8d": "Sesi environment sudah kedaluwarsa.",
-  "3db2fe8775c0c11c": "Sesi environment dicabut.",
   "6a7eefcdebd51956": "Credential environment tidak valid.",
   "0a923bdf389555ac": "Credential environment tidak memberi akses yang dibutuhkan.",
   "b554ce38015db36b": "Environment menolak permintaan autentikasi.",
@@ -7542,14 +7333,6 @@
     ["host"],
     ", mesin yang berbeda. Tambahkan sebagai environment tersendiri."
   ],
-  "a00650204a67f954": "Hanya alamat yang ditemukan T3 Connect yang bisa dipasangkan langsung.",
-  "3706b4712aa54731": "Hubungkan ke environment ini sebelum memasangkan langsung.",
-  "4d46008614db6682": "Hubungkan ke environment ini lewat T3 Connect sebelum memasangkan langsung.",
-  "19ec7f443ee94399": "Perbarui T3 Code di environment ini untuk memasangkan langsung.",
-  "2f27f3ecb9bf8c15": ["Environment tidak bisa membuat kode pairing: ", ["cause"]],
-  "fdf05ae83a79abfe": "Environment ini sudah tidak tersimpan.",
-  "515cd49a93147b17": "Perangkat ini tidak bisa menandatangani permintaan pairing.",
-  "392aee0f679754d8": "Kamu keluar dari T3 Connect saat memasangkan.",
   "9e0bfb0117e752dd": "URL environment tidak valid.",
   "78b74c9039fcde9a": "Hanya environment bearer tersimpan yang bisa diedit.",
   "3aebd53b885b54da": "Credential bearer tersimpan tidak tersedia.",
@@ -7576,7 +7359,6 @@
     ["host"],
     ", yang sudah tersimpan. Tambahkan sebagai rute dari pengaturan environment tersebut."
   ],
-  "cf60d69dc03bf548": "Rute ini berubah atau dihapus saat memasangkan.",
   "dbd54874f8c4c135": "Urutan rute harus memuat setiap rute tersimpan tepat satu kali.",
   "35ae3cbd471897be": ["Profil koneksi ", ["connectionId"], " bukan koneksi bearer."],
   "da5aa1c1c5cb3638": ["Profil koneksi ", ["connectionId"], " bukan koneksi SSH."],
@@ -7678,12 +7460,6 @@
   ],
   "0711643f9d3fb731": "Relay menolak bukti publikasi aktivitas agent yang kedaluwarsa.",
   "57a2b2f0a8bbe64e": ["Relay menolak bukti publikasi aktivitas agent (", ["reason"], ")."],
-  "8aa9ad39cfb09049": "Relay membatasi update aktivitas agent dari environment ini.",
-  "60b223a4ed49fb07": "Kunci mesin ini berubah. Muat ulang dan bandingkan kode lagi.",
-  "93cd1976850fed52": ["Relay menolak permintaan mesin (", ["reason"], ")."],
-  "2bd26446508bc312": "Permintaan mesin ini sudah tidak ada.",
-  "c68e969fff89a16e": "Permintaan mesin ini sudah ditangani.",
-  "6fc38d4f0413a5d5": "Terlalu banyak mesin menunggu untuk alamat ini.",
   "95690dfe04bff138": ["Relay mengalami error internal (", ["reason"], ")."],
   "451052f59781a678": "Relay kehabisan waktu sebelum menyelesaikan permintaan (HTTP 504). Coba lagi beberapa menit lagi. Jika terus gagal, salin trace ID saat melapor.",
   "cd1b7f7fe4209f60": ["Relay mengembalikan HTTP ", ["status"], " yang tidak terduga."],
@@ -7704,9 +7480,6 @@
   "aac81e62cf8cd19b": "Pencarian tautan T3 Chat relay kehabisan waktu.",
   "fd16edb8e14be650": "Permintaan tautan T3 Chat relay kehabisan waktu.",
   "3757a7e7e6614061": "Pelepasan tautan T3 Chat relay kehabisan waktu.",
-  "ee5ae0984a30bebf": "Memuat permintaan mesin melewati batas waktu.",
-  "d9496b9763a7f3b3": "Menambahkan mesin melewati batas waktu.",
-  "54466884913fc9fd": "Menolak mesin melewati batas waktu.",
   "3972e190f347696f": "URL relay harus berupa origin HTTPS absolut yang aman.",
   "ea5ada135b0ccf17": "Tidak bisa menukar token akses DPoP relay.",
   "737d3906ffff5cc6": "Tidak bisa menukar token akses DPoP relay:",
@@ -7738,12 +7511,6 @@
   "2a84feba2a5a0f50": "Tidak bisa memulai penautan T3 Chat:",
   "2574c185a04794cc": "Tidak bisa melepas tautan akun T3 Chat.",
   "9aede2e3f482a399": "Tidak bisa melepas tautan akun T3 Chat:",
-  "3fee85a44fb6e14e": "Tidak bisa memuat permintaan mesin.",
-  "56aab9a5adf8bd92": "Tidak bisa memuat permintaan mesin:",
-  "64d07c90396d11ae": "Tidak bisa menambahkan mesin.",
-  "d94081fe7365f85b": "Tidak bisa menambahkan mesin:",
-  "a91876ba6f77c9da": "Tidak bisa menolak mesin.",
-  "9d4f6d521e23b390": "Tidak bisa menolak mesin:",
   "732a89aba392f0e2": "Relay memberi scope token akses DPoP yang tidak diminta.",
   "5f452876d6f22e93": "Tidak bisa membuat bukti DPoP token relay.",
   "5ccb5d6ac62fb4c4": "Tidak bisa membuat bukti DPoP request relay.",
@@ -7753,7 +7520,6 @@
   "5dcd1920bf4390e5": "Masuk ke T3 Connect dulu sebelum menghapus registrasi environment.",
   "90eecee7de5a621f": "Masuk ke T3 Connect dulu sebelum menautkan T3 Chat.",
   "165d0f587b040a74": "Masuk ke T3 Connect dulu sebelum melepas tautan T3 Chat.",
-  "92ec6fee3f2afee1": "Masuk ke T3 Connect sebelum menambahkan atau menolak mesin.",
   "4ab74e5b04bcbbdb": "Masuk ke T3 Connect dulu sebelum memuat data relay.",
   "f50c2c167df8c59e": "Tidak bisa memuat data T3 Connect.",
   "3d04fa76db44a4c8": ["Koneksi ini membutuhkan ", ["scope"], "."],
@@ -7810,6 +7576,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' melebihi batas lampiran ", ["size"], "."],
+  "b4761d662bed1fc9": "Tidak bisa fork dari balasan terakhir.",
   "7a852a806bf97a90": "Tidak bisa menjangkau environment itu lewat T3 Connect dengan akun ini.",
   "2cab5cc58b8bf952": "Versi tool perangkat belum diperiksa.",
   "faf9a54c3da0cfa0": "Device hub",
@@ -8072,8 +7839,6 @@
   "bebcd316dae945d9": "Ini hanya menghapus entri project, bukan file di disk.",
   "35dbd4fa0d95b57e": "Entri lain dalam project yang dikelompokkan ini tidak terpengaruh.",
   "0e54bead1984a4c7": "Tindakan ini tidak bisa dibatalkan.",
-  "dfed99393c514126": "Sesi environment ini sudah kedaluwarsa. Muat ulang halaman atau pasangkan perangkat ini lagi.",
-  "e86e515f1ecc08b7": "Sesi environment ini dicabut. Pasangkan perangkat ini lagi untuk memulihkan akses.",
   "fc2ffe5f298d89fa": "Sesi environment ini sudah tidak valid (invalid_credential). Muat ulang halaman, atau keluar lalu buka lagi T3 Code.",
   "f35ed412353e4761": "Environment tidak merespons permintaan PR.",
   "fbd8f6c6e68baa18": "Environment sudah dihapus.",
@@ -8132,6 +7897,8 @@
     "."
   ],
   "bea831d808c58a30": "Update server gagal:",
+  "806f44c2bf6a1aa6": "Tool T3 Code",
+  "4794fd5ae2302a97": [["count"], " selalu diizinkan"],
   "7d58eea9b7b3617b": "Tidak bisa menyinkronkan data environment.",
   "1f18ce565b54190e": [
     [
@@ -8159,6 +7926,7 @@
   "6b5f4968cdc321b8": [["count"], " dihentikan"],
   "b0ae5317e8dcfc58": [["count"], " idle"],
   "c9e7bc311a041f09": "Project",
+  "d842d00ea0b81447": "Branch",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Workspace",
   "63288c286cbe98fd": [
@@ -8171,6 +7939,7 @@
       }
     ]
   ],
+  "cb0cedce492117a7": "Cache",
   "37c2334897cd002b": ["Fase ", ["number"]],
   "8d8b53f61fcb4f53": [
     [
@@ -8238,11 +8007,20 @@
     ]
   ],
   "e9f7bbee69f6ff6b": [["items"], " dan ", ["last"]],
-  "9cbfb8fc9be6b579": ["Memantau pull request ", ["references"]],
   "6c9cb181dee397d3": ["Menunggu · ", ["label"]],
   "d6e16bc660376879": ["Berjalan · ", ["label"]],
   "82aeb2358dc16045": ["Menunggu ", ["groups"]],
   "1bd9dfcadea4c554": ["Berjalan ", ["groups"]],
+  "5caab9cd43475707": ["Menunggu kamu · ", ["kind"]],
+  "ece450a743ee54dc": [
+    "Menunggu kamu · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3e1325a7c4923f84": "Butuh kamu",
+  "94d9357656f20c22": ["Menunggu kamu · ", ["tasks"]],
   "d0a56145cb89b208": "Menunggu subagent",
   "b20c254fc4f4c948": "Menjalankan subagent",
   "70e182db5b885c48": "Menunggu command",
@@ -8295,6 +8073,7 @@
     ]
   ],
   "a413c99814db28ad": "Persetujuan push hook",
+  "c28f422543af48ca": "Selalu izinkan di project ini",
   "a27e1df3756e7612": "Jalankan push hook repository ini?",
   "cd0fd292769f4198": "File hook",
   "86fd5e56fce46f08": "Hook yang dikonfigurasi",
@@ -8499,6 +8278,7 @@
   "8863b8ff85b21afd": "Transkripsi suara tidak tersedia.",
   "2f7255bb3a8f19cc": "Akses mikrofon diperlukan untuk input suara.",
   "9f7fb2408b2b8d4c": "Tidak bisa memulai rekaman suara.",
+  "a5f87c8cf33a6fcb": "Mikrofon tidak ditemukan.",
   "1772cf06f647b1bf": "Rekaman suara terhenti.",
   "5b8c82da953a2290": "Input suara berhenti saat aplikasi pindah ke background.",
   "1d14864a4e15c953": "Tidak bisa menyelesaikan rekaman suara.",
@@ -8517,11 +8297,22 @@
   "e6f8df86f9a695b1": "Kompaksi konteks dihentikan",
   "652d49a870f94e28": ["Konteks dikompaksi ", ["before"], " → ", ["after"], " token"],
   "16c02d4e869171fd": "Konteks dikompaksi",
+  "5ef0f0c490befdec": ["Ditolak · ", ["label"]],
+  "dd7a0e610bf902ea": ["Dihentikan · ", ["label"]],
+  "9853fc48123a72bc": ["Gagal · ", ["label"]],
   "72161971be7a78f6": "Menjalankan command",
   "0ab0a23e9ef2d537": "Command gagal",
   "f1a5c9265c6696b0": "Command ditolak",
   "0e2fac3a29f00795": "Command dihentikan",
   "88a050751d858e0e": "Command dijalankan",
+  "07376fb60aafbb40": ["Ditolak · ", ["path"]],
+  "fab434b13ad60559": ["Dihentikan · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Gagal membuat ", ["label"]],
+  "ff98175d9ea0ed3b": ["Gagal mengedit ", ["label"]],
+  "2c35be7a859941f0": ["Sedang membuat ", ["label"]],
+  "be81ceabbb653b72": ["Sedang mengedit ", ["label"]],
+  "0f8f5455c3cd666f": ["Membuat ", ["label"]],
+  "e33b2780c2056117": ["Mengedit ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -8604,7 +8395,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " dan ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], ", dan ", ["last"]],
   "645318050ff9cf71": "Berpikir",
   "fa44b4c161a9e427": ["Berpikir (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -10306,6 +10096,48 @@
   "099eef32a2cf82a1": "Template gambar",
   "26916b8f5cd2d44b": "Template email",
   "06b52c7c27f85367": "Template Slack",
+  "1fa5fc7da32a345d": "Open VSX mengembalikan detail tema yang rusak.",
+  "c2e3c3c3b63ea680": "Open VSX terlalu lama merespons.",
+  "027f403ccd41459f": "Pencarian Open VSX sedang tidak tersedia.",
+  "4d61476f04edf4a9": "Open VSX mengembalikan respons yang terlalu besar.",
+  "2e694fc04d46f45a": "Open VSX mengembalikan respons yang tidak bisa dibaca.",
+  "84f1da06fe6a969e": "Open VSX mengembalikan respons pencarian yang tidak bisa dibaca.",
+  "ec69f8d97868d1c4": "Detail tema Open VSX tidak tersedia.",
+  "6319cbefc79efd83": "Open VSX mengembalikan respons detail yang terlalu besar.",
+  "ebae9b409a1fa046": "Open VSX mengembalikan manifes yang terlalu besar.",
+  "2d4b659296aa63ad": "Manifes ekstensi",
+  "f6984f01415c7949": "Open VSX mengembalikan detail tema yang tidak bisa dibaca.",
+  "97bc0c1adce990b6": "Detail tema Open VSX sedang tidak tersedia.",
+  "b1af34ecfb358375": [["description"], " bukan JSON yang valid."],
+  "d7c1bbca6cd628f4": "Path tema bukan path paket relatif yang aman.",
+  "ce1beeedeb1b46a6": "Path tema keluar dari paket ekstensi.",
+  "9c16b6c4dda2ddbd": "Paket ekstensi itu tidak punya direktori ZIP.",
+  "8960d0b3fbb841c4": "Paket ekstensi itu punya direktori ZIP yang tidak valid.",
+  "037fb626ffb2a749": "Paket ekstensi itu berisi terlalu banyak file.",
+  "71a445a24349db4f": "Paket ekstensi itu punya metadata ZIP64 yang tidak didukung.",
+  "470973131e369710": "Ukuran paket ekstensi itu setelah diekstrak melebihi batas impor yang aman.",
+  "d433b9cbdfdd059a": "Paket ekstensi itu punya rasio kompresi yang tidak aman.",
+  "1c56b4b9364b22d4": [["description"], " tidak ada di paket ekstensi."],
+  "95745db4630ee73f": [["description"], " punya metadata ukuran yang tidak bisa dibaca."],
+  "9d8ceefbe758be27": [["description"], " terlalu besar."],
+  "331d927b0401fd43": "Include tema bersarang terlalu dalam.",
+  "a9fea5530c531a91": "Include tema membentuk siklus.",
+  "fecee82bdd64ccc9": "Ekstensi itu merujuk terlalu banyak file tema.",
+  "91c6c1ad2a9d6a9c": "Tema Open VSX itu tidak bisa diunduh.",
+  "4af9ddcb8e34d86e": "Ekstensi tema itu terlalu besar untuk diimpor dengan aman.",
+  "a70a730797ff0829": "Ekstensi Open VSX itu tidak punya manifes yang bisa dibaca.",
+  "1c63acc81dd47294": "Manifes ekstensi Open VSX itu terlalu besar.",
+  "7f5db54c4b687546": "Ekstensi itu tidak berisi tema warna.",
+  "89d828d37f0323e9": "Ekstensi itu berisi terlalu banyak tema warna untuk diimpor dengan aman.",
+  "75c450c2fa57ab13": "Tema Open VSX itu tidak punya checksum yang bisa dibaca.",
+  "0e3160abf579fbe3": "Respons checksum Open VSX itu tidak valid.",
+  "d714ff16813afa89": "Tema Open VSX itu punya checksum yang tidak valid.",
+  "5567f39cde88160b": "Tema Open VSX itu gagal dalam pemeriksaan integritas.",
+  "4d514e1225a5edba": "Paket ekstensi Open VSX itu tidak bisa dibuka.",
+  "fa5e7cd6b78fa81f": "Paket ekstensi itu tidak cocok dengan tema Open VSX yang dipilih.",
+  "db8f903a7fe7f4bc": "Paket ekstensi itu tidak cocok dengan lisensi yang diiklankannya.",
+  "1e04834c2ea257b5": "Satu atau lebih tema warna di ekstensi itu tidak bisa diimpor dengan aman.",
+  "c6b2ce032370ce8d": "Ekstensi itu tidak punya tema warna yang kompatibel.",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "e52d745db2bfc09c": [["minutes"], "m ", ["seconds"], "s"],
   "69643c4709fff61e": [["hours"], "h ", ["minutes"], "m ", ["seconds"], "s"],
@@ -10456,6 +10288,35 @@
   "adc1435d48c7bf60": "Render halaman HTML",
   "badd5d18a9ce67c5": "Kirim pesan",
   "0a88f7770070aeed": ["Terminal ", ["number"]],
+  "ad2f325760285323": [
+    "Warna untuk \"",
+    ["role"],
+    "\" harus berupa warna CSS literal seperti oklch(0.62 0.2 280)."
+  ],
+  "d5dfb268e502f3b3": "Warna tema harus berupa objek.",
+  "dd60a46ac888eaea": ["\"", ["role"], "\" bukan role warna tema yang didukung."],
+  "8a864eb35972718e": "Tambahkan minimal satu role warna ke file tema.",
+  "e2d0451ba6d5d4b9": ["\"", ["name"], "\" pada tema harus berupa warna CSS literal."],
+  "3dd8c94d9649c4fd": "File tema harus berisi objek JSON.",
+  "707881616f159f66": [
+    "File tema ini memakai versi yang tidak didukung. Yang diharapkan: ",
+    ["version"],
+    "."
+  ],
+  "5b6419104919e4c6": "File tema membutuhkan nama (maksimal 48 karakter).",
+  "fca3d4d32e9d71cf": "File tema membutuhkan appearance \"light\" atau \"dark\".",
+  "5333882d6c788a59": "File tema membutuhkan objek colors.",
+  "0e8dde6012141c76": "ID tema hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
+  "3d51a008799623ef": ["ID tema \"", ["id"], "\" sudah dicadangkan."],
+  "1b5616c4e07395de": "Koleksi tema membutuhkan id dan label yang valid.",
+  "ba7d611583efec3f": ["CSS tema harus berupa teks maksimal ", ["max"], " karakter."],
+  "2824b01c94cdc642": "Varian tema harus berupa objek.",
+  "cae547f9f04e2b93": "Varian tema hanya boleh bernama \"light\" atau \"dark\".",
+  "52655ea85f8fb5ab": [
+    "Varian tema tidak boleh mengulang appearance dasar \"",
+    ["appearance"],
+    "\"."
+  ],
   "c6fd2848c9e031cd": ["Entri lisensi ", ["number"], " bukan objek."],
   "2b05c9878fcc5d2a": ["Entri lisensi ", ["number"], " memiliki bentuk yang tidak valid."],
   "16cb762620e33d30": "Manifes lisensi open-source memakai format yang tidak didukung.",
@@ -10557,6 +10418,9 @@
   "83f1507db48c66df": "reset sekarang",
   "39adbae8d6cc5a6e": ["dalam ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
+  "5a9071da109c45cb": "File tema itu bukan JSON yang valid.",
+  "891e0ec4c7b45484": "Tema VS Code",
+  "a7bcc4ed3e4e3383": "Tema VS Code itu tidak punya warna \"editor.background\", jadi tidak ada dasar untuk membuat palet.",
   "816a5b426cba009e": "Arsip",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Edit tugas terjadwal",
@@ -10678,6 +10542,7 @@
   "8d312dd412580772": "Hubungkan ulang ke environment ini lalu coba lagi.",
   "5cc512fd5cc02f57": "File lokal tidak tersedia.",
   "42c2b330d1501e1d": "Lampiran tidak tersedia.",
+  "155b5572ac312150": "Tidak dapat membagikan file",
   "6c987c36a20ce867": "Silakan coba lagi.",
   "fd9d2ae3840573a0": "Menyimpan dan membagikan file tidak tersedia di perangkat ini.",
   "5190febb53736f24": "Tidak dapat membuka menu bagikan. Coba lagi.",
@@ -10741,10 +10606,9 @@
   "1650e6f8bef29cb7": ["Salin ", ["count"], " URL gambar"],
   "0ace4a65809cf492": "Salin referensi model",
   "9b718218125680d9": "Bagikan referensi model",
+  "9fe5d463353fda2c": "Salin pemikiran",
   "a4551afb9f8ca5db": "Kutip",
-  "a64fc1719e73c34e": "Baca dari sini",
   "121f65863c7ba81c": "Salin",
-  "4dc931ebdd24c131": "Tempel di terminal",
   "7e1af7e45a4afe12": "Salin kode",
   "d10c9348f818220f": "Renderer diagram gagal dimuat.",
   "64e950d19d0040cd": "Diagram tidak dapat dirender.",
@@ -10783,10 +10647,15 @@
   ],
   "aa738d5fa6a52e05": "Koneksi ini tidak bisa mengubah lampiran.",
   "887ada5ce3e05577": "Hapus lampiran dari composer sebelum mengedit pesan ini.",
+  "47405be6479f2642": "Thread",
   "3326a14ee3ac5341": "Tambahkan ke chat",
+  "3751256d2cd6d469": "Salin path lengkap",
+  "a8d56811af708de0": "Salin path relatif",
   "e3c66e03f487e479": "Salin URL",
+  "dc739255cb39d311": "Buka di penampil file",
   "bfea4e1c08096661": "Menyimpan video…",
   "185e40f146327a75": "Menyimpan gambar…",
+  "4a9289e77a1b2b26": "Membuka menu bagikan…",
   "e08b80d1dd34d864": "Gagal memuat referensi.",
   "ee22957b5fbb641a": "Koneksi ini tidak bisa mencari file host.",
   "7ecfc36e54bf413d": "Pesan itu sudah mulai diproses. Editmu dikembalikan ke composer.",
@@ -11122,7 +10991,6 @@
   "25ea9413fd563724": "Gagal memasangkan dengan environment.",
   "ba2b444c4aebc6ec": "Koneksi ini tidak bisa memperbarui branch thread.",
   "9ca21d8f7622f31a": "Lampiran belum siap",
-  "42e35a6d1296e101": "Terlalu banyak lampiran",
   "e8e508394f9ae7ab": "Tunggu unggahan selesai, atau coba ulang unggahan yang gagal.",
   "7f900c33fec31cf9": [
     [
@@ -11147,6 +11015,7 @@
   "ee73f305272c8fa9": "Tidak dapat menyimpan pesan antrean",
   "023ea5007bca3f66": "Tunggu perubahan draf selesai sebelum menyimpan.",
   "452f59906fb9d03b": "Tambahkan pesan",
+  "42e35a6d1296e101": "Terlalu banyak lampiran",
   "84c79b5ed7054100": "Pesan antrean tidak diperbarui",
   "d73ffe0a484114e2": [
     "Pesan antrean tidak bisa dipindah ke side chat. Hapus ",
@@ -11165,6 +11034,7 @@
   "b5b36c15ab6a86c1": "Gagal menyimpan pesan antrean.",
   "dda9fdfd76d93cca": ["Berjalan selama ", ["elapsed"], "s"],
   "1e9683e8ced34c3f": "Naik satu level",
+  "3d7bbc303ccd2dd1": "Aksi lainnya",
   "7396d44bd1e6a2d7": "Hapus pencarian",
   "bb48cde32e9806cb": "Tutup inspektor",
   "5f8a3e7eb86b1879": "Tutup pencarian",
@@ -11207,60 +11077,6 @@
   "28c0be74dd5fad3b": "Segarkan thread yang diarsipkan",
   "ef5fd3138f95f318": "Tidak dapat memuat semua arsip",
   "26a8e439cedbce61": "Memuat arsip...",
-  "9093e36a47cc806b": "Bawaan",
-  "0cc52641d1a1a58c": "Hapus bot?",
-  "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
-  "9d64a70a2c118473": "Hapus",
-  "22bce906cfb793b2": "Bot baru",
-  "33c1c64b13b7c2ba": "Edit bot",
-  "9a7e3d8ac287ed6a": "Profil",
-  "41472abe629e396d": "Memori",
-  "70c6775a7feb7081": "Skill",
-  "8b3f2dfbb06508cb": "Nama",
-  "70c4276eea57cad1": "Nama bot",
-  "8c2f71918b57f073": "Apa nama bot ini?",
-  "84fff6822757e01d": "Model",
-  "2ffc6e2478c6f9ee": "Avatar",
-  "2a9d78bbd3989f03": "Warna",
-  "95b1cd71dbdabcfd": "Instruksi peran",
-  "c86f2fc748857790": "Instruksi peran",
-  "22a89752ffbadb37": "Bot ini membantu apa?",
-  "171a69bacaf2020d": "Disimpan sebagai BOT.md di folder bot. Thread baru mulai dengan membacanya.",
-  "7113d83818d63d48": "Hapus bot",
-  "08f07152f78ddb5f": "Isi catatan",
-  "317b20e4f30db956": "Belum ada memori",
-  "e295489262c5a7be": "Belum ada skill",
-  "a53d0bb031f85d53": "Buat",
-  "953a39483d2b1317": "Buat workspace",
-  "994985765c9d39a5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " chat"],
-        "other": [["count"], " chat"]
-      }
-    ]
-  ],
-  "2c8a4a6cbbaed585": "Ketuk untuk chat",
-  "3245c3d5a462059a": ["Edit ", ["name"]],
-  "2e173236954b6b18": "Bot tersimpan",
-  "1b860f77fd99f982": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " aktif"],
-        "other": [["count"], " aktif"]
-      }
-    ]
-  ],
-  "c577da426a73e7e7": "Chat bot terbaru",
-  "d54d9fe600367459": "Buat bot pertamamu di atas untuk mulai ngobrol dengan persona tersimpan.",
-  "7c34399c1f5f3539": "Ketuk bot di atas untuk memulai chat baru.",
-  "97979066245a093e": ["Tampilkan ", ["count"], " lagi"],
-  "335b618abe07548f": "T3 Code, Bots",
-  "f5e7433b460e2114": "Proyek belum ditambahkan",
   "b95d1b796e53bf8f": "Tutup browser",
   "08155183d8929aa3": "Kembali",
   "31e04598b19a2d2d": "Alamat",
@@ -11298,9 +11114,6 @@
     }
   },
   "bb42e5259b4a0da4": "Membantu tim T3 Code memperbaiki masalah koneksi. Trace berisi waktu, jenis error, ID untuk sesi aplikasi ini, dan versi aplikasi, tidak pernah thread, prompt, atau kode kamu. Kamu bisa mengubahnya di Pengaturan > Tentang T3 Code > Diagnostik.",
-  "53d86c6c1d6bd54c": "Tambahkan hanya jika mesin menampilkan kode ini.",
-  "ed5a32eddd489a9d": "Menunggu mesin terhubung",
-  "60886391b6fa0380": "Kunci permintaan ini tidak cocok. Tolak.",
   "303f9e0e53a6ce33": ["Aksi untuk ", ["environment"]],
   "380ac33a4ff9f22e": "Memuat environment",
   "5db99c0d6e154509": "Koneksi di perangkat ini dikelola di Pengaturan.",
@@ -11333,8 +11146,6 @@
   "4bd35765a78a3771": ["Kelola ", ["environment"]],
   "35d3aee0a3844ea9": ["Hapus ", ["environment"], " dari perangkat ini"],
   "6e83fbbb615c4c51": "Tekan lama untuk menghapus dari perangkat ini",
-  "5ad6230195833b32": ["Lepas pin ", ["environment"]],
-  "d386d27d93fd803a": ["Pin ", ["environment"]],
   "607d719bf7cd6933": ["Aktifkan ", ["environment"]],
   "a35685d9ad9de747": "Memuat environment cloud yang tertaut.",
   "91ca3ba7b2f9d6b6": "Tidak ada environment cloud tertaut lainnya.",
@@ -11357,8 +11168,6 @@
   "5aecefdf7630f733": "Ketuk untuk memindai",
   "230a7de3117292db": "Atau gunakan managed relay",
   "5883004554464d02": "Tutup environment",
-  "3f48a92617b7e6ce": "Di-pin",
-  "f505b62311ba6476": "Environment lain",
   "83a931e05f64c696": ["Tautkan beberapa mesin ke ", ["environment"], "…"],
   "613383a88d730855": "Tautkan beberapa environment",
   "9a39c49efb0558f8": [
@@ -11490,6 +11299,8 @@
   "b8006d44bea13e81": "Ada hasil pencarian lain. Persempit pencarian untuk melihatnya.",
   "d7cc941298fa5884": "File tidak tersedia",
   "4d8592f80d61f581": "Tidak ada file yang ditemukan",
+  "a8241e5e113bd569": "Pilih baris",
+  "3febc68d653d9a80": "Pilih rentang baris",
   "bbb646ab4aec078f": "Pilih teks",
   "0894d32c42fe7e31": "Teks biasa",
   "f6709876b351298a": "Tutup pencarian file",
@@ -11630,12 +11441,15 @@
   "276b8f37e4b18bd0": "Ubah ukuran inspector",
   "94aec532dda0da44": "Inspector tidak bisa ditampilkan",
   "37f93cf8a394f529": "Cari",
+  "99787fcc8906b220": "Emoji",
+  "aa0df4eab06f5182": "Huruf",
   "c2d5baa7f1db1236": "Maksimalkan konten",
   "01b207e2441ffb52": "Tampilkan sidebar",
   "12019a2608ba018f": "Ubah ukuran panel detail",
   "94085cbbb38a0351": "Lebarkan panel",
   "d80ba0b64baf79e6": "Sempitkan panel",
   "8451b629b604f32b": [["width"], " poin lebar"],
+  "f5e7433b460e2114": "Proyek belum ditambahkan",
   "3b89afbe41e33667": "Path folder",
   "d9d9a3d7a0cf8739": ["PR #", ["number"]],
   "a648ff3ea5ccb1f3": "Tidak bisa menyalin",
@@ -12110,20 +11924,6 @@
   "f8b4193df470d2e8": "File yang sudah dilihat tidak bisa diperbarui.",
   "67f3bf55b1e3c2b9": "Draf review tidak bisa dipulihkan. Buka lagi layar ini untuk mencoba lagi.",
   "c0b63ef11f7acaf9": ["Tanya tentang #", ["number"]],
-  "96596a9c1cf43dcc": "Tidak bisa membacakan",
-  "728880184d08afe6": [["speed"], "×"],
-  "e8390228d598643b": "Bacakan",
-  "968670dbddfefcad": "Menyiapkan suara",
-  "945aec5c9eb93728": "Jeda pembacaan",
-  "a5f0bcfda41e0b8c": "Lanjutkan pembacaan",
-  "ee5965c6551e270b": "Lompat ke posisi saat ini",
-  "da71f3e542e592d1": "Menyiapkan pembacaan",
-  "93efe2d31392f93f": "Dijeda",
-  "1651b2b4470b3502": "Membacakan",
-  "49c5e715b09877f2": ["Kecepatan putar: ", ["speed"], "×"],
-  "60170ec8d73e9796": "Kecepatan putar",
-  "88e63f144acff25e": "Hentikan pembacaan",
-  "912fdb97fe4427d7": "Batalkan pembuatan suara",
   "875071cd22e01c61": "Gambar tidak bisa ditempel",
   "3b7c21201052446a": "Tambahkan komentar",
   "360ead52d7163dcc": "Tambahkan gambar",
@@ -12137,6 +11937,9 @@
   "7a5d1c9379d91c1d": "Giliran terbaru",
   "7e1351b99dc87a64": "Giliran",
   "5278f972c1aa05e9": "Repositori",
+  "fc09b2c29743bc12": "Batalkan pilihan baris",
+  "dcb66ca96253d444": "Kutip pilihan di kolom pesan",
+  "d1e9fedec3944e77": "Komentari pilihan",
   "2d6b4e67d9dec4b0": "Tidak ada diff review",
   "7d35634b7d263808": "Thread ini tidak punya diff giliran yang siap dan diff worktree kosong.",
   "3431477a42a1792e": "Diff ini kosong.",
@@ -12153,6 +11956,8 @@
   ],
   "f9e124abc0696b12": "Tampilan diff native tidak tersedia. Menampilkan patch mentah.",
   "872ff6a35b52bd14": [["start"], " sampai ", ["end"]],
+  "d5fee41d56b41893": "Cuplikan file",
+  "ceaff808ba0d18b9": ["Review PR #", ["number"]],
   "b0de4bd3441de464": "Review",
   "1dfec1c0298657df": "baris",
   "c48d0a86cc82958b": "Pratinjau file melebihi batas ukuran. Jumlah sudah termasuk semua perubahan.",
@@ -12168,7 +11973,6 @@
   "b42f1e77c4462130": "Semua orang yang memakainya untuk dikte akan kehilangan akses.",
   "ecfde332cd778baf": "Hapus kunci",
   "a2f4d7c36423bbe5": "Tidak ada model transkripsi yang cocok.",
-  "d26940b4c84bc412": "Tidak bisa memasangkan langsung",
   "13ae98076a9970ef": ["Hapus ", ["route"], "?"],
   "78901263cee625c0": "Izin kamu",
   "d1df54e97a50d299": [["scope"], ": Diizinkan"],
@@ -12177,23 +11981,9 @@
   "9baafd679777cbfd": "Host menolak login perangkat ini. Pasangkan alamat ini lagi dengan Tambahkan rute.",
   "7b7075fbefa09a51": ["Hapus ", ["route"], " rute"],
   "8b2c656056276495": "Ditemukan otomatis",
-  "e5b172ccc7d67441": "Dipasangkan langsung",
-  "58e50732a57c3e94": "Dihapus saat kamu keluar dari T3 Connect atau ganti akun.",
   "3d4be11b053efa4a": ["Rute ", ["position"], " dari ", ["count"]],
   "ebecc712208e02ad": [["address"], " · ditemukan otomatis"],
-  "5a6ecd53c23f1ef1": [["address"], " · dipasangkan langsung"],
   "369d06ab8037283f": "Berlaku untuk rute yang ditandai Sedang dipakai. Rute lain mungkin punya izin berbeda dan belum diperiksa.",
-  "09b131a81b2a523b": "Tidak bisa mulai masuk dengan OpenRouter. Coba lagi.",
-  "02157f2744ed96c4": "OpenRouter tidak menerima sign-in ini. Masuk lagi.",
-  "293d38ac52586556": "Tidak bisa terhubung ke OpenRouter. Coba lagi.",
-  "e395a22746810e5d": "Sign-in OpenRouter ini sudah kedaluwarsa. Masuk lagi.",
-  "f4abbd30baa9742f": "OpenRouter tidak menerima kode ini. Masuk lagi.",
-  "3b93e2367d454a12": "Kode dari OpenRouter",
-  "f7fb3d2fbe739eec": "Selesai",
-  "efe494823426a7f9": "Masuk lagi",
-  "fa06965dfd9ea0d0": "Masuk dengan OpenRouter",
-  "afbadb4e8f9cf280": "Selesaikan masuk di OpenRouter, lalu kembali ke sini.",
-  "394673f8222519ae": "atau tempel API key",
   "27466aeeff56956a": ["Perbarui ", ["environment"], "?"],
   "c3e3275eb18a9258": [
     "Pasang ",
@@ -12208,89 +11998,6 @@
   "29ae57a173db626e": "Belum ada versi yang lebih baru.",
   "4e75e24839ff0af8": ["Hapus ", ["name"], " dari proyek"],
   "37e80263a4e725ab": "Hapus",
-  "e26f668651d90a25": "Tidak bisa memuat model suara. Periksa koneksi environment dan setup server suara.",
-  "d36051f565e7adbe": "Tidak bisa mengunduh model. Periksa koneksi environment dan ruang disk.",
-  "0a75e07822f0a9dc": "Tidak bisa mengganti model. Coba lagi.",
-  "60558c23fb38674e": [
-    ["environment"],
-    " tidak punya ",
-    ["company"],
-    " API key. Tambahkan di Speech API key."
-  ],
-  "51193c00b6c7443c": "Environment ini",
-  "8bdac2b9db9ce1c8": [
-    ["environment"],
-    " tidak punya ",
-    ["company"],
-    " API key. Minta admin di sana untuk menambahkannya."
-  ],
-  "06b1ecea7b15828d": ["Bacakan balasan dengan ", ["name"], "?"],
-  "df21c22cb39ef294": [
-    "Balasan yang kamu putar dikirim ke ",
-    ["company"],
-    " lewat ",
-    ["environment"],
-    ", yang menagih API key-nya. Key ini dibagi dengan dikte."
-  ],
-  "2c4482a559531ded": "Tidak bisa menghapus API key.",
-  "086ef2384b10a2f5": "Provider hosted menerima teks respons lewat environment yang kamu pilih, memakai tagihan API, dan membagikan key dengan dikte. Model lokal berjalan di environment tersebut. Pemutaran berhenti saat kamu keluar dari thread.",
-  "261386581f512a13": "Provider suara",
-  "38a217dd7e45602f": "Environment tidak tersedia",
-  "dae732e30148d98c": "Mati",
-  "16686b85fec51704": "Suara sistem",
-  "1b2183fa95a0b204": [["provider"], " lewat ", ["environment"]],
-  "53e6bb4bce806746": "environment tidak tersedia",
-  "b4ce3aedbbaf7da7": "Model",
-  "0bd010593ad7eac7": "Pilih model",
-  "19e2a9ff13a49122": "Suara",
-  "3a00471c7a24c9ca": "Default",
-  "b971c34c2a6001c1": "Kecepatan",
-  "ba2f91d150210d07": "Pemutaran di latar belakang",
-  "06159fe223ae0433": "Lewati blok kode",
-  "95be9183d2878d55": "Hentikan pratinjau",
-  "92d17671e6a4dff8": "Putar pratinjau",
-  "184c28e16922152d": "Ini T3 Code. Respons agent kamu siap dibacakan.",
-  "8ed56457c94b3078": "Berjalan di environment yang dipilih, jadi balasan dibacakan tanpa keluar dari sana.",
-  "635dac88b4f0e978": ["Batalkan unduhan ", ["name"]],
-  "f3df412f1662e110": [["percent"], "% terunduh"],
-  "693ea2b78c273b2a": "Terpasang",
-  "61a3d1ef248832b0": ["Unduh ", ["name"]],
-  "71c234bec79ffadf": "Pewaktuan kata",
-  "3c7e71927fd34fac": "Mengikuti setiap kata yang diucapkan dengan tepat dan mulai membaca tepat di kata yang kamu pilih. Tanpa ini, sorotan hanya perkiraan. Model ini hanya untuk penggunaan non-komersial.",
-  "6824eba4ad58e35a": "Batalkan unduhan pewaktuan kata",
-  "6914a3bab90407f8": "Hapus model pewaktuan kata",
-  "b505803356e13d70": "Unduh model pewaktuan kata",
-  "c35628263e6e2ba7": "Speech API key",
-  "c44bc64b55144f60": "Kosongkan untuk tetap memakai key yang sudah tersimpan untuk dikte.",
-  "1aa522c85e766100": "API key bacakan",
-  "c15ce71d3ff93003": "Tidak bisa menyimpan API key.",
-  "0f1e41a02b11074e": "Hapus API key bersama",
-  "822380c2ff0a8309": ["Hapus key ", ["company"], "?"],
-  "2f23198e53411826": [
-    "Semua yang memakai ",
-    ["company"],
-    " untuk dikte atau bacakan di ",
-    ["environment"],
-    " akan kehilangan akses."
-  ],
-  "3676d2dcea905d5c": "Di environment",
-  "b41f90384de12038": ["Cloud lewat ", ["environment"]],
-  "5022f68899d7f68b": "Cari model suara",
-  "191adbb054026bc0": "Suara bacakan",
-  "95392c8b9041ca83": "Suara default",
-  "97f5396b2104de65": "Cari suara",
-  "419f24b0e03a8fc0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tampilkan semua ", ["count"], " suara"],
-        "other": ["Tampilkan semua ", ["count"], " suara"]
-      }
-    ]
-  ],
-  "172bd168010e1783": "Tidak ada model suara yang cocok.",
-  "15cf1e5f6faf65ee": "Tidak ada suara yang cocok.",
   "fb3e47fd490abb12": "Hapus pencarian thread",
   "73c444d8a301d049": "Buka formulir tugas terjadwal dulu.",
   "82d19e72f239570e": "Tidak ada thread yang cocok",
@@ -12298,8 +12005,6 @@
   "e53efea34895f488": "Pembaruan siap",
   "e0f68c2e11d6a0a1": "Memulai ulang…",
   "18040c4f55f3b533": "Versi",
-  "e6565068947b30e2": "Hitam pekat",
-  "fd9bf77b22638a95": "Warnai tema gelap dengan latar hitam pekat untuk layar OLED.",
   "89607fc089432360": ["Hapus cache untuk ", ["environment"], "?"],
   "439396cf73bd66d6": "Ini menghapus thread offline, metadata server, dan branch cache untuk environment ini. Koneksi dan kredensial yang tersimpan tetap utuh.",
   "8c213eeb0e2cd68e": "Hapus cache",
@@ -12372,7 +12077,6 @@
   "2e6a07a7d9171845": ["Notifikasi membutuhkan ", ["product"], " di build aplikasi ini."],
   "ef321515d35aa916": "Pasang build aplikasi yang lebih baru untuk mengaktifkan notifikasi",
   "a4003c18149ab034": "Notifikasi agent tidak tersedia di platform ini.",
-  "d54834c9ff78cc32": "Tidak bisa mematikan update aktivitas agent.",
   "5446e5374cd0f737": "Cari lisensi open-source",
   "4a80e125de9c47ab": "Hapus pencarian paket",
   "3b9f6d1b64931317": "Membuka situs proyek",
@@ -12468,7 +12172,6 @@
   "a5bbe09b0c89d86c": "Coalescing menjalankan payload terbaru saat jendela sejak pengiriman pertama ditutup. Kunci kosong berjalan seperti biasa.",
   "0e2233fb297f7c07": "Interval minimal 1 menit. Perbarui interval ini sebelum menyimpan.",
   "5910fee0e62286fd": "Tugas ini sebelumnya berjalan lebih dari sekali per menit. Menyimpan membutuhkan interval minimal 1 menit.",
-  "b751a2090c6d9411": "Dijalankan sebelum setiap run terjadwal. Agent hanya mulai jika keluar dengan kode 0.",
   "831c6136a8c83755": "Waktu memakai zona waktu environment, yang mungkin berbeda dengan ponsel.",
   "377aa4ea24aa0c3b": "Simpan tugas untuk mendapatkan URL webhook-nya.",
   "b10990191d5d5b76": "Pemeriksaan tanda tangan diatur di desktop/web.",
@@ -12502,13 +12205,14 @@
   "c47dc3908b63dd1e": "Bungkus ke dua baris",
   "e829707b333ba513": ["Tampilkan ", ["item"], " sebagai"],
   "7eb7d22f232d5a47": ["Sembunyikan ", ["item"]],
+  "51193c00b6c7443c": "Environment ini",
   "8fad9df87dfc16db": "Cari model atau bahasa",
   "840f960ceb691cbb": "Tutup model transkripsi",
   "0a70d902051d79b2": "Hapus pencarian model",
-  "45ec8af7ad5160ba": "Model transkripsi tidak bisa dimuat",
-  "7ee572efc5170f66": [["environment"], " tidak mengembalikan daftar model-nya."],
   "e72fc91d7b66d8a9": "Tidak ada model yang cocok",
   "855412abbed9880e": "Tidak ada model transkripsi",
+  "45ec8af7ad5160ba": "Model transkripsi tidak bisa dimuat",
+  "7ee572efc5170f66": [["environment"], " tidak mengembalikan daftar model-nya."],
   "bdd86981622f76e5": "Coba nama atau bahasa lain.",
   "53a5d4ef64195bf9": [["environment"], " tidak punya model untuk ditampilkan."],
   "dc16fc958b82f0b8": [
@@ -12521,7 +12225,6 @@
   ],
   "8555dc2bbbcff497": "Dikte di perangkat ini membutuhkan Android 12 atau lebih baru dan layanan ucapan Google yang mendukung bahasa tersebut. Voice typing keyboard terpisah.",
   "f643b88554b29310": "Dikte di perangkat ini membutuhkan iOS 26 atau lebih baru, perangkat yang didukung, dan bahasa yang didukung. Dikte keyboard terpisah.",
-  "19263db00cd9f2e1": "Model, provider cloud, mikrofon, dan baca keras",
   "e24e7413a7f190ff": "Input suara memakai mikrofon terhubung pertama di daftar ini. Mikrofon kabel atau Bluetooth ditambahkan dengan namanya saat pertama kali dikte memakai mikrofon itu; sampai saat itu masuk ke Lainnya. Geser ke kiri pada mikrofon bernama untuk melupakannya. Android mungkin tetap memakai mikrofon lain jika mikrofon utama tidak bisa dirutekan.",
   "a8d3f1c412a28aa6": "Input suara memakai mikrofon terhubung pertama di daftar ini. Mikrofon kabel atau Bluetooth ditambahkan dengan namanya saat pertama kali dikte memakai mikrofon itu; sampai saat itu masuk ke Lainnya. Geser ke kiri pada mikrofon bernama untuk melupakannya.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " dari ", ["count"]],
@@ -12532,9 +12235,6 @@
   "1c86fec6cd534e04": ["Pindahkan ", ["item"], " lebih akhir"],
   "7a9aecbb0df4bf6b": ["Pindahkan ", ["item"], " ke ", ["line"]],
   "2c1b72057929c0eb": ["Hapus ", ["item"]],
-  "d7b3eb809150194e": "Posisi bagian Working",
-  "459d13f2309cc166": "Di atas thread aktif",
-  "9b45d687754a87d6": "Di bawah thread aktif",
   "c8c52fccfab3ed12": "Hari tidak aktif",
   "bd1801b4c1402c9f": "Default penyelesaian otomatis berbeda",
   "a39859173ceced06": "Lipat thread yang sedang dikerjakan dan dipantau ke bagian Bekerja. Thread ini kembali ke atas daftar saat butuh perhatian. Saat ini aktif, thread aktif diurutkan berdasarkan waktu dan tidak bisa dipindahkan.",
@@ -12552,7 +12252,6 @@
   "43585b71a2f6edd2": "Memverifikasi unduhan…",
   "97e8846a95676d83": [["percent"], "% diunduh · Ketuk untuk membatalkan"],
   "ad4b2266be8e33a7": [["model"], " progres unduhan"],
-  "488fc9e2bd5323f0": ["Unduh ", ["model"]],
   "9a31254219130c6a": [
     {
       "i": 1,
@@ -12578,11 +12277,6 @@
   "ac6e291d0364e865": ["Tidak bisa memeriksa rilis (", ["status"], "). Coba lagi."],
   "fd5639b545281ae6": "Tidak bisa memeriksa pembaruan.",
   "caa740edef55246a": "Pemeriksaan pembaruan melewati batas waktu. Coba lagi.",
-  "a9030c9eba6d00fd": "tautkan mesin",
-  "b24ff6b8221b1819": "efek suara",
-  "282050e8c6773b42": "suara",
-  "4e52ee5b69f8a591": "animasi berpikir",
-  "3cae2fd55f1f9da6": "penalaran",
   "843add799b088347": "ukuran font",
   "96cc94129a2d07b1": "kode",
   "6478d64cbee44450": "diff",
@@ -12613,11 +12307,14 @@
   "42fe2a15ae1a545c": "browser pratinjau",
   "04999b7c7a17727c": "tandai selesai",
   "fdd539ba2fe4dd04": "tunda",
+  "c574c9ec59fa6145": "batas penggunaan",
   "0fd8b9a4441ca901": "lanjut otomatis",
   "4fa5f8de74277060": "perilaku thread",
   "71f9ecae9e2b676f": "co-author",
   "b97458947ebf9019": "clone ke folder host",
+  "a9030c9eba6d00fd": "tautkan mesin",
   "1760c55a7a195c2c": "cache clone",
+  "356b52cd742988fa": "compaction latar belakang",
   "e35396ecf826c594": "Konten yang dibagikan gagal diimpor",
   "e081de9587c0d7b0": "Konten yang dibagikan gagal disimpan.",
   "d7bbfa130e6339e5": "Batalkan impor",
@@ -12651,20 +12348,6 @@
   "349238065faa8a28": ["Ukuran '", ["name"], "' tidak bisa ditentukan."],
   "bcf3678c7b69f65d": "Satu item yang dibagikan bukan gambar yang didukung.",
   "605b0c558dad1c54": ["'", ["name"], "' bukan tipe gambar yang didukung."],
-  "5cad9847b8cbe218": "Aktifkan notifikasi di Pengaturan sistem untuk menerima pemberitahuan latar belakang.",
-  "b00d2326130a8f21": "Pemberitahuan latar belakang",
-  "5caf79a343391bbc": [
-    "Ditampilkan saat aplikasi tidak terlihat tapi masih berjalan. Android bisa menghentikannya setelah beberapa saat: atur baterai ",
-    ["product"],
-    " ke Tanpa pembatasan."
-  ],
-  "0c59ed9d7549eefc": "Beri tahu saya",
-  "aa19635e937d7b03": "Thread selesai, gagal, atau butuh input kamu.",
-  "565e2a7a83cc5d5c": "Efek suara",
-  "cf6136c8317a6d1f": "Diputar saat aplikasi terbuka atau masih berjalan di latar belakang. Memakai volume media.",
-  "3104eee497467b06": "Thread selesai, gagal, mencapai batas, atau butuh input kamu.",
-  "246bca68ee2e8cce": "Kirim suara",
-  "153dca26049e2574": "Selesai",
   "06714781700eb884": "Melihat output terminal.",
   "a2921f05005996dc": "Terminal native tidak tersedia. Memakai tampilan teks.",
   "44cf6b259a833938": "Buka terminal untuk memulai shell.",
@@ -12677,8 +12360,6 @@
   "06f2a471c549be90": "Rute terminal ini butuh thread dan workspace yang aktif.",
   "92f2abd803e5398b": "Lampirkan output",
   "1f0617ea7c1c6041": "Lampirkan output yang terlihat",
-  "36e611becc48c0fc": "Tidak ada script proyek",
-  "e4cc0c9d2dab4b7a": "Proyek ini belum punya script tersimpan",
   "d8253f319a36de54": "Berbagi token ChatGPT aktif",
   "38686ba99bc82e59": "Berbagi ChatGPT aktif",
   "7aa72bb35c3ece19": "Penggunaan yang memenuhi syarat memakai paket ChatGPT. Pengaturan kredit dan batas dikelola di ChatGPT.",
@@ -12867,15 +12548,12 @@
     }
   ],
   "22061afc7cad5f74": "Alamat halaman yang dibuka browser",
-  "6a8ce5846e51d3bd": ["Matikan ", ["server"], " untuk agent di T3 Code"],
   "8aecbd38f1facf71": "Setujui akses di browser. Setelah itu halaman mungkin tidak bisa dimuat: salin alamat halaman itu dan tempel di sini.",
   "4740c38b2edd194d": "Hanya baca. Subagent ini tidak bisa menerima pesan.",
   "5a0125dd9241cdec": "Memuat…",
   "292cccd1075abd6e": "Provider tidak punya catatan subagent mana yang dimulai oleh panggilan ini.",
   "9c1ae7fa9c9b2d0d": "Langkah sebelumnya tidak ditampilkan.",
   "19074843c7d134dc": "Belum ada transkrip.",
-  "3b4b7b3a42fdd919": ["Lepas pin ", ["title"]],
-  "d026e4c5624bd14c": ["Pin ", ["title"]],
   "49c9b8a07b7e7cf2": ["Sembunyikan detail koneksi untuk ", ["title"]],
   "c13537d20c3ff6a9": ["Tampilkan detail koneksi untuk ", ["title"]],
   "dd4665158847ac53": "Hapus pencarian branch",
@@ -12970,6 +12648,7 @@
     ]
   ],
   "14e81fc5c0d311d9": "Ciutkan input user",
+  "d6b5637818cf8693": "Pilih semua yang sesuai",
   "545e67cafc32dc6b": "Koneksi ini tidak bisa mengirim jawaban.",
   "24072b0c95f5549b": [
     "Meng-clone ",
@@ -12988,22 +12667,23 @@
   ],
   "3c7d6219554ab7dc": "Terlalu banyak lampiran.",
   "7a107d22578ec4fd": [["label"], " referensi di ", ["source"]],
-  "877ce3785e5600f2": "Merenung…",
-  "94c6bcb815addf74": "Memasak…",
-  "57885b02817c6791": "Mengutak-atik…",
-  "af7cf90b9f6f4aa0": "Meracik…",
-  "e929ff01f9b2d3f4": "Memecahkan…",
+  "6de8e51516a62beb": ["Menghentikan workflow ", ["label"]],
+  "008cfd4cecc13fd4": ["Hentikan workflow ", ["label"]],
+  "c601a451642efad7": ["Menghentikan agent ", ["label"]],
+  "30fce0881e60f363": ["Hentikan agent ", ["label"]],
   "721cb639ea5ceb9c": "Agent yang dikelola provider. Pekerjaannya muncul di transkrip.",
   "80c7d5ba3fa1bc47": "Membuka thread agent ini",
   "1d6d80b2f96bbc4e": ["Membuka tampilan hanya baca thread agent ini di ", ["label"]],
-  "2a61b633ec5035a5": "Belum ada agent",
   "9f8dd2a1ed8088ef": ["Urutkan ulang ", ["title"]],
   "dc00611d101531f3": "Pindah ke atas dan Pindah ke bawah mengurutkan ulang dalam bagian ini. Aksi lain memindahkan antar bagian.",
   "667bf02685203ecc": "Tutup pengaturan thread",
   "7f26d39b2e4645a9": "Memuat",
   "b655b62eded46c1a": "Gagal memuat thread lama. Coba lagi",
   "aa485acaeb072b16": "Seret untuk mengurutkan ulang, menyematkan, atau menandai selesai. Perubahan disimpan saat dilepas.",
-  "f23bdd9e60895d3b": ["Buka subagent ", ["label"]],
+  "9a471246c0b75e69": "Subagent",
+  "9aea90dd2673afd1": "Ubah ukuran output perintah",
+  "a97a2bca7216d622": "Buka persetujuan",
+  "820ab9da43259b4a": "Buka pertanyaan",
   "c3ae82e703d6e80b": "Tidak ada yang berjalan di latar belakang.",
   "67fcf7c0cfe9aba4": "Batas penggunaan tidak tersedia",
   "a4e5eb542d6e1711": "Melampirkan teks yang ditempel",
@@ -13063,16 +12743,6 @@
   "3dc87739c7bec663": "Gagal mengedit pesan",
   "2d70e3b344c65591": "Percakapan tidak bisa ditampilkan",
   "3931dd33281646aa": "Memulai tugas…",
-  "c4ba4957c534ddd1": "Tidak bisa mengekspor",
-  "4a373ecac533c305": "Ekspor sebagai Markdown",
-  "e33d833421eaad1d": "Cari pesan",
-  "3976e77122566767": "Rentang",
-  "9e7efc7aa9e65225": "Asisten",
-  "ba76742a1af89635": ["Bagikan ", ["count"], " dipilih"],
-  "068f7114e4dfe083": "Ketuk pesan pertama.",
-  "4c71b9b2d524604c": "Sekarang ketuk pesan terakhir.",
-  "15abd476e037f070": "Memuat pesan sebelumnya…",
-  "ead51a3c21aa49ca": "Tidak ada pesan yang cocok.",
   "1e4799a24780496c": "Salin tautan prompt",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " token"],
   "a2195e7a986c1341": "Menunggu",
@@ -13081,7 +12751,9 @@
   "de5331276861cb54": "Salin pesan",
   "afe99176d9110617": "Fork dari respons ini",
   "5280dada1f877583": "Bagikan respons",
+  "da64789fe051c23a": "File",
   "bd1803359fc85c16": "Lampiran tidak bisa dibuka.",
+  "61a3d1ef248832b0": ["Unduh ", ["name"]],
   "3b3e92c2b7d50036": "Pakai template",
   "e67d305ddecc3b56": ["Pakai ", ["name"], " template"],
   "de47f523169f904e": "Pilih sumber kutipan",
@@ -13093,6 +12765,7 @@
   "ea335a9d9bd63e36": ["Automasi: ", ["summary"]],
   "1594d4e86e1d316e": "Ketuk dua kali untuk menyembunyikan prompt.",
   "11758500a6495dbb": "Ketuk dua kali untuk menampilkan prompt.",
+  "bb39394924cd6ba0": "Gagal memuat pekerjaan. Ketuk untuk mencoba lagi.",
   "30bc625b0f991ee2": [["label"], " (tidak tersedia)"],
   "513d92d3dc60aff7": "Konteks tidak tersedia",
   "1ce4bd0145cb2a26": "Buka konteks",
@@ -13107,13 +12780,8 @@
   "ded43a280aed9f20": "Buka thread",
   "5097fdc4275cdf52": "Automasi",
   "7635dd64bbbe10ec": "Buka automasi",
-  "a5c773ea160bd33a": "Tutup pencarian",
-  "4764ea56fa675e1b": "Cari di thread",
-  "9f158f0b82033d0d": "Daftar pesan",
-  "dd252d1c8da907cd": "Hasil lebih lama",
-  "61b033025b4d1c9b": "Hasil lebih baru",
-  "2a2fa55f8a6965af": "Tujuan goal",
-  "a49ef781dc54ea85": "Salin goal",
+  "36e611becc48c0fc": "Tidak ada script proyek",
+  "e4cc0c9d2dab4b7a": "Proyek ini belum punya script tersimpan",
   "ff14af278ec777a8": ["Tutup pesan dari ", ["guestName"]],
   "8f08cbfce09b2162": ["Kirim pesan dari ", ["guestName"]],
   "fc276e57fc0e5c99": "Gagal membagikan tautan",
@@ -13124,16 +12792,7 @@
   "f174b5d3c91658f9": "Thread ikut pindah bersama percakapan dan kodenya, termasuk commit yang belum di-push dan perubahan yang belum di-commit. Salinan ini menjadi hanya baca.",
   "a87c05459518cd4a": "Masih ada pesan yang menunggu dikirim dari perangkat ini. Kirim atau buang dulu.",
   "7fa8a4d836b4d075": "Mesin ini tidak punya mesin tertaut. Tautkan satu di Settings pada desktop atau web.",
-  "a18f083e7568a00a": [["percent"], "% konteks"],
   "195408eb265c7db4": "Tutup file",
-  "2b8bf7e00137a0b7": "Info thread",
-  "3d7e01fcec917d57": "Token penalaran",
-  "84173d68900b5a55": "Pesan",
-  "f5c06e5152a7e1b9": "Sesi dibuat",
-  "c1792bc2cfdda8d8": "Aktivitas terakhir",
-  "d57eef71f53204b9": "Biaya",
-  "e2bd0de5b92de41b": "Kosongkan composer untuk memadatkan",
-  "040547e7b4087710": "Taruh /compact di composer",
   "895fa5806e9d7771": ["Audio · ", ["size"]],
   "b25c8e5689b78802": "Audio",
   "86fd51626c947328": "Jeda audio",
@@ -13142,10 +12801,6 @@
   "470e06009bb38fb8": "Tidak tersedia · ketuk putar untuk mencoba lagi",
   "b3aaece85b792759": "Gambar Markdown",
   "280c97ea2a4db41e": "Memuat gambar…",
-  "dbb89f16840b13bc": "Cari di thread",
-  "482164fb84e686ef": "Belum ada prompt.",
-  "e2f5a3551c85ac34": "Kamu",
-  "623416c4536e2f21": "Asisten",
   "ed052a9db03205a9": [["appName"], ", Thread"],
   "5576fbfe6ee82d77": "Memuat thread…",
   "234faf7d865dd9e7": "Gagal mencari pesan thread",
@@ -13159,8 +12814,13 @@
   "62180f6d3648fd2f": "Tidak ada pesan yang menunggu di antrean ini.",
   "d506b798402041ab": "Kirim sekarang",
   "93588122692ad0be": "Membuka thread…",
+  "9950fe1527269349": "Environment belum ditambahkan",
+  "1ff116090cdf42cb": "Tambahkan untuk membuka thread ini.",
   "8f8642c009bcb299": [["environment"], " sedang dimatikan"],
+  "59663bc2895bd020": "Thread tidak ditemukan",
   "25d88defe97b83fd": "Nyalakan untuk membuka thread ini.",
+  "c7e754bdace59255": ["Mungkin sudah dihapus atau tidak ada di ", ["environment"], "."],
+  "3736b4f57bef5d72": "Nyalakan",
   "867fcf71df86d4e0": ["Menghubungkan ke ", ["environment"]],
   "004a7c346792b455": ["Tidak bisa menjangkau ", ["environment"]],
   "b0ef7fe4b1bf4c1d": "Thread akan terbuka setelah terhubung.",
@@ -13169,7 +12829,10 @@
   "6dc6e15aee107fc5": ["Dari ", ["origin"]],
   "41205c2f80ac7c09": "Gagal melanjutkan thread",
   "d775066d1e25943a": "Gagal memulihkan draf",
+  "d034ec1ac1e1d7ae": "Tersembunyi",
   "d4c37d2d4ca7393d": "Tidak tersedia",
+  "228a4d50a9bcd113": ["Hapus dari favorit: ", ["provider"], ", ", ["model"]],
+  "aa1e4aeb8bc13a5c": ["Tambahkan ke favorit: ", ["provider"], ", ", ["model"]],
   "fefa1d0b02f85541": [
     ["provider"],
     ", ",
@@ -13182,29 +12845,17 @@
       }
     ]
   ],
-  "83696a869330e5e8": "Hapus \"ultrathink\" dari prompt kamu untuk mengubah ini.",
-  "d034ec1ac1e1d7ae": "Tersembunyi",
-  "228a4d50a9bcd113": ["Hapus dari favorit: ", ["provider"], ", ", ["model"]],
-  "aa1e4aeb8bc13a5c": ["Tambahkan ke favorit: ", ["provider"], ", ", ["model"]],
   "de533f3b7a625f7b": "Model tidak tersedia",
   "a7a253c5faa4cd0d": "Siapkan provider ini di web atau desktop, atau pilih model lain.",
   "645c4ef157beeaf7": "Gagal menyegarkan daftar model",
   "8f650c2c0ab967fd": "Penalaran dikendalikan prompt",
   "0492d000917ad57f": "Prompt memuat \"ultrathink\" dalam teksnya. Hapus untuk mengubah opsi ini.",
+  "cd31d4062208981f": "Semua provider",
   "7e1628e78b2e4870": "Opsi",
   "33b3a991b631fde5": ["Buka side chat ", ["title"]],
   "fb66d39aaa1fec32": ["Buka side chat ", ["title"], ", butuh persetujuan"],
   "3ed6c4abd72e6b31": ["Buka side chat ", ["title"], ", butuh input"],
   "0393de22f4c75ab3": "Side chat",
-  "7ed1abf32a21aae6": [
-    ["files"],
-    ", ",
-    ["additions"],
-    " penambahan, ",
-    ["deletions"],
-    " penghapusan"
-  ],
-  "d208b68b4b243516": ["dan ", ["count"], " lagi, buka diff"],
   "7f2677966de2725a": [["label"], " workflow, ", ["status"]],
   "f59949f88261d67a": "Menciutkan workflow",
   "b176915355b94aa1": "Membuka fase saat ini",
@@ -13242,6 +12893,7 @@
     ]
   ],
   "ad759f5617a56aad": "Thread-nya belum tersedia",
+  "2a61b633ec5035a5": "Belum ada agent",
   "0ee67c40e79362f8": "Folder workspace tidak ada",
   "2df76011417604dd": "Thread ini akan lanjut di folder kosong. Percakapannya tetap di sini.",
   "9ed416604a3e6a5f": "Percakapan tetap bersama thread. File tetap di folder saat ini.",
@@ -13266,7 +12918,6 @@
   ],
   "ae8b77333f48483d": "Membuka pesan antrean untuk dikirim sekarang, diedit, atau dihapus",
   "17b875b68b15c9d7": "Gulir ke akhir",
-  "8a4854e7c82b6069": "Menampilkan tujuan dan penggunaan goal",
   "0670e7f30dbecd48": "Menunggu persetujuan perangkat",
   "54749e4dbf685fcb": "Menyambung ulang…",
   "20973d6691a119af": "Mencoba lagi koneksi…",
@@ -13298,7 +12949,6 @@
   "d709f5b9ca38b7d9": "Mengirim…",
   "55122b5dbc32e6d1": "Pencarian provider gagal.",
   "346e42415ac6d374": "Output sebelumnya tidak ditampilkan",
-  "72a7ef5fb9efeb46": "Draf",
   "fcbb0fb807f28ffe": "Tampilkan akun provider",
   "ee1504893044fff8": "Maksimalkan thread",
   "97ef817cf428fd96": "Tutup thread",
@@ -13340,10 +12990,6 @@
   "09c38219cc596953": "Memperluas thread yang selesai.",
   "e7de49df44a55333": "Buang",
   "4eee0e126aaba815": "Tutup notifikasi Bangun",
-  "84efc629c189806a": [["project"], ", butuh kamu"],
-  "0b27c2ea7684e0ce": [["project"], ", gagal"],
-  "14f5d6a341385b4b": [["project"], ", selesai"],
-  "330909a8f9f827e3": [["project"], ", bekerja"],
   "2901319785f41e37": ["Buang ", ["title"]],
   "6ca37631ec036fbf": "Membuka draf di composer tugas baru. Geser ke kiri untuk membuang.",
   "2e185af8a72e4ed3": "Dikirim saat environment tersambung ulang. Membuka tugas untuk diedit. Geser ke kiri untuk menghapus.",
@@ -13370,8 +13016,6 @@
   "612d4933262f05d8": "Membuka thread. Geser ke kiri untuk menandai selesai.",
   "b24786c2d168ef2b": "Membuka thread. Geser ke kiri untuk aksi tandai selesai dan tunda.",
   "898d04352debc06e": "Membuka thread",
-  "aee6ee218f9a6d73": "Batalkan pilihan thread ini.",
-  "7e2ae05570ad9a39": "Pilih thread ini.",
   "a94f4f487f873c7c": "Draf",
   "79e1c2414afe8ab5": "Dikirim saat tersambung ulang",
   "b0ee53f27b5d15c8": ["Thread baru di ", ["branch"]],
@@ -13379,9 +13023,9 @@
   "dcdf040dcbb09692": "Coba persiapan workspace lagi",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Tekan lama untuk menyalin.",
+  "8657b4fbc05cc08e": "Verifikasi akun Google",
   "5bc8a1e94c73fec7": [["preview"], ", panggilan tool gagal"],
   "8c619cae0c6c6a08": [["preview"], ", sudah login"],
-  "a10f79215faceff5": [["preview"], ", sudah dimatikan"],
   "366f45c9a43941f7": "Membuka thread agent ini. Tekan lama untuk menyalin.",
   "ab6c733017464571": "Membuka login. Tekan lama untuk menyalin.",
   "27846e85774afe71": "Ketuk dua kali untuk menyembunyikan detail lengkap. Tekan lama untuk menyalin.",
@@ -13408,7 +13052,6 @@
   ],
   "e7588632064e0364": "Disalin",
   "83be7aade7ff6360": "Sudah login",
-  "2f534072153fe558": "Sudah dimatikan",
   "ec21b232e0eacd4a": "Login",
   "fb0dd04bced1d557": "Tampilkan lebih sedikit",
   "44ac2acedecb3119": "Tampilkan script lengkap",
@@ -13418,6 +13061,7 @@
   "26e3b5867302b070": "Pesan belum di-cache",
   "c090d9a671e29ce6": "Sambungkan ulang environment ini untuk memuat percakapan.",
   "b93a0fc300745519": "Gagal menyinkronkan pesan",
+  "31bba4f1e8eedc76": "Menyinkronkan pesan…",
   "df4264a13829e7f0": "Memuat pesan…",
   "ed12ae36a17a12b7": [
     [
@@ -13454,10 +13098,6 @@
       }
     ]
   ],
-  "6de8e51516a62beb": ["Menghentikan workflow ", ["label"]],
-  "008cfd4cecc13fd4": ["Hentikan workflow ", ["label"]],
-  "c601a451642efad7": ["Menghentikan agent ", ["label"]],
-  "30fce0881e60f363": ["Hentikan agent ", ["label"]],
   "5661986afecc9e5e": "Steer · menunggu dibaca",
   "270bc6ec122a3a2f": "Steer menunggu agent membacanya setelah perintah yang berjalan selesai",
   "f79d0bbc0cdc88f6": "Steer",
@@ -13500,7 +13140,65 @@
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Izinkan",
   "25c7d7571a5d3ccf": "Jangan izinkan",
+  "ab1e5c251a7e98be": ["Segmen ", ["index"], ", ", ["account"], ", ", ["remaining"], "% tersisa"],
+  "10dd7f02db88e9bd": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    "% tersisa, ",
+    ["timeLeft"],
+    "% periode tersisa"
+  ],
   "94cdb67e3a37baf6": "Tampilkan detail akun",
+  "4dc2eff55b627972": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    "% tersisa, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " kredit reset tersimpan"],
+        "other": [["credits"], " kredit reset tersimpan"]
+      }
+    ]
+  ],
+  "b25a746a5575150c": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    "% tersisa, ",
+    ["resetsIn"]
+  ],
+  "c305b8ae86a6c84e": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    "% tersisa, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " kredit reset tersimpan"],
+        "other": [["credits"], " kredit reset tersimpan"]
+      }
+    ]
+  ],
   "d0fa717d49d42313": "Sembunyikan email akun",
   "9028c87074e02483": "Tampilkan email akun",
   "ef6f24ec951d5f6b": [
@@ -13511,19 +13209,36 @@
     " gagal menyegarkan batas. Menampilkan nilai terakhir yang diketahui."
   ],
   "726ece0c7139ce8a": "Akun ini tidak lagi melaporkan batas di environment yang dipilih.",
-  "e888395725d21116": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "% terpakai"
-  ],
   "3ef5c308620f2dd2": [
     {
       "i": 1,
       "v": "v"
     },
     "% tersisa"
+  ],
+  "1d5449700a1a967e": [
+    "Direset",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "d0c561575b60fb4c": [
+    "Laju merata: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% tersisa sekarang"
+  ],
+  "f0dc6d49a7bbbd01": [
+    "Memulihkan ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% dari pool"
   ],
   "427c46cf712e8cb6": "Reset kredit",
   "79846f578813afa9": "Sembunyikan label akun",
@@ -13664,9 +13379,7 @@
   "32dfb3ede9a2a65f": "Edit tab navigasi",
   "abea4309fea8f0d0": "Navigasi",
   "a7d580b66c9dff55": [["product"], ", ", ["title"]],
-  "698df94cfb830a1c": "Cari bot",
   "d818bb7d6e141dec": "Thread",
-  "d5b921ac2d86a739": "Bots",
   "266afba0a5935799": "Pull",
   "d25bb6870d32fe56": [
     "Dimulai",
@@ -13791,6 +13504,7 @@
   "649cf2b56d20bc6c": "Repository akan muncul di sini setelah thread ini mengubahnya.",
   "712008dc3d24f18f": "Thread ini belum punya worktree repository.",
   "c40dd083ef2241c1": "Tampilkan lebih sedikit",
+  "97979066245a093e": ["Tampilkan ", ["count"], " lagi"],
   "969c326dfa29e816": "Repository lain…",
   "81b1680c7d256484": ["Menambahkan worktree dari ", ["name"], "…"],
   "391e76391af3a049": "Tambahkan repository yang dilacak ke thread ini",
@@ -13806,44 +13520,70 @@
   "1ab119761e56e578": "Atur tampilan terang dan gelap sekaligus",
   "24acaf6376f08666": [["theme"], " tema"],
   "fc81bc22e1922b68": [["mode"], " tampilan"],
-  "72c30e408502cb77": "Kilau",
-  "e483c410986d1af4": "Piksel",
-  "9f83abe5ef0575a6": "Lampu",
-  "ae53b04283ef5962": "Otak",
-  "d1c4ec28e79db265": "Bintang",
-  "be0f04c06406a13d": "Percikan",
-  "f325b33360bc51bb": "Cara baris Thinking bergerak saat model bernalar. Lampu, Otak, Bintang, dan Percikan tetap menyala setelah penalaran selesai.",
-  "dfaef6a1d180ba7c": "Mengganti Thinking dengan kata yang berubah-ubah.",
   "8d545d54c0a9e950": "Sembunyikan perintah, edit, dan pencarian yang dijalankan agent. Sembunyikan yang berhasil hanya menyisakan kegagalan. Zen hanya menampilkan jawaban akhir. Persetujuan, pertanyaan, dan error selalu ditampilkan.",
-  "6981a79a41fb2188": "Simpan",
-  "c1899370994a56c8": "Provider",
-  "c7cdc09400dfe9c4": ["Selamat datang di ", ["product"]],
-  "c6dc5a0c83a29571": "Masuk sekali untuk terhubung ke semua komputermu.",
-  "7359ca37864018a9": "Hubungkan secara lokal saja",
-  "2f88c222a37f8bb1": "Ketuk baris lain untuk memilih rentang",
-  "96d0a9d0e6ec43e4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " baris"],
-        "other": [["count"], " baris"]
-      }
-    ]
+  "206e7ded56e57bd0": "Tersimpan ke Foto",
+  "3ddbe29369a0f958": "Video terlalu besar untuk dibagikan sebagai file",
+  "83eb023509d8d7e6": "Video di atas 50 MB tidak bisa dibagikan langsung. Simpan ke Foto, atau bagikan tautan sementara (penerima harus bisa mengakses server ini).",
+  "9c628cb3fde9da73": "Video di atas 50 MB tidak bisa dibagikan langsung. Simpan ke perangkat kamu, atau bagikan tautan sementara (penerima harus bisa mengakses server ini).",
+  "c8e72948aaef7156": "Tersimpan",
+  "d7607321ec3bd1a8": "Simpan",
+  "5963543c7c6a2c47": "Umpan balik",
+  "b5db608b982cf547": "Haptik streaming",
+  "83b0225b2d79b155": "Getarkan saat balasan masuk.",
+  "d10ff70f121a7296": "haptik",
+  "b81bb062c27f461b": "haptik streaming",
+  "a1c25237e923958d": "getaran",
+  "0a118e17be80ac33": "getar",
+  "f86e7e678621647e": "Tidak bisa menambahkan mesin",
+  "8b883c038d6b98a6": "Tidak bisa menolak mesin",
+  "c8b8bfa02ce2575d": "Mesin menunggu untuk bergabung",
+  "9a4c4e1a10272353": [
+    "Dilaporkan: ",
+    ["platform"],
+    " ",
+    ["arch"],
+    ", ",
+    ["product"],
+    " ",
+    ["version"]
   ],
-  "1d693f240f41851d": "Kutip",
-  "742ebcf8df19d4d8": "Komentar",
-  "33e4f8947262aec9": "Dikutip di draf",
-  "e383e5fef833243b": "Ganti nama grup",
+  "e126665a344fb619": ["Terlihat dari ", ["observed"]],
+  "ae12614ead202764": ["Diminta ", ["time"]],
+  "7edc09b5a4d33940": "Tambahkan hanya jika mesin menampilkan kode ini.",
+  "e302302d2510a1fc": "Menunggu mesin terhubung",
+  "b62ac288a6997417": "Kunci permintaan ini tidak cocok. Tolak.",
+  "f574e91662aef3a8": "Tolak",
+  "01a419e11bbdf6df": "Tambahkan mesin",
+  "60b223a4ed49fb07": "Kunci mesin ini berubah. Muat ulang dan bandingkan kode lagi.",
+  "93cd1976850fed52": ["Relay menolak permintaan mesin (", ["reason"], ")."],
+  "2bd26446508bc312": "Permintaan mesin ini sudah tidak ada.",
+  "c68e969fff89a16e": "Permintaan mesin ini sudah ditangani.",
+  "6fc38d4f0413a5d5": "Terlalu banyak mesin menunggu untuk alamat ini.",
+  "ee5ae0984a30bebf": "Memuat permintaan mesin melewati batas waktu.",
+  "d9496b9763a7f3b3": "Menambahkan mesin melewati batas waktu.",
+  "54466884913fc9fd": "Menolak mesin melewati batas waktu.",
+  "3fee85a44fb6e14e": "Tidak bisa memuat permintaan mesin.",
+  "56aab9a5adf8bd92": "Tidak bisa memuat permintaan mesin:",
+  "64d07c90396d11ae": "Tidak bisa menambahkan mesin.",
+  "d94081fe7365f85b": "Tidak bisa menambahkan mesin:",
+  "a91876ba6f77c9da": "Tidak bisa menolak mesin.",
+  "9d4f6d521e23b390": "Tidak bisa menolak mesin:",
+  "92ec6fee3f2afee1": "Masuk ke T3 Connect sebelum menambahkan atau menolak mesin.",
+  "53d86c6c1d6bd54c": "Tambahkan hanya jika mesin menampilkan kode ini.",
+  "ed5a32eddd489a9d": "Menunggu mesin terhubung",
+  "60886391b6fa0380": "Kunci permintaan ini tidak cocok. Tolak.",
+  "305873990baf4738": "Kelompokkan thread di sidebar ke folder project. Thread yang di-pin tetap di atas, dan Snoozed serta Settled tetap di bawah folder.",
+  "76d55f86413808ad": "Latar warna grup",
+  "36cb362e5532a52c": "Matikan boring sidebar",
+  "2538540e3b2f58ed": "Nyalakan boring sidebar",
+  "ccc1e5c173b087a2": "Sidebar membosankan (kelompokkan per project)",
   "016a8894ec3445da": "Bubarkan grup",
   "0d3c18666db35887": ["Aksi grup untuk ", ["name"]],
-  "3e1325a7c4923f84": "Butuh kamu",
-  "21b356f469c39669": "Belum dibaca",
-  "e94e473de6830d10": "Grup",
-  "f5abe37d221769d7": "Grup baru…",
-  "78b96e6088c4cb45": "Keluarkan dari grup",
   "f5deed8066f7edd5": "Pindahkan ke grup",
   "56b266bf0bdd0a1c": "Tambahkan ke grup",
+  "f5abe37d221769d7": "Grup baru…",
+  "78b96e6088c4cb45": "Keluarkan dari grup",
+  "e94e473de6830d10": "Grup",
   "a65290b28738cfdc": "Gagal memperbarui grup",
   "fd27cb192580730f": [
     [
@@ -13859,9 +13599,561 @@
   "2cec26b48868bb17": "Buat",
   "24f4b84c739c460f": ["Bubarkan ", ["name"], "?"],
   "3399ff8d8652ca56": "Thread tetap di daftarnya masing-masing.",
+  "9f93cd2411723c4a": "Tekan lama sebuah thread. Pilih Lainnya → Tambahkan ke grup, atau Lainnya → Grup kalau sudah tergabung. Fork dan thread buatan agen ikut otomatis. Subagen tetap terpisah.",
+  "3842b7c563d94e76": "Tekan lama sebuah thread. Di menu Lainnya (lalu Atur kalau muncul), pilih Tambahkan ke grup atau Pindahkan ke grup. Fork dan thread buatan agen ikut otomatis. Subagen tetap terpisah.",
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " thread"]
+      }
+    ]
+  ],
+  "5ca008b1629ffacb": ["Pull request: ", ["count"]],
+  "3e9a8eef15d24479": "Menampilkan thread di grup.",
+  "5de57696f3ecc2e5": "Menyembunyikan thread di grup.",
+  "1055bdbfa8f7525f": "Thread dalam satu grup ditampilkan bersama, lintas project dan mesin juga.",
+  "1d712cbfb1c36bc6": "Nama grup",
+  "908656813038aaad": "Hapus ikon",
+  "2f50aa20dc2b1bf0": "Grup thread",
+  "d8869422c5aa73ba": "sidebar membosankan",
+  "389e6062b31e2e28": "kelompokkan per project",
+  "d9de4536f5f3e2f0": "folder project",
+  "84efc629c189806a": [["project"], ", butuh kamu"],
+  "0b27c2ea7684e0ce": [["project"], ", gagal"],
+  "14f5d6a341385b4b": [["project"], ", selesai"],
+  "330909a8f9f827e3": [["project"], ", bekerja"],
+  "ef49c6f22f633457": "Di-pin",
+  "aeb972e11dbabcdc": "Environment lain",
+  "58781dc210c29b9b": "Pin",
+  "7e5ae6b7615b70f6": "Environment yang di-pin tampil paling atas di pemilih environment.",
+  "5ad6230195833b32": ["Lepas pin ", ["environment"]],
+  "d386d27d93fd803a": ["Pin ", ["environment"]],
+  "3f48a92617b7e6ce": "Di-pin",
+  "f505b62311ba6476": "Environment lain",
+  "3b4b7b3a42fdd919": ["Lepas pin ", ["title"]],
+  "d026e4c5624bd14c": ["Pin ", ["title"]],
+  "4b3c32488aeb6888": ["Sesi perangkat ini di ", ["host"], " kedaluwarsa"],
+  "4f999b756625e3c9": ["Akses perangkat ini ke ", ["host"], " dicabut"],
+  "2c0262f6931c8c4d": ["T3 Code di ", ["host"], " tidak menerima sign-in perangkat ini"],
+  "96b19540d3b0d48b": "T3 Connect menolak bukti sign-in perangkat ini",
+  "133b5b6c6db541b9": ["T3 Code di ", ["host"], " menolak bukti sign-in perangkat ini"],
+  "99764ff16fb386f2": ["Perangkat ini tidak punya izin untuk mengakses ", ["host"]],
+  "f121312ffb55e385": [
+    "Sesi perangkat ini di ",
+    ["host"],
+    " kedaluwarsa. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
+  ],
+  "296de0abdaad2844": [
+    "Sesi perangkat ini di ",
+    ["host"],
+    " kedaluwarsa. Pasangkan lagi dengan tautan pairing baru dari ",
+    ["host"],
+    "."
+  ],
+  "055014fc8f5555d6": [
+    "Akses perangkat ini ke ",
+    ["host"],
+    " dicabut. Coba lagi, atau setujui perangkat ini lagi di ",
+    ["host"],
+    "."
+  ],
+  "f74bda2f439dc17e": [
+    "Akses perangkat ini ke ",
+    ["host"],
+    " dicabut. Pasangkan lagi dengan tautan pairing baru dari ",
+    ["host"],
+    "."
+  ],
+  "16c7db717f07a9cc": [
+    "Periksa apakah reverse proxy di depan ",
+    ["host"],
+    " menghapus header Authorization, atau pasangkan perangkat ini lagi dengan tautan pairing baru dari ",
+    ["host"],
+    "."
+  ],
+  "2e7dc4607c528a79": "Coba lagi. Jika masih gagal, keluar dari T3 Connect lalu masuk lagi.",
+  "f6b8265f592c9ff9": [
+    "Coba lagi. Jika masih gagal, periksa proxy di antara perangkat ini dan ",
+    ["host"],
+    ", atau pasangkan perangkat ini lagi."
+  ],
+  "cfce15ec99663778": [
+    "Sign-in perangkat ini ke ",
+    ["host"],
+    " tidak memberikan akses yang dibutuhkan. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
+  ],
+  "be9c037310085460": [
+    "Sign-in perangkat ini ke ",
+    ["host"],
+    " tidak memberikan akses yang dibutuhkan. Pasangkan lagi dengan tautan pairing dari ",
+    ["host"],
+    " yang memberikan izin yang dibutuhkan."
+  ],
+  "a424fe10a4cfed9d": [
+    "T3 Code di ",
+    ["host"],
+    " tidak menerima sign-in perangkat ini. Coba lagi, atau keluar dari T3 Connect lalu masuk lagi."
+  ],
+  "57b997ea239b01eb": "Environment tidak menerima kredensial untuk permintaan ini.",
+  "4e35f20768655e8d": "Sesi environment sudah kedaluwarsa.",
+  "3db2fe8775c0c11c": "Sesi environment dicabut.",
+  "dfed99393c514126": "Sesi environment ini sudah kedaluwarsa. Muat ulang halaman atau pasangkan perangkat ini lagi.",
+  "e86e515f1ecc08b7": "Sesi environment ini dicabut. Pasangkan perangkat ini lagi untuk memulihkan akses.",
+  "efe351f7ec99eea8": "Tidak bisa membaca respons ini.",
+  "15dd6ee655517763": "Tidak bisa melanjutkan suara.",
+  "a64fc1719e73c34e": "Baca dari sini",
+  "96596a9c1cf43dcc": "Tidak bisa membacakan",
+  "728880184d08afe6": [["speed"], "×"],
+  "e8390228d598643b": "Bacakan",
+  "968670dbddfefcad": "Menyiapkan suara",
+  "945aec5c9eb93728": "Jeda pembacaan",
+  "a5f0bcfda41e0b8c": "Lanjutkan pembacaan",
+  "ee5965c6551e270b": "Lompat ke posisi saat ini",
+  "da71f3e542e592d1": "Menyiapkan pembacaan",
+  "93efe2d31392f93f": "Dijeda",
+  "1651b2b4470b3502": "Membacakan",
+  "49c5e715b09877f2": ["Kecepatan putar: ", ["speed"], "×"],
+  "60170ec8d73e9796": "Kecepatan putar",
+  "88e63f144acff25e": "Hentikan pembacaan",
+  "912fdb97fe4427d7": "Batalkan pembuatan suara",
+  "09b131a81b2a523b": "Tidak bisa mulai masuk dengan OpenRouter. Coba lagi.",
+  "02157f2744ed96c4": "OpenRouter tidak menerima sign-in ini. Masuk lagi.",
+  "293d38ac52586556": "Tidak bisa terhubung ke OpenRouter. Coba lagi.",
+  "e395a22746810e5d": "Sign-in OpenRouter ini sudah kedaluwarsa. Masuk lagi.",
+  "f4abbd30baa9742f": "OpenRouter tidak menerima kode ini. Masuk lagi.",
+  "3b93e2367d454a12": "Kode dari OpenRouter",
+  "f7fb3d2fbe739eec": "Selesai",
+  "efe494823426a7f9": "Masuk lagi",
+  "fa06965dfd9ea0d0": "Masuk dengan OpenRouter",
+  "afbadb4e8f9cf280": "Selesaikan masuk di OpenRouter, lalu kembali ke sini.",
+  "394673f8222519ae": "atau tempel API key",
+  "e26f668651d90a25": "Tidak bisa memuat model suara. Periksa koneksi environment dan setup server suara.",
+  "929573e3cfc82ae9": "Hanya satu model yang bisa diunduh atau diganti dalam satu waktu. Tunggu sampai yang sedang berjalan selesai, lalu coba lagi.",
+  "d36051f565e7adbe": "Tidak bisa mengunduh model. Periksa koneksi environment dan ruang disk.",
+  "0a75e07822f0a9dc": "Tidak bisa mengganti model. Coba lagi.",
+  "60558c23fb38674e": [
+    ["environment"],
+    " tidak punya ",
+    ["company"],
+    " API key. Tambahkan di Speech API key."
+  ],
+  "8bdac2b9db9ce1c8": [
+    ["environment"],
+    " tidak punya ",
+    ["company"],
+    " API key. Minta admin di sana untuk menambahkannya."
+  ],
+  "06b1ecea7b15828d": ["Bacakan balasan dengan ", ["name"], "?"],
+  "df21c22cb39ef294": [
+    "Balasan yang kamu putar dikirim ke ",
+    ["company"],
+    " lewat ",
+    ["environment"],
+    ", yang menagih API key-nya. Key ini dibagi dengan dikte."
+  ],
+  "2c4482a559531ded": "Tidak bisa menghapus API key.",
+  "086ef2384b10a2f5": "Provider hosted menerima teks respons lewat environment yang kamu pilih, memakai tagihan API, dan membagikan key dengan dikte. Model lokal berjalan di environment tersebut. Pemutaran berhenti saat kamu keluar dari thread.",
+  "261386581f512a13": "Provider suara",
+  "38a217dd7e45602f": "Environment tidak tersedia",
+  "dae732e30148d98c": "Mati",
+  "16686b85fec51704": "Suara sistem",
+  "1b2183fa95a0b204": [["provider"], " lewat ", ["environment"]],
+  "53e6bb4bce806746": "environment tidak tersedia",
+  "b4ce3aedbbaf7da7": "Model",
+  "0bd010593ad7eac7": "Pilih model",
+  "19e2a9ff13a49122": "Suara",
+  "3a00471c7a24c9ca": "Default",
+  "b971c34c2a6001c1": "Kecepatan",
+  "ba2f91d150210d07": "Pemutaran di latar belakang",
+  "06159fe223ae0433": "Lewati blok kode",
+  "95be9183d2878d55": "Hentikan pratinjau",
+  "92d17671e6a4dff8": "Putar pratinjau",
+  "184c28e16922152d": "Ini T3 Code. Respons agent kamu siap dibacakan.",
+  "8ed56457c94b3078": "Berjalan di environment yang dipilih, jadi balasan dibacakan tanpa keluar dari sana.",
+  "635dac88b4f0e978": ["Batalkan unduhan ", ["name"]],
+  "f3df412f1662e110": [["percent"], "% terunduh"],
+  "693ea2b78c273b2a": "Terpasang",
+  "71c234bec79ffadf": "Pewaktuan kata",
+  "3c7e71927fd34fac": "Mengikuti setiap kata yang diucapkan dengan tepat dan mulai membaca tepat di kata yang kamu pilih. Tanpa ini, sorotan hanya perkiraan. Model ini hanya untuk penggunaan non-komersial.",
+  "6824eba4ad58e35a": "Batalkan unduhan pewaktuan kata",
+  "6914a3bab90407f8": "Hapus model pewaktuan kata",
+  "b505803356e13d70": "Unduh model pewaktuan kata",
+  "c35628263e6e2ba7": "Speech API key",
+  "c44bc64b55144f60": "Kosongkan untuk tetap memakai key yang sudah tersimpan untuk dikte.",
+  "1aa522c85e766100": "API key bacakan",
+  "c15ce71d3ff93003": "Tidak bisa menyimpan API key.",
+  "0f1e41a02b11074e": "Hapus API key bersama",
+  "822380c2ff0a8309": ["Hapus key ", ["company"], "?"],
+  "2f23198e53411826": [
+    "Semua yang memakai ",
+    ["company"],
+    " untuk dikte atau bacakan di ",
+    ["environment"],
+    " akan kehilangan akses."
+  ],
+  "3676d2dcea905d5c": "Di environment",
+  "b41f90384de12038": ["Cloud lewat ", ["environment"]],
+  "5022f68899d7f68b": "Cari model suara",
+  "191adbb054026bc0": "Suara bacakan",
+  "95392c8b9041ca83": "Suara default",
+  "97f5396b2104de65": "Cari suara",
+  "419f24b0e03a8fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tampilkan semua ", ["count"], " suara"],
+        "other": ["Tampilkan semua ", ["count"], " suara"]
+      }
+    ]
+  ],
+  "172bd168010e1783": "Tidak ada model suara yang cocok.",
+  "15cf1e5f6faf65ee": "Tidak ada suara yang cocok.",
+  "2a2fa55f8a6965af": "Tujuan goal",
+  "a49ef781dc54ea85": "Salin goal",
+  "8a4854e7c82b6069": "Menampilkan tujuan dan penggunaan goal",
+  "48be2e3b88eaa9d1": "Pilih",
+  "eef86042b35e9374": "Pilih thread",
+  "e881e0167d419c25": [["title"], " (dipilih)"],
+  "d94129ffe0e9924e": [["title"], " (tidak dipilih)"],
+  "4155b76a259950e4": ["Selesaikan (", ["count"], ")"],
+  "6b3182e820b112bf": ["Batalkan selesai (", ["count"], ")"],
+  "9880288bddc83b5a": ["Arsipkan (", ["count"], ")"],
+  "09c559484f1464e3": ["Tunda (", ["count"], ")"],
+  "28fac855eaafbc19": ["Bangunkan (", ["count"], ")"],
+  "cf2eb95127c7b368": ["Pin (", ["count"], ")"],
+  "b94750dcbef2bb4d": ["Lepas pin (", ["count"], ")"],
+  "d5c00487eb087c4c": ["Buat ulang judul (", ["count"], ")"],
+  "d16419640330f989": "Buat ulang judul",
+  "0dd9c50df357f591": ["Tandai belum dibaca (", ["count"], ")"],
+  "fc5b2a4b55f5fcc0": ["Hapus (", ["count"], ")"],
+  "8738fbeb3a1cf5db": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " dipilih"],
+        "other": [["count"], " dipilih"]
+      }
+    ]
+  ],
+  "80573729671bc914": "Batalkan pilihan",
+  "f47d10ffa0b3695e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa menyelesaikan ", ["count"], " thread"],
+        "other": ["Tidak bisa menyelesaikan ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "039627a71a320b43": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa membatalkan selesai ", ["count"], " thread"],
+        "other": ["Tidak bisa membatalkan selesai ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "0d201fedf15c35be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa menunda ", ["count"], " thread"],
+        "other": ["Tidak bisa menunda ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "767a48d6d8f93ee5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa membangunkan ", ["count"], " thread"],
+        "other": ["Tidak bisa membangunkan ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "589c51f650ba0b4d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa pin ", ["count"], " thread"],
+        "other": ["Tidak bisa pin ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "0ed2ab439be022b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa lepas pin ", ["count"], " thread"],
+        "other": ["Tidak bisa lepas pin ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "a7d31a790bc73175": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa membuat ulang ", ["count"], " judul"],
+        "other": ["Tidak bisa membuat ulang ", ["count"], " judul"]
+      }
+    ]
+  ],
+  "892bb98d33e1ccf2": "Thread tidak bisa ditandai belum dibaca.",
+  "4c0c891c91aca1dd": "Tidak bisa menandai thread belum dibaca",
+  "a34a4a636f193311": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa menandai ", ["count"], " thread belum dibaca"],
+        "other": ["Tidak bisa menandai ", ["count"], " thread belum dibaca"]
+      }
+    ]
+  ],
+  "34967004640915a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa mengarsipkan ", ["count"], " thread"],
+        "other": ["Tidak bisa mengarsipkan ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "67b15904fced4288": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Hapus ", ["count"], " thread?"],
+        "other": ["Hapus ", ["count"], " thread?"]
+      }
+    ]
+  ],
+  "46d17a7af9b7dd41": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread akan dihapus permanen, termasuk riwayat terminalnya."],
+        "other": [["count"], " thread akan dihapus permanen, termasuk riwayat terminalnya."]
+      }
+    ]
+  ],
+  "5fb8231d1d42c797": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tidak bisa menghapus ", ["count"], " thread"],
+        "other": ["Tidak bisa menghapus ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "2e7823c3a1ea0564": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Diselesaikan ", ["count"], " thread"],
+        "other": ["Diselesaikan ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "665b0fefb5dad10b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ditunda ", ["count"], " thread"],
+        "other": ["Ditunda ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "30592e2c1fb19357": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pin dilepas dari ", ["count"], " thread"],
+        "other": ["Pin dilepas dari ", ["count"], " thread"]
+      }
+    ]
+  ],
+  "aee6ee218f9a6d73": "Batalkan pilihan thread ini.",
+  "7e2ae05570ad9a39": "Pilih thread ini.",
+  "56ef974c72b05473": "Ambil foto",
+  "140118abcfb24271": "Merekam video",
+  "551ac50634a4b00e": "Rekam video",
+  "3191668c53a48a74": "Hentikan perekaman video",
+  "b3e9819921187846": "Tidak bisa membuka kamera.",
+  "ee904ce2d9eb12e8": "Gambar ini tidak bisa dimuat.",
+  "3b4425712658dc07": "Izinkan T3 Code menambahkan foto di Pengaturan.",
+  "9cbfb8fc9be6b579": ["Memantau pull request ", ["references"]],
+  "8aa9ad39cfb09049": "Relay membatasi update aktivitas agent dari environment ini.",
+  "a00650204a67f954": "Hanya alamat yang ditemukan T3 Connect yang bisa dipasangkan langsung.",
+  "3706b4712aa54731": "Hubungkan ke environment ini sebelum memasangkan langsung.",
+  "19ec7f443ee94399": "Perbarui T3 Code di environment ini untuk memasangkan langsung.",
+  "2f27f3ecb9bf8c15": ["Environment tidak bisa membuat kode pairing: ", ["cause"]],
+  "fdf05ae83a79abfe": "Environment ini sudah tidak tersimpan.",
+  "515cd49a93147b17": "Perangkat ini tidak bisa menandatangani permintaan pairing.",
+  "e0714695efb14842": "ditemukan otomatis",
+  "ef47854ab3206640": "Memasangkan…",
+  "38d7dab5d4d934bd": "Pasangkan langsung",
+  "4d46008614db6682": "Hubungkan ke environment ini lewat T3 Connect sebelum memasangkan langsung.",
+  "392aee0f679754d8": "Kamu keluar dari T3 Connect saat memasangkan.",
+  "7277ba8fdbec9bf4": "dipasangkan langsung",
+  "e5b172ccc7d67441": "Dipasangkan langsung",
+  "58e50732a57c3e94": "Dihapus saat kamu keluar dari T3 Connect atau ganti akun.",
+  "5a6ecd53c23f1ef1": [["address"], " · dipasangkan langsung"],
+  "d26940b4c84bc412": "Tidak bisa memasangkan langsung",
+  "cf60d69dc03bf548": "Rute ini berubah atau dihapus saat memasangkan.",
+  "20102b1884591f73": "Belum ada agent",
+  "c3a48b9bbe9004ae": "Tampilkan penggunaan yang terpakai",
+  "9fb5b0ab2b41bf4d": "Isi batas penggunaan dari 0% sampai 100% terpakai, bukan menguras sisa kuota.",
+  "e888395725d21116": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% terpakai"
+  ],
+  "38d68ba0b865e92e": ["Segmen ", ["index"], ", ", ["account"], ", ", ["used"], "% terpakai"],
+  "97ae0f5d60afd341": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% terpakai, ",
+    ["timeLeft"],
+    "% periode tersisa"
+  ],
+  "9bf9b364249a5911": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% terpakai, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " kredit reset tersimpan"],
+        "other": [["credits"], " kredit reset tersimpan"]
+      }
+    ]
+  ],
+  "de9f2cc636afcbcc": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% terpakai, ",
+    ["resetsIn"]
+  ],
+  "e5335fa1b7001d1d": [
+    "Segmen ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% terpakai, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " kredit reset tersimpan"],
+        "other": [["credits"], " kredit reset tersimpan"]
+      }
+    ]
+  ],
+  "1eeeba74738311e6": "tampilkan penggunaan yang terpakai",
+  "772245fdd12318ab": "bilah penggunaan",
+  "71c594e13438765f": "arah bilah",
+  "24c14f913d529100": "terpakai",
+  "5850f79d2878dffd": "tersisa",
+  "60c30249e2f08911": "kuota",
+  "d3763974939986f2": "persen",
+  "0f31682a17c49180": [["used"], "% terpakai"],
+  "c7f781342da64658": ["Laju merata: ", ["elapsed"], "% terpakai sejauh ini"],
+  "e38451cf750023a4": [
+    "Laju merata: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% terpakai sejauh ini"
+  ],
   "675ace56292fd9f2": "Filter per project",
-  "36cb362e5532a52c": "Matikan boring sidebar",
-  "2538540e3b2f58ed": "Nyalakan boring sidebar",
+  "291741e84bb0c0fd": "Ubah ukuran lampiran gambar",
+  "602d54948e55dfc7": "Kecilkan gambar lampiran hingga maksimal 2000px di sisi terpanjang. Matikan untuk mempertahankan ukuran asli hingga 10 MB; sebagian provider menolak gambar terlalu besar di thread panjang.",
+  "4daec1de835dc173": "lampiran",
+  "5af6e43fb2e80520": "ubah ukuran lampiran gambar",
+  "5875fe560386f2e8": "pengubahan ukuran gambar",
+  "dc0b6c3b3e9d9c2c": "perkecil",
+  "b871ee0fa3883270": "2000px",
+  "ff76abc4460e9be7": "resolusi penuh",
+  "d54b1c23533a3a4c": "ukuran asli",
+  "7a101aceb8045610": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " berjalan"],
+        "other": [["count"], " berjalan"]
+      }
+    ]
+  ],
+  "bbf04c5214fca9bb": "Pengiriman",
+  "cb6e80b32c4159b4": "Antrekan",
+  "a49146194dd37d55": "Menunggu turn sekarang selesai, lalu memulai turn baru.",
+  "db00c929f2ff47c0": "Arahkan atau mulai",
+  "8f978068b714399f": "Mengarahkan turn sekarang kalau masih bisa menerima input. Kalau tidak, sama seperti Antrekan, yang memulai turn baru saat thread menganggur.",
+  "ed38905fcb789a13": ["Sesi kamu di ", ["targetName"], " tidak bisa membuat kode pairing."],
+  "1ea17acfdb86b419": "Gunakan kode pairing saja",
+  "0f383e3376d7de0b": ["Memeriksa akses di ", ["target"], "…"],
+  "375a5129f8602c27": [["target"], " dinonaktifkan di aplikasi ini."],
+  "99cddd640ca89e9f": "Aktifkan untuk menautkan tanpa kode pairing.",
+  "36f90da0385c22bf": ["Menghubungkan ke ", ["target"], "…"],
+  "a225a064cdcfc41a": [["target"], " belum menyetujui perangkat ini."],
+  "9a0dec0467a9d35e": ["Tidak bisa terhubung ke ", ["target"], "."],
+  "308d0f4d21435be5": [["target"], " tidak online di T3 Code."],
+  "8b02d3cdb4d6ac64": "Jalankan T3 Code di sana, lalu hubungkan ulang untuk menautkan tanpa kode pairing.",
+  "652e3e4292197762": "Hanya saat thread butuh kamu",
+  "c484a6192b725afd": "Persetujuan, pertanyaan, dan kegagalan. Turn yang selesai tidak berbunyi.",
+  "733b1f24386eec96": "Gagal memperbarui notifikasi",
+  "4c4d9a8e710982ea": [
+    "Pilihanmu tersimpan, tapi perangkat ini tidak bisa menghubungi ",
+    ["product"],
+    ". Akan diterapkan saat aplikasi dibuka lagi."
+  ],
+  "c582e63ceef6b938": "Skrip gate (opsional)",
+  "88ce790ab2ad728f": "Dijalankan sebelum setiap run terjadwal. Agent hanya mulai jika keluar dengan kode 0.",
+  "b751a2090c6d9411": "Dijalankan sebelum setiap run terjadwal. Agent hanya mulai jika keluar dengan kode 0.",
+  "41c31c6ea26aba37": "Atur",
+  "cdba86ce40c29852": "Serahkan",
   "1957ad8996a70911": [
     "Di antrean (#",
     ["position"],
@@ -13881,216 +14173,338 @@
   ],
   "c868b348e6b2f4b0": "Hapus dari antrean",
   "a8edc9a3b31cf829": "Hapus dari antrean?",
-  "f98291ef4a631feb": ["Di desktop, buka Sharing & access atau jalankan ", ["command"], "."],
-  "51152091b17b1cf2": "Terhubung ke semua komputermu secara otomatis.",
-  "be83fe1c42b81898": "Atau masukkan alamat dan kode",
+  "eaf3beb8101eccd9": "Belum ada yang dipilih",
   "dea49c81fa97b424": "Fitur Labs belum stabil",
+  "1e238b283c385d38": "Nyalakan hanya yang mau kamu coba. Semuanya bisa dimatikan lagi di sini.",
+  "2d4a87c5a5983b82": "Saya mengerti",
   "73620f3c287e81a6": "Masih dikembangkan",
   "0c4be7438a3bdded": "Fitur di sini bisa berubah atau hilang di update mana pun.",
   "7d2f836f6eff012a": "Bisa ada yang rusak",
   "a5c40a364c408a84": "Sebagian bertindak pada thread dan mesinmu, jadi siap-siap ada yang belum mulus.",
   "d0a912f64f4ba86f": "Kendali tetap di kamu",
-  "1e238b283c385d38": "Nyalakan hanya yang mau kamu coba. Semuanya bisa dimatikan lagi di sini.",
-  "2d4a87c5a5983b82": "Saya mengerti",
-  "9f93cd2411723c4a": "Tekan lama sebuah thread. Pilih Lainnya → Tambahkan ke grup, atau Lainnya → Grup kalau sudah tergabung. Fork dan thread buatan agen ikut otomatis. Subagen tetap terpisah.",
-  "3842b7c563d94e76": "Tekan lama sebuah thread. Di menu Lainnya (lalu Atur kalau muncul), pilih Tambahkan ke grup atau Pindahkan ke grup. Fork dan thread buatan agen ikut otomatis. Subagen tetap terpisah.",
-  "bfe8496c33b2169d": "Compaction di latar belakang",
-  "733b1f24386eec96": "Gagal memperbarui notifikasi",
-  "4c4d9a8e710982ea": [
-    "Pilihanmu tersimpan, tapi perangkat ini tidak bisa menghubungi ",
-    ["product"],
-    ". Akan diterapkan saat aplikasi dibuka lagi."
-  ],
-  "652e3e4292197762": "Hanya saat thread butuh kamu",
-  "c484a6192b725afd": "Persetujuan, pertanyaan, dan kegagalan. Turn yang selesai tidak berbunyi.",
-  "291741e84bb0c0fd": "Ubah ukuran lampiran gambar",
-  "602d54948e55dfc7": "Kecilkan gambar lampiran hingga maksimal 2000px di sisi terpanjang. Matikan untuk mempertahankan ukuran asli hingga 10 MB; sebagian provider menolak gambar terlalu besar di thread panjang.",
-  "bbf04c5214fca9bb": "Pengiriman",
-  "d3ce7a072d357cf3": "Aksi geser",
   "a6a0b3a2fd82fcfe": "Geser penuh",
-  "4daec1de835dc173": "lampiran",
-  "5af6e43fb2e80520": "ubah ukuran lampiran gambar",
-  "5875fe560386f2e8": "pengubahan ukuran gambar",
-  "dc0b6c3b3e9d9c2c": "perkecil",
-  "b871ee0fa3883270": "2000px",
-  "ff76abc4460e9be7": "resolusi penuh",
-  "d54b1c23533a3a4c": "ukuran asli",
-  "50b334d6f70f8d11": "Audio mentah",
-  "356b52cd742988fa": "compaction latar belakang",
   "53e02d9eaab60f5a": "Tombol kedua",
+  "d3ce7a072d357cf3": "Aksi geser",
   "86542df2932ed704": "Geser penuh menjalankan tombol pertama. Tunda membuka pemilih waktu.",
   "a244ed9424fae977": "Atur ulang aksi geser",
-  "3d73d849ff490318": "Aktifkan dikte",
-  "e5b62c3f63ffccc9": "Lampirkan rekaman alih-alih mentranskripnya kalau model mendukung audio.",
-  "bb69bfede12c1c8b": "Hapus",
-  "52326d7a70b668ee": ["Hapus ", ["model"], "?"],
-  "601c3677eaed3bf5": [
-    "Ini menghapus model dari ",
-    ["environment"],
-    ". Kalau ditautkan, file aslinya tetap di disk."
-  ],
-  "2d3af88fb4399ee0": [
-    ["environment"],
-    " akan berhenti memakai ",
-    ["path"],
-    ". File-nya tetap di disk."
-  ],
-  "17fa7b92208c0ff6": [
-    ["environment"],
-    " akan membebaskan ",
-    ["size"],
-    " dan perlu mengunduhnya lagi untuk memakainya."
-  ],
-  "3a77f85dc1edd82f": ["Hapus ", ["model"]],
-  "a412efdadf33bfca": "Model ini menerima audio. Audio mentah bisa dinyalakan di pengaturan Suara.",
-  "86e2b95d33827ca8": "Pengaturan suara",
-  "80495e728ff94d05": [["statusLabel"], ". Berjalan sendiri dan tidak bisa menerima pesan."],
-  "65ad422d24f5314e": "Pilih semua yang sesuai",
-  "5caab9cd43475707": ["Menunggu kamu · ", ["kind"]],
-  "32f0cde520fa2f89": "Buka otomasi",
-  "d168aa43f84324d6": "Cek project dan branch dasar",
-  "cd31d4062208981f": "Semua provider",
-  "fb8d1b27c581abb5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["formatted"], " sesi"],
-        "other": [["formatted"], " sesi"]
-      }
-    ]
-  ],
-  "d818fe0e2e529c56": "Perkiraan API",
-  "b8edb943bfbbf168": [["share"], " dari biaya"],
-  "c7450e8d6a3fcc4a": [["share"], " dari token"],
-  "caba8b8c1ca63a47": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["tokens"], " token"],
-        "other": [["tokens"], " token"]
-      }
-    ]
-  ],
-  "df402692553d8fd4": "Output lain",
-  "b40f317a248dc666": "Merekam",
-  "7f077a6f7a5a8548": [
-    "Siapkan konteks selagi agen bekerja dengan ",
-    ["providers"],
-    ". Dalam pengujian Codex, jeda turun dari 7–8 detik menjadi sekitar 20 md. Codex butuh remote compaction v2 dan menerapkan perubahan di turn berikutnya."
-  ],
-  "127f416f5b8ac336": "macOS bisa memasukkan agen lokal dan tool-nya ke total memori T3 Code.",
-  "0720c6a62e83b5b4": [
-    "Agen lokal dan tool-nya memakai sekitar ",
-    ["usage"],
-    ". macOS bisa memasukkannya ke total memori T3 Code."
-  ],
-  "cb6e80b32c4159b4": "Antrekan",
-  "a49146194dd37d55": "Menunggu turn sekarang selesai, lalu memulai turn baru.",
-  "db00c929f2ff47c0": "Arahkan atau mulai",
-  "8f978068b714399f": "Mengarahkan turn sekarang kalau masih bisa menerima input. Kalau tidak, sama seperti Antrekan, yang memulai turn baru saat thread menganggur.",
-  "ae5217891f33d8de": "Akses agen selama 24 jam",
-  "e2e8254c030c566c": "Disembunyikan dari agen",
-  "280f5129804c69ed": [["label"], " (opsional)"],
-  "cb0cedce492117a7": "Cache",
-  "94d9357656f20c22": ["Menunggu kamu · ", ["tasks"]],
-  "41c31c6ea26aba37": "Atur",
-  "cdba86ce40c29852": "Serahkan",
-  "a5f87c8cf33a6fcb": "Mikrofon tidak ditemukan.",
-  "eaf3beb8101eccd9": "Belum ada yang dipilih",
-  "b3f11f03195b5d6b": "Mingguan",
-  "e55b6868eba798d4": "Sesi",
-  "9cdef6d684681d39": "Bulanan",
-  "bc16681dd895f297": [["ready"], " dari ", ["total"], " siap sekarang"],
-  "1d3c43da6f19c73b": "Perlu dimuat ulang",
-  "e3850871b1b234e2": "Data belum lengkap",
-  "fc18083961f52b71": "Sebagian model tersedia",
-  "2b6ecc8373491465": ["Batas ", ["limit"], " tercapai"],
-  "9977241166f6d901": "Siap sekarang",
-  "8d5e528dbc9f8bd6": [["percent"], "% terkunci"],
-  "6fbe3421e2527dd8": "Waktu reset tidak diketahui",
-  "c869bd16674a6906": [["ready"], " siap · ", ["blocked"], " terblokir"],
-  "c56ece1ac6850be6": [["current"], " dari ", ["accounts"], " melapor"],
-  "ee67c737bd70c2ea": [["ready"], "/", ["accounts"], " siap"],
-  "c89b3fb569acc63f": [["current"], " dari ", ["accounts"], " terkini"],
-  "d6139ba34dc6f626": [["percent"], "% tersedia"],
-  "ccef55b7b4072319": [["amount"], " dari ", ["capacity"], " setara ", ["plan"]],
-  "de16fd676666f667": [["amount"], "× satu akun penuh"],
-  "306dd5e42c1a131d": "Dibobot per paket",
-  "3072c40642c7d8b0": [["current"], "/", ["accounts"], " terkini"],
-  "97c571f70aed6998": "Laporan terakhir",
-  "0f0acb687c7477c6": ["Terbuka ", ["time"]],
-  "5fa0a44d11531c75": "Waktu buka tidak diketahui",
-  "4bf6211e5871f29b": ["Terisi lagi ", ["time"]],
-  "6bbf019322d4310a": "Batas $0",
-  "bb6aa9672acc773d": "Reset lebih lambat dari biasanya",
-  "864a3c4e018e6a72": "Rendah",
-  "ee52e0a89639448b": "Melebihi laju",
-  "5cbeab7bc06cd98b": "Terbuka",
-  "9119efe941b9fc8c": "Terkunci",
-  "9fe5d463353fda2c": "Salin pemikiran",
-  "099277a4acd415fa": "Pasangkan dengan kode QR atau alamat",
-  "a8241e5e113bd569": "Pilih baris",
-  "3febc68d653d9a80": "Pilih rentang baris",
-  "fc09b2c29743bc12": "Batalkan pilihan baris",
-  "dcb66ca96253d444": "Kutip pilihan di kolom pesan",
-  "d1e9fedec3944e77": "Komentari pilihan",
-  "d5fee41d56b41893": "Cuplikan file",
-  "ceaff808ba0d18b9": ["Review PR #", ["number"]],
-  "d6b5637818cf8693": "Pilih semua yang sesuai",
-  "ece450a743ee54dc": [
-    "Menunggu kamu · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "47cd1f3aafc890ef": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " thread"],
-        "other": [["shown"], " thread"]
-      }
-    ]
-  ],
-  "079c938b15263152": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " thread dengan pull request"],
-        "other": [["shown"], " thread dengan pull request"]
-      }
-    ]
-  ],
-  "3e9a8eef15d24479": "Menampilkan thread di grup.",
-  "5de57696f3ecc2e5": "Menyembunyikan thread di grup.",
   "2e7e31ce49484ffa": ["Membuka thread. Geser ke kiri untuk ", ["actions"], "."],
-  "1055bdbfa8f7525f": "Thread dalam satu grup ditampilkan bersama, lintas project dan mesin juga.",
-  "1d712cbfb1c36bc6": "Nama grup",
-  "276acd81f29d4716": "Waktu berjalan",
-  "167d2f02c9a0f1d7": "Waktu tersisa",
-  "bf936b6d699babfd": [["provider"], " · Jadwal"],
-  "52e452daee895624": "Jadwal",
-  "5eb8c8980296dbfb": "Berikutnya",
-  "1457610d73b621a6": "Dengan asumsi tidak dipakai lagi",
-  "b1f90e0f1b4b84fc": "Rata-rata gabungan",
-  "380fb413605f5c81": "Cari akun",
-  "8f9fffc1bb483d73": [["count"], " mesin"],
-  "194095a54a185d97": ["Terbaru dari ", ["machine"]],
-  "ccb97879b506c43f": "Tidak ada akun yang cocok",
-  "e8a75e18a8125e39": ["Tampilkan semua ", ["count"], " akun"],
-  "87d200a35fe8a47f": "Sembunyikan email",
-  "1c398ff47bd0c86e": "Tampilkan email",
-  "77b53011404ee47b": "Kuota terpakai",
-  "4dfd4d0da31e7372": "Kuota tersisa",
-  "b56f8aa608e67c48": "Waktu reset",
-  "ea9e126a6642207e": "Hitung mundur",
-  "82a7e6d3551f8e04": "Dihitung",
-  "56391cb324474b10": "Data lain",
+  "21b356f469c39669": "Belum dibaca",
+  "32f0cde520fa2f89": "Buka otomasi",
+  "280f5129804c69ed": [["label"], " (opsional)"],
+  "025dcc42eb22e58a": "Buka thread di pesan terakhir kamu",
+  "3b2d9ef9d4799c03": "Membuka thread",
+  "a4b4399b75cd2179": "Tampilkan pesan terakhir kamu di bagian atas dengan balasan di bawahnya, bukan langsung lompat ke akhir.",
+  "b7a6a8d6c37949f6": ["Pindahkan ", ["name"], " ke mesin lain"],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Menulis ", ["count"], " laporan masukan T3"],
+        "other": ["Menulis ", ["count"], " laporan masukan T3"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencoba menulis ", ["count"], " laporan masukan T3"],
+        "other": ["Mencoba menulis ", ["count"], " laporan masukan T3"]
+      }
+    ]
+  ],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Menulis masukan T3",
+        "declined": "Penulisan masukan T3 ditolak",
+        "failed": "Gagal menulis masukan T3",
+        "inProgress": "Sedang menulis masukan T3",
+        "other": "Sedang menulis masukan T3",
+        "stopped": "Penulisan masukan T3 dihentikan"
+      }
+    ]
+  ],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencari tool T3 ", ["count"], " kali"],
+        "other": ["Mencari tool T3 ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencoba mencari tool T3 ", ["count"], " kali"],
+        "other": ["Mencoba mencari tool T3 ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Mencari tool T3",
+        "declined": "Pencarian tool T3 ditolak",
+        "failed": "Gagal mencari tool T3",
+        "inProgress": "Sedang mencari tool T3",
+        "other": "Sedang mencari tool T3",
+        "stopped": "Pencarian tool T3 dihentikan"
+      }
+    ]
+  ],
+  "5743338afcf5b9ca": "Minta agent di T3 Code untuk membuat widget",
+  "16c8e9fab922a117": "Widget ini sudah dihapus",
+  "78ec8705c8d14b46": "Diperbarui {time}",
+  "90edb9eecfedfd91": "Widget Layar Utama",
+  "ae51556a21bc11d2": "Minta agent untuk membuat widget, misalnya “widget berisi PR yang sedang terbuka”. Lalu tambahkan widget T3 Code ke Layar Utama dan pilih widget itu.",
+  "c543325e531ea56f": "Koneksi terputus sebelum widget selesai dimuat.",
+  "4d7489f5c0d58939": "Server environment ini belum mendukung widget Layar Utama.",
+  "1a6d5148c6afc7b2": "Memuat widget…",
+  "ddec2a75ea2105f3": "Belum ada widget.",
+  "872dfeaefa15511e": "Hapus widget?",
+  "d0851f9b44862d3e": "Tidak bisa menghapus widget",
+  "e4d992a3791defa9": "widget",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mengatur widget Layar Utama ", ["count"], " kali"],
+        "other": ["Mengatur widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencoba mengatur widget Layar Utama ", ["count"], " kali"],
+        "other": ["Mencoba mengatur widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Melihat daftar widget Layar Utama ", ["count"], " kali"],
+        "other": ["Melihat daftar widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencoba melihat daftar widget Layar Utama ", ["count"], " kali"],
+        "other": ["Mencoba melihat daftar widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Menghapus widget Layar Utama ", ["count"], " kali"],
+        "other": ["Menghapus widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mencoba menghapus widget Layar Utama ", ["count"], " kali"],
+        "other": ["Mencoba menghapus widget Layar Utama ", ["count"], " kali"]
+      }
+    ]
+  ],
+  "c2b9464a71145c2c": "Pilih widget",
+  "25bccb6a4e3571f5": "Thread itu tidak termuat. Pastikan environment-nya terhubung.",
+  "159da61a487ae4d0": ["Terkirim ke ", ["title"], "."],
+  "200b4b8a0e780bff": "Project itu tidak termuat. Pastikan environment-nya terhubung.",
+  "bde35a67a94a3e42": [
+    "Chat disimpan di ",
+    ["project"],
+    ". Chat dimulai saat environment terhubung."
+  ],
+  "6310de4b0aa9e385": ["Chat dimulai di ", ["project"], "."],
+  "af14d98ea14638ce": [["title"], " dimulai."],
+  "96443cf98fb8d972": "T3 Code tidak bisa melakukan itu.",
+  "d1ff4e050cceab22": "Itu memakan waktu terlalu lama, jadi T3 Code tidak menjalankannya. Coba lagi.",
+  "62fbb03140bb2a52": "T3 Code tidak bisa membaca branch project. Coba lagi.",
+  "f4b11cba3f95acdb": "Widget Layar Utama",
+  "3de27c47288a73e8": "Memuat widget…",
+  "79660b93d914e497": "Widget ini sudah dihapus.",
+  "c9dfe145a351c5d0": "Widget Layar Utama",
+  "2c8c9a369371dbc7": "Widget Layar Utama tidak didukung di aplikasi ini.",
+  "6759f4c70136add9": "Tambahkan ke Layar Utama",
+  "24efeff49e81ac53": [
+    "Sentuh dan tahan area kosong di Layar Utama, ketuk Edit, lalu Tambah Widget. Cari T3 Code dan tambahkan Custom Widget. Lalu sentuh dan tahan widget itu, ketuk Edit Widget, dan pilih “",
+    ["title"],
+    "”."
+  ],
+  "4db0f99622091c2c": "Widget ini tidak bisa dimuat. Pastikan environment-nya terhubung.",
+  "443675ffe9650859": [
+    "Sentuh dan tahan area kosong di Layar Utama, ketuk Widget, lalu tambahkan Custom Widget dari T3 Code. Setelah itu pilih “",
+    ["title"],
+    "”."
+  ],
+  "1d39176684bf17b3": "Tidak bisa menyisipkan instruksi skill. Pilih file skill lokal yang lengkap dan bisa dibaca.",
+  "184a922d82984a2b": "Instruksi skill ini membuat pesan terlalu panjang untuk dikirim. Persingkat draf atau pilih skill yang lebih pendek.",
+  "0a0aefcbfebac904": [["hop"], " · Gagal"],
+  "1200e62a6d540c14": [["hop"], " · Belum diperiksa"],
+  "35191466396e93e0": ["+", ["percent"], "% sekarang"],
+  "eb1790e015a8b351": ["+", ["percent"], "% Segera direset"],
+  "8e371011c030c973": ["+", ["percent"], "% dalam ", ["duration"]],
+  "4dc931ebdd24c131": "Tempel di terminal",
+  "9093e36a47cc806b": "Bawaan",
+  "0cc52641d1a1a58c": "Hapus bot?",
+  "83ca54a112dc7cc3": ["Hapus ", ["name"], "? Folder dan filenya tetap ada di server."],
+  "9d64a70a2c118473": "Hapus",
+  "22bce906cfb793b2": "Bot baru",
+  "33c1c64b13b7c2ba": "Edit bot",
+  "9a7e3d8ac287ed6a": "Profil",
+  "41472abe629e396d": "Memori",
+  "70c6775a7feb7081": "Skill",
+  "8b3f2dfbb06508cb": "Nama",
+  "70c4276eea57cad1": "Nama bot",
+  "8c2f71918b57f073": "Apa nama bot ini?",
+  "84fff6822757e01d": "Model",
+  "2ffc6e2478c6f9ee": "Avatar",
+  "2a9d78bbd3989f03": "Warna",
+  "95b1cd71dbdabcfd": "Instruksi peran",
+  "c86f2fc748857790": "Instruksi peran",
+  "22a89752ffbadb37": "Bot ini membantu apa?",
+  "171a69bacaf2020d": "Disimpan sebagai BOT.md di folder bot. Thread baru mulai dengan membacanya.",
+  "7113d83818d63d48": "Hapus bot",
+  "08f07152f78ddb5f": "Isi catatan",
+  "317b20e4f30db956": "Belum ada memori",
+  "e295489262c5a7be": "Belum ada skill",
+  "a53d0bb031f85d53": "Buat",
+  "953a39483d2b1317": "Buat workspace",
+  "994985765c9d39a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chat"],
+        "other": [["count"], " chat"]
+      }
+    ]
+  ],
+  "2c8a4a6cbbaed585": "Ketuk untuk chat",
+  "3245c3d5a462059a": ["Edit ", ["name"]],
+  "2e173236954b6b18": "Bot tersimpan",
+  "1b860f77fd99f982": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktif"],
+        "other": [["count"], " aktif"]
+      }
+    ]
+  ],
+  "c577da426a73e7e7": "Chat bot terbaru",
+  "d54d9fe600367459": "Buat bot pertamamu di atas untuk mulai ngobrol dengan persona tersimpan.",
+  "7c34399c1f5f3539": "Ketuk bot di atas untuk memulai chat baru.",
+  "335b618abe07548f": "T3 Code, Bots",
+  "e6565068947b30e2": "Hitam pekat",
+  "fd9bf77b22638a95": "Warnai tema gelap dengan latar hitam pekat untuk layar OLED.",
+  "d7b3eb809150194e": "Posisi bagian Working",
+  "459d13f2309cc166": "Di atas thread aktif",
+  "9b45d687754a87d6": "Di bawah thread aktif",
+  "b24ff6b8221b1819": "efek suara",
+  "282050e8c6773b42": "suara",
+  "4e52ee5b69f8a591": "animasi berpikir",
+  "3cae2fd55f1f9da6": "penalaran",
+  "5cad9847b8cbe218": "Aktifkan notifikasi di Pengaturan sistem untuk menerima pemberitahuan latar belakang.",
+  "b00d2326130a8f21": "Pemberitahuan latar belakang",
+  "5caf79a343391bbc": [
+    "Ditampilkan saat aplikasi tidak terlihat tapi masih berjalan. Android bisa menghentikannya setelah beberapa saat: atur baterai ",
+    ["product"],
+    " ke Tanpa pembatasan."
+  ],
+  "0c59ed9d7549eefc": "Beri tahu saya",
+  "aa19635e937d7b03": "Thread selesai, gagal, atau butuh input kamu.",
+  "565e2a7a83cc5d5c": "Efek suara",
+  "cf6136c8317a6d1f": "Diputar saat aplikasi terbuka atau masih berjalan di latar belakang. Memakai volume media.",
+  "3104eee497467b06": "Thread selesai, gagal, mencapai batas, atau butuh input kamu.",
+  "246bca68ee2e8cce": "Kirim suara",
+  "153dca26049e2574": "Selesai",
+  "877ce3785e5600f2": "Merenung…",
+  "94c6bcb815addf74": "Memasak…",
+  "57885b02817c6791": "Mengutak-atik…",
+  "af7cf90b9f6f4aa0": "Meracik…",
+  "e929ff01f9b2d3f4": "Memecahkan…",
+  "c4ba4957c534ddd1": "Tidak bisa mengekspor",
+  "4a373ecac533c305": "Ekspor sebagai Markdown",
+  "e33d833421eaad1d": "Cari pesan",
+  "3976e77122566767": "Rentang",
+  "9e7efc7aa9e65225": "Asisten",
+  "ba76742a1af89635": ["Bagikan ", ["count"], " dipilih"],
+  "068f7114e4dfe083": "Ketuk pesan pertama.",
+  "4c71b9b2d524604c": "Sekarang ketuk pesan terakhir.",
+  "15abd476e037f070": "Memuat pesan sebelumnya…",
+  "ead51a3c21aa49ca": "Tidak ada pesan yang cocok.",
+  "a5c773ea160bd33a": "Tutup pencarian",
+  "4764ea56fa675e1b": "Cari di thread",
+  "9f158f0b82033d0d": "Daftar pesan",
+  "dd252d1c8da907cd": "Hasil lebih lama",
+  "61b033025b4d1c9b": "Hasil lebih baru",
+  "a18f083e7568a00a": [["percent"], "% konteks"],
+  "2b8bf7e00137a0b7": "Info thread",
+  "3d7e01fcec917d57": "Token penalaran",
+  "84173d68900b5a55": "Pesan",
+  "f5c06e5152a7e1b9": "Sesi dibuat",
+  "c1792bc2cfdda8d8": "Aktivitas terakhir",
+  "d57eef71f53204b9": "Biaya",
+  "e2bd0de5b92de41b": "Kosongkan composer untuk memadatkan",
+  "040547e7b4087710": "Taruh /compact di composer",
+  "dbb89f16840b13bc": "Cari di thread",
+  "482164fb84e686ef": "Belum ada prompt.",
+  "e2f5a3551c85ac34": "Kamu",
+  "623416c4536e2f21": "Asisten",
+  "83696a869330e5e8": "Hapus \"ultrathink\" dari prompt kamu untuk mengubah ini.",
+  "7ed1abf32a21aae6": [
+    ["files"],
+    ", ",
+    ["additions"],
+    " penambahan, ",
+    ["deletions"],
+    " penghapusan"
+  ],
+  "d208b68b4b243516": ["dan ", ["count"], " lagi, buka diff"],
+  "72a7ef5fb9efeb46": "Draf",
+  "698df94cfb830a1c": "Cari bot",
+  "d5b921ac2d86a739": "Bots",
+  "72c30e408502cb77": "Kilau",
+  "e483c410986d1af4": "Piksel",
+  "9f83abe5ef0575a6": "Lampu",
+  "ae53b04283ef5962": "Otak",
+  "d1c4ec28e79db265": "Bintang",
+  "be0f04c06406a13d": "Percikan",
+  "f325b33360bc51bb": "Cara baris Thinking bergerak saat model bernalar. Lampu, Otak, Bintang, dan Percikan tetap menyala setelah penalaran selesai.",
+  "dfaef6a1d180ba7c": "Mengganti Thinking dengan kata yang berubah-ubah.",
+  "6981a79a41fb2188": "Simpan",
+  "c1899370994a56c8": "Provider",
   "8820bb9606562e51": ["Jendela konteks, ", ["percent"], "% terpakai"],
   "cbc41cef90e581ee": ["Jendela konteks, ", ["tokens"], " token terpakai"],
   "9f443f10279b2781": "Muat ulang batas pemakaian",

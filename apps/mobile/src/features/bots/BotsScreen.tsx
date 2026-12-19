@@ -33,12 +33,12 @@ import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
 import { openSettings } from "../settings/settings-navigation";
 import { cn } from "../../lib/cn";
 import { classifyChatThreadTone } from "../threads/chat-list-helpers";
-import { ThreadListV2Row } from "../threads/thread-list-v2-items";
-import { resolveThreadListV2RowStatus } from "../threads/threadListV2";
+import { ThreadListRow } from "../threads/thread-list-items";
+import { resolveThreadListRowStatus } from "../threads/threadList";
 import { useThreadRowLayout, useThreadSwipes } from "../threads/thread-row-layout";
 import { useThreadRowProviderInstanceResolver } from "../threads/thread-provider-instance";
 import { useThreadListNow } from "../threads/use-thread-list-now";
-import { useThreadListV2SnoozePresets } from "../threads/useThreadListV2";
+import { useThreadListSnoozePresets } from "../threads/useThreadList";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
 import { useOpenThreadPullRequests } from "../threads/use-open-thread-pull-requests";
 import { useThreadListSelection } from "../threads/ThreadListSelectionBar";
@@ -182,7 +182,7 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
     return { chatCountByBotId: counts, recentThreads: matched };
   }, [allThreads, botByWorkspace]);
   const now = useThreadListNow(recentThreads.map(({ thread }) => thread));
-  const { presetsByEnvironment: resolvedSnoozePresets } = useThreadListV2SnoozePresets(
+  const { presetsByEnvironment: resolvedSnoozePresets } = useThreadListSnoozePresets(
     listEnvironments.snoozePresetsByEnvironmentId,
     now,
   );
@@ -339,7 +339,7 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
                 let working = 0;
                 let ready = 0;
                 for (const { thread } of entries) {
-                  const status = resolveThreadListV2RowStatus(thread);
+                  const status = resolveThreadListRowStatus(thread);
                   const unread = status === "ready" && threadHasUnseenCompletion(thread);
                   const tone = classifyChatThreadTone(status, unread);
                   if (tone === "attention" || tone === "failed") needsYou += 1;
@@ -463,7 +463,7 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
                             thread.environmentId,
                           );
                           return (
-                            <ThreadListV2Row
+                            <ThreadListRow
                               key={threadKey}
                               thread={thread}
                               variant="folder"

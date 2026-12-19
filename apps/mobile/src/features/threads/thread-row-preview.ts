@@ -1,9 +1,9 @@
 import { msg, type Msg } from "gt-react-native";
 
-import type { ThreadListV2Status } from "./threadListV2";
+import type { ThreadListStatus } from "./threadList";
 
 /** The chat style's second line: what the thread is doing, or null to show its project. */
-export function threadRowPreview(status: ThreadListV2Status, unread: boolean): string | Msg | null {
+export function threadRowPreview(status: ThreadListStatus, unread: boolean): string | Msg | null {
   switch (status) {
     case "approval":
       return msg({ context: "thread preview line" })`Waiting for your approval`;

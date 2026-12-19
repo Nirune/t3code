@@ -1,6 +1,7 @@
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import { AsyncResult } from "effect/reactivity";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
+import { getMessages } from "gt-react-native";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
@@ -96,8 +97,14 @@ export function SoundEffectsCoordinator() {
       memories = next.memories;
       if (next.effect !== null) playSoundEffect(next.effect);
       // Only while the app is out of sight; in front, the sound is enough.
-      if (AppState.currentState !== "active" && readSoundPreferences().localAlerts) {
-        for (const alert of next.alerts) showAndroidLocalAlert(localAlertData(alert));
+      if (
+        next.alerts.length > 0 &&
+        AppState.currentState !== "active" &&
+        readSoundPreferences().localAlerts
+      ) {
+        void getMessages().then((m) => {
+          for (const alert of next.alerts) showAndroidLocalAlert(localAlertData(alert, m));
+        });
       }
     };
     const unsubscribes = [
