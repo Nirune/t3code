@@ -1,7 +1,8 @@
 import * as Haptics from "expo-haptics";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
+import { buildTraitsTriggerDisplay } from "@t3tools/client-runtime/model-traits";
 import type { ProjectReadFileResult } from "@t3tools/contracts";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -15,6 +16,7 @@ import { AsyncResult } from "effect/reactivity";
 import { useEnvironmentServerConfig, useProjects } from "../../state/entities";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { buildModelOptions } from "../../lib/modelOptions";
+import { resolveProviderOptionDescriptors } from "../../lib/providerOptions";
 import { uuidv4 } from "../../lib/uuid";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useRemoteConnectionStatus } from "../../state/use-remote-environment-registry";
@@ -122,14 +124,34 @@ export function BotEditorSheet({ route }: StaticScreenProps<BotEditorParams>) {
     project?.environmentId ?? connectedEnvironments[0]?.environmentId ?? null;
   const modelProjectId = project?.id ?? null;
   const config = useEnvironmentServerConfig(modelEnvironmentId);
-  const modelLabel =
+  const m = useMessages();
+  const modelOption =
     model === undefined
-      ? gt({ context: "bot model setting" })`Default`
-      : (buildModelOptions(config, model, undefined, modelProjectId).find(
+      ? undefined
+      : buildModelOptions(config, model, undefined, modelProjectId).find(
           (option) =>
             option.selection.instanceId === model.instanceId &&
             option.selection.model === model.model,
-        )?.label ?? model.model);
+        );
+  const reasoningSummary =
+    model === undefined
+      ? ""
+      : buildTraitsTriggerDisplay(
+          {
+            descriptors: resolveProviderOptionDescriptors({
+              capabilities: modelOption?.capabilities,
+              selections: model.options,
+            }),
+            primarySelectDescriptorId: null,
+            ultrathinkPromptControlled: false,
+            modelSelection: model,
+          },
+          m,
+        ).label;
+  const modelLabel =
+    model === undefined
+      ? gt({ context: "bot model setting" })`Default`
+      : [modelOption?.label ?? model.model, reasoningSummary].filter(Boolean).join(" · ");
   const setPick = (next: {
     readonly model: typeof model;
     readonly runtimeMode: typeof runtimeMode;
