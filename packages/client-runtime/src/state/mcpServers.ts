@@ -147,7 +147,7 @@ export function groupMcpServers(servers: ReadonlyArray<McpGatewayServer>): {
     if (!list || list.length === 0) continue;
     groups.push({
       group,
-      servers: list.toSorted(
+      servers: [...list].sort(
         (left, right) =>
           serverSortRank(left) - serverSortRank(right) || left.name.localeCompare(right.name),
       ),
@@ -235,7 +235,7 @@ export function sortAgentMcpServers(
     if (server.transport === undefined) return 2;
     return isAgentMcpServerInT3(server, configs) ? 1 : 0;
   };
-  return servers.toSorted(
+  return [...servers].sort(
     (left, right) => rank(left) - rank(right) || left.name.localeCompare(right.name),
   );
 }

@@ -189,6 +189,13 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`login`,
     msg({ context: "settings search keyword" })`auth`,
   ],
+  SettingsTools: [
+    "mcp",
+    msg({ context: "settings search keyword" })`mcp servers`,
+    msg({ context: "settings search keyword" })`tools`,
+    msg({ context: "settings search keyword" })`sign in`,
+    msg({ context: "settings search keyword" })`gateway`,
+  ],
   SettingsEnvironmentSourceControl: [
     "git",
     msg({ context: "settings search keyword" })`pull requests`,

@@ -476,6 +476,10 @@
       "types": "./src/state/clientState.ts",
       "default": "./src/state/clientState.ts"
     },
+    "./state/mcp-servers": {
+      "types": "./src/state/mcpServers.ts",
+      "default": "./src/state/mcpServers.ts"
+    },
     "./state/shared-settings": {
       "types": "./src/state/sharedSettings.ts",
       "default": "./src/state/sharedSettings.ts"
