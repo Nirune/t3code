@@ -10,3 +10,14 @@ export function markdownImageSources(markdown: string): string[] {
   visit(parseMarkdownDocument(markdown));
   return [...sources];
 }
+
+export function markdownLinkTargets(markdown: string): string[] {
+  if (!markdown.includes("](")) return [];
+  const targets = new Set<string>();
+  const visit = (node: MarkdownNode) => {
+    if (node.type === "link") targets.add(node.url);
+    if ("children" in node) node.children.forEach(visit);
+  };
+  visit(parseMarkdownDocument(markdown));
+  return [...targets];
+}

@@ -3,7 +3,7 @@ import { imageMimeType } from "@t3tools/shared/image";
 import { videoMimeType } from "@t3tools/shared/video";
 import type { FilePreviewItem } from "../../components/ui/FilePreviewModal.types";
 import { remoteAttachmentImageSource } from "../../lib/filePreviewGallery";
-import { markdownImageSources } from "../../lib/markdownImageSources";
+import { markdownImageSources, markdownLinkTargets } from "../../lib/markdownImageSources";
 import { resolveMarkdownMediaPreview } from "../../lib/markdownMedia";
 import {
   attachmentVideoPreviewSource,
@@ -48,6 +48,10 @@ export function messageVideoSources(
   }
   for (const href of markdownImageSources(message.text)) {
     const preview = resolveMarkdownMediaPreview(href, { ...context, imageEmbed: true });
+    if (preview?.kind === "video") videos.push(preview.source);
+  }
+  for (const href of markdownLinkTargets(message.text)) {
+    const preview = resolveMarkdownMediaPreview(href, context);
     if (preview?.kind === "video") videos.push(preview.source);
   }
   return videos;
