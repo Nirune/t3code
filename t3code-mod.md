@@ -1,7 +1,7 @@
 # T3 Code Mod
 
 Catatan mod pribadi T3 Code mobile (Android): apa ini, apa bedanya dari upstream, cara build dan
-pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-12.
+pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12-19.
 
 ## Ringkasnya
 
@@ -11,8 +11,9 @@ pasang, fitur yang sudah masuk, dan rencana berikutnya. Update terakhir: 2026-12
 - Fokus: cuma `apps/mobile` (React Native, Expo dev client, Android). Web, desktop, server, dan
   `apps/mobile-nitro` (port uji coba pakai Nitro UI) nggak diubah dan sengaja nggak dipisah:
   mobile bergantung ke `packages/*`, dan skrip sinkron mobile baca langsung dari `apps/web`.
-- Sinkron upstream terakhir: `d5a08b2247` (2026-12-11, `fix(web): a right-to-left thread title in
-  the hover card reads right to left (#53483)`), lewat merge `56c9896337`.
+- Sinkron upstream terakhir: `70ff954f11` (2026-12-19, `fix(mobile): use themed Dialog.alert in
+  SavedViewsMenu (#59773)`), lewat merge `3e08e34fc7` (1869 commit). Sebelumnya `d5a08b2247`
+  (2026-12-11, merge `56c9896337`).
 - Lisensi MIT (kode saja). Nama dan branding T3 Code nggak ikut, lihat `TRADEMARK.md`.
 
 ## Remote dan branch
@@ -38,7 +39,7 @@ Default branch fork di GitHub masih `main`, belum dijadiin `main-mod`.
 | JS              | OTA                  | dibundel di APK, nggak butuh Metro                           |
 | Push notif      | lewat T3 Connect     | nggak ada (lihat Sound effects dan Background alerts)        |
 
-`versionName=2.5.0` itu fallback di `apps/mobile/app.config.ts` (`T3CODE_MOBILE_VERSION ?? "2.5.0"`),
+`versionName` (2.6.2 per 2026-12-19) itu fallback di `apps/mobile/app.config.ts` (`T3CODE_MOBILE_VERSION ?? "..."`),
 bukan nomor rilis Play. Karena package-nya beda, keduanya terpasang berdampingan. Data terpisah, jadi
 server harus di-pair ulang di app Preview.
 
@@ -76,7 +77,8 @@ adb -s $s shell rm -f /data/local/tmp/t3code-preview.apk
 
 - Hasil: `apps/mobile/android/app/build/outputs/apk/release/app-release.apk` (sekitar 110 MB, arm64).
   Tanpa flag arsitektur jadi sekitar 276 MB karena ikut 4 ABI.
-- Waktu build (pengalaman di laptop ini): pertama 1j17m (4 ABI), arm64 setelahnya 5 sampai 20 menit.
+- Waktu build (pengalaman di laptop ini): pertama 1j17m (4 ABI), arm64 setelahnya 5 sampai 20 menit,
+  setelah merge besar plus `prebuild --clean` 30m42s (2026-12-19).
 - Target pasang: Mi 11 saja (`M2011K2G`, Wireless debugging). HP kedua (ASUS_X00RD) hampir nggak
   dipakai karena lag, jadi dilewati kecuali diminta. `adb` sering putus kalau HP standby atau WiFi pindah.
 - Kalau install gagal `INSTALL_FAILED_VERIFICATION_FAILURE`, itu HyperOS ngebunuh verifier Google.
@@ -120,7 +122,8 @@ Jebakan yang sudah kejadian:
 
 ## Fitur yang sudah masuk
 
-Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
+Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`. Tabel ini berhenti di
+2026-12-12; fitur setelahnya (Chat style, kapsul composer, dst.) lihat `git log main-mod`.
 
 | Commit       | Isi                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -155,8 +158,8 @@ Yang belum ke-push ke `origin/main-mod`: `git log origin/main-mod..HEAD`.
 
 File utama:
 
-- Working section: `features/threads/threadListV2.ts` (urutan), `thread-list-shelf-anchor.tsx` (spacer
-  bawah), `useThreadListV2.ts` dan `use-thread-list-v2-shelf-preferences.ts` (nilai preferensi),
+- Working section: `features/threads/threadList.ts` (urutan), `thread-list-shelf-anchor.tsx` (spacer
+  bawah), `useThreadList.ts` dan `use-thread-list-shelf-preferences.ts` (nilai preferensi),
   `ThreadSettingsSections.tsx` (UI), `persistence/mobile-preferences.ts` (simpan).
 - Ringkasan diff: `features/threads/ThreadTurnChanges.tsx`, `turnChangesSummary.ts` (ada test),
   `ThreadFeed.tsx`. Datanya dari `deriveThreadCheckpointSummaries`, diff pakai layar Review yang ada.
@@ -181,7 +184,7 @@ File utama:
   bracketed paste, ada test), `terminalPaste.ts`, `ThreadTerminalRouteScreen.tsx`.
 - Blok kode: `native/HighlightedCodeBlock.tsx` (seleksi dan Cite header), `codeBlockMarkdown.ts` dan
   `EnrichedMarkdownText.tsx` (di Android semua fence lewat jalur JS).
-- Badge Draft: `features/threads/thread-draft-indicator.tsx`, dipasang di `thread-list-v2-items.tsx`.
+- Badge Draft: `features/threads/thread-draft-indicator.tsx`, dipasang di `thread-list-items.tsx`.
 - Tema desktop: `packages/shared/src/themePalettesDesktop.ts` (nilai light disalin dari mod, dark
   dinaikin lewat skrip sekali jalan), id di `BUILT_IN_THEME_IDS`. `apps/mobile/generated-uniwind-*` dan
   `uniwind-types.d.ts` dihasilkan ulang dari `scripts/generate-uniwind-themes.mts`. Pure Black:
@@ -270,6 +273,28 @@ git switch main-mod; and git merge --ff-only merge-upstream
 
 Konflik di merge 2026-12-11 cuma di katalog terjemahan mobile (dua sisi nambah key di akhir file:
 ambil key upstream dulu, key mod paling akhir) dan `docs/user/thread-sidebar.md`. File inti mod
-(`ThreadFeed.tsx`, `threadListV2.ts`, file picker) ke-merge otomatis, tapi tetap dites di HP. Upstream
+(`ThreadFeed.tsx`, `threadList.ts`, file picker) ke-merge otomatis, tapi tetap dites di HP. Upstream
 `main` punya rilis mobile sendiri (tag `mobile-android-build/*`), jadi saat naik versi, cek nilai
 fallback `2.5.0` di `app.config.ts`.
+
+Merge 2026-12-19 (1869 commit) jebakannya, buat sinkron berikutnya:
+
+- Upstream ngerename thread list "V2": `threadListV2.ts` jadi `threadList.ts`, `useThreadListV2` jadi
+  `useThreadList`, item `"v2-*"` jadi `"list-*"`. Merge mentah penuh konflik palsu: rename dulu file
+  mod ke nama baru, baru `git merge-file --diff3` lawan blob upstream. Rename massal `v2X` ke `X`
+  bisa nabrak nama lokal (kejadian di `HomeScreen.tsx`: `settlementEnvironmentIds`).
+- Upstream ngapus resolver global `m` (`i18n/messages.ts`). Di luar React pakai
+  `await getMessages()`, di hook pakai `useMessages()`, fungsi murni nerima `m` sebagai parameter
+  (test pakai `mSource`).
+- Loader katalog pindah ke `i18n/initializeI18n.ts`. Bahasa `id` cuma ada di mod: tambahin lagi
+  `id: () => require("./translations/id.json")` di sana, dan terjemahin key baru di `id.json`
+  (merge ini 198 key).
+- Dictation: upstream nulis transkrip langsung ke editor (`dictationEdit`, `freezesEditor`), jadi
+  cover waveform di atas draft dibuang dari kapsul composer. `nativePasteSubmit`, `isEditorLocked`
+  dan cek `fileAttachments` upstream dipakai. `rowRef`/`rowHeight` (animasi tinggi baris khusus
+  iOS) diterima tapi nggak dipasang di kapsul.
+- `AssistantMessageRow` upstream (leaf memo di `ThreadFeed.tsx`) sekarang yang ngerender bubble chat
+  style juga. Pill "Agents" upstream disembunyiin di chat style (kapsul subagent mod sudah ada).
+- Dua file test gagal load setelah merge (kemungkinan sudah gagal sebelumnya, belum dicek di HEAD lama): `lib/filePreview.test.ts` dan
+  `state/composer-attachment-uploads.test.ts` (`__DEV__ is not defined`, import mod-only narik
+  expo asli).
