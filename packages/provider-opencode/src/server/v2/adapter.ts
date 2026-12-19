@@ -184,6 +184,8 @@ interface ActiveTurn {
   before: string | null | undefined;
   compaction: { readonly nativeId: string; readonly startedAt: DateTime.Utc } | undefined;
   compactions: number;
+  // A failed /compact still ends its execution as succeeded; surface the error as the turn's failure.
+  compactionFailure: ReturnType<typeof makeProviderFailure> | undefined;
   todoPlanId: PlanId | undefined;
   retry:
     | {
@@ -1841,6 +1843,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       before: undefined,
       compaction: undefined,
       compactions: 0,
+      compactionFailure: undefined,
       todoPlanId: undefined,
       retry: undefined,
       interrupted: false,
@@ -3252,8 +3255,18 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           return yield* emitCompaction(state, turn, "running");
         case "session.compaction.ended":
           return yield* emitCompaction(state, turn, "completed", event.data.text);
-        case "session.compaction.failed":
-          return yield* emitCompaction(state, turn, "failed");
+        case "session.compaction.failed": {
+          const { type, message, status, response } = event.data.error;
+          const readable = readableProviderErrorMessage(message, status, response?.body);
+          if (event.data.reason === "manual") {
+            turn.compactionFailure = makeProviderFailure({
+              message: `Compaction failed: ${readable}`,
+              code: type,
+              class: "provider_error",
+            });
+          }
+          return yield* emitCompaction(state, turn, "failed", readable);
+        }
         case "session.step.started":
           turn.startedSteps += 1;
           turn.models.add(`${event.data.model.providerID}/${event.data.model.id}`);
@@ -3583,8 +3596,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
     const endExecution = Effect.fnUntraced(function* (
       state: ThreadState,
       turn: ActiveTurn,
-      end: TurnTerminal,
+      executionEnd: TurnTerminal,
     ) {
+      const end: TurnTerminal =
+        executionEnd.status === "completed" && turn.compactionFailure !== undefined
+          ? { status: "failed", failure: turn.compactionFailure }
+          : executionEnd;
       if (end.status === "completed" && shouldHoldTurn(state, turn)) {
         turn.heldEnd = end;
         // OpenCode can pause a goal without telling this server, such as another process's
