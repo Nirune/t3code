@@ -40,6 +40,8 @@ import { useThreadRowProviderInstanceResolver } from "../threads/thread-provider
 import { useThreadListNow } from "../threads/use-thread-list-now";
 import { useThreadListSnoozePresets } from "../threads/useThreadList";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
+import { usePendingNewTasks, type PendingNewTask } from "../../state/use-pending-new-tasks";
+import { usePendingTaskListActions } from "../home/usePendingTaskListActions";
 import { useOpenThreadPullRequests } from "../threads/use-open-thread-pull-requests";
 import { useThreadListSelection } from "../threads/ThreadListSelectionBar";
 import { SwipeableScrollGateProvider, useSwipeableScrollGate } from "../home/thread-swipe-actions";
@@ -140,6 +142,10 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
   const { swipeEnabled, scrollGateHandlers } = useSwipeableScrollGate();
   const preferences = useAtomValue(mobilePreferencesAtom);
   const allThreads = useAtomValue(steadyNavigationThreadShellsAtom);
+  const allPendingTasks = usePendingNewTasks();
+  const { openPendingTask, confirmDeletePendingTask } = usePendingTaskListActions((params) =>
+    selectDetail({ name: "Thread", params }),
+  );
   const [collapsedBotIds, setCollapsedBotIds] = useState<ReadonlySet<string>>(
     () => new Set<string>(),
   );
@@ -200,6 +206,18 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
       queuedThreadKeys,
       actions: threadActions,
     });
+  // Home hides bot workspaces from its drafts, so this is the only place a bot's draft shows up.
+  const pendingTasksByBotId = useMemo(() => {
+    const grouped = new Map<string, PendingNewTask[]>();
+    for (const task of allPendingTasks) {
+      const bot = botByWorkspace.get(
+        botWorkspaceKey(String(task.environmentId), String(task.projectId)),
+      );
+      if (!bot) continue;
+      grouped.set(bot.id, [...(grouped.get(bot.id) ?? []), task]);
+    }
+    return grouped;
+  }, [allPendingTasks, botByWorkspace]);
   const { recentThreadsByBotId } = useMemo(() => {
     const grouped = new Map<string, BotThreadEntry[]>();
     for (const entry of recentThreads) {
@@ -321,7 +339,7 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
             </View>
           </View>
 
-          {recentThreads.length === 0 ? (
+          {recentThreads.length === 0 && pendingTasksByBotId.size === 0 ? (
             <View className="mx-4 mt-1 rounded-2xl border border-border-subtle bg-grouped-card px-4 py-5">
               <Text className="text-sm text-foreground-muted">
                 {bots.length === 0
@@ -333,7 +351,8 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
             <View>
               {bots.map((bot) => {
                 const entries = recentThreadsByBotId.get(bot.id) ?? [];
-                if (entries.length === 0) return null;
+                const pendingTasks = pendingTasksByBotId.get(bot.id) ?? [];
+                if (entries.length === 0 && pendingTasks.length === 0) return null;
                 const collapsed = collapsedBotIds.has(bot.id);
                 let needsYou = 0;
                 let working = 0;
@@ -457,6 +476,37 @@ export function BotsScreen(props: { readonly sidebar?: boolean }) {
                     </View>
                     {!collapsed ? (
                       <View>
+                        {pendingTasks.map((pendingTask) => (
+                          <View key={pendingTask.key}>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={pendingTask.title}
+                              onPress={() => openPendingTask(pendingTask)}
+                              onLongPress={() => confirmDeletePendingTask(pendingTask)}
+                              className="flex-row items-center gap-2.5 py-2 pl-[68px] pr-4 active:bg-subtle"
+                            >
+                              <Text
+                                className="min-w-0 flex-1 text-[14.5px] font-t3-medium text-foreground"
+                                numberOfLines={1}
+                              >
+                                {pendingTask.title}
+                              </Text>
+                              <View className="flex-row items-center gap-1">
+                                <SymbolView
+                                  name="square.and.pencil"
+                                  size={12}
+                                  tintColorClassName="accent-adaptive-amber-700-300"
+                                  type="monochrome"
+                                  weight="semibold"
+                                />
+                                <Text className="text-xs font-t3-bold text-adaptive-amber-700-300">
+                                  {gt`Draft`}
+                                </Text>
+                              </View>
+                            </Pressable>
+                            <View className="ml-[68px] h-px bg-border-subtle opacity-45" />
+                          </View>
+                        ))}
                         {entries.map(({ thread, timestamp }, index) => {
                           const threadKey = scopedThreadKey(thread.environmentId, thread.id);
                           const permissions = rowPermissionsByEnvironmentId.get(
