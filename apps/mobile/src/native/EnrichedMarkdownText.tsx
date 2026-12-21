@@ -45,6 +45,11 @@ import { inlineCodeFileLinkRegexFor } from "@t3tools/shared/markdownLinks";
 import { useEnrichedLinkVariants } from "./useEnrichedLinkVariants";
 import { useRetryingImageSource } from "./useRetryingImageSource";
 import * as Dialog from "../components/ui/Dialog";
+import {
+  colorFromSwatchHref,
+  markdownWithColorSwatches,
+  swatchColorText,
+} from "../lib/colorSwatches";
 import { attachComposerContextClipboard } from "../lib/composerContextClipboard";
 import { notifyClipboardWriteStart } from "../lib/clipboardWriteObserver";
 import { writeCopiedSelectionComposerContext } from "./selectionCopyComposerContext";
@@ -299,16 +304,17 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   const { windowsDrivePaths } = props;
   const { markdown, fileHrefs } = useMemo(() => {
     const fileLink = inlineCodeFileLinkRegexFor(windowsDrivePaths);
+    const source = markdownWithColorSwatches(props.markdown);
     if (!fileEmbedLabel) {
       return {
         markdown: markdownWithTextDirection(
-          markdownForNativeRendering(props.markdown, fileLink),
+          markdownForNativeRendering(source, fileLink),
           mathEnabled,
         ),
         fileHrefs: new Set<string>(),
       };
     }
-    const content = markdownWithInlineFileLinks(markdownForNativeParsing(props.markdown), fileLink);
+    const content = markdownWithInlineFileLinks(markdownForNativeParsing(source), fileLink);
     const files = markdownWithFileEmbeds(content, fileEmbedLabel);
     return {
       ...files,
@@ -348,6 +354,11 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   } | null>(null);
   const { fileContextMenu, onFileContextMenuAction } = props;
   const onLinkPress = (url: string) => {
+    const color = colorFromSwatchHref(url);
+    if (color) {
+      copyTextWithHaptic(swatchColorText(color));
+      return;
+    }
     const model = enrichedModelReference(url, props.models);
     if (model) {
       Dialog.alert(model.label, enrichedModelDetails(model));

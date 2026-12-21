@@ -8,6 +8,7 @@ import { Image } from "react-native";
 import type { LinkPillContent, MarkdownStyle } from "react-native-enriched-markdown";
 import type { ComposerContextRecord } from "@t3tools/contracts";
 import type { MessageResolver } from "../i18n/messages";
+import { colorFromSwatchHref, colorSwatchIconUri } from "../lib/colorSwatches";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { CONTEXT_CHIP_ICON_SOURCES } from "../lib/contextChipIcons.generated";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -72,6 +73,9 @@ function presentation(
 ): MarkdownLinkCustomization | undefined {
   const custom = props.linkCustomization?.(url);
   if (custom) return custom;
+  const color = colorFromSwatchHref(url);
+  if (color)
+    return { icon: { uri: colorSwatchIconUri(color) }, color: props.textStyle.inlineCodeColor };
   const citation = parseAssistantCitationHref(url);
   if (citation)
     return {
