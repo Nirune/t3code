@@ -2569,6 +2569,17 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
               }
             />
           ) : null}
+          {rowItemContent.agents ? (
+            <ProviderInstanceIcon
+              iconUrl={rowItemContent.agents.iconUrl}
+              provider={rowItemContent.agents.instance.driverKind}
+              size={14}
+              displayName={rowItemContent.agents.instance.displayName}
+              accentColor={rowItemContent.agents.instance.accentColor}
+              showBadge={rowItemContent.agents.instance.showBadge}
+              surfaceColor={rowItemContent.tone.providerSurfaceColor}
+            />
+          ) : null}
           <ChatStatusCircleBadge tone={chatTone} selected={selected} />
         </View>
         {props.searchMatch ? (
